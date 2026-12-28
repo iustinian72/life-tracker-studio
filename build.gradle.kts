@@ -25,7 +25,7 @@ dependencies {
 /** SpeedTest and ShotTest run only by name: gradle test -Ponly=SpeedTest */
 val only = providers.gradleProperty("only").orNull
 /** The app shows its own changelog. */
-tasks.processResources { from("CHANGELOG.md") }
+tasks.processResources { from("CHANGELOG.md", "CHANGELOG-ro.md") }
 tasks.test { timeout = Duration.ofMinutes(6); maxHeapSize = "700m"; maxParallelForks = if (only != null) 1 else 4; testLogging { showStandardStreams = true }
     filter { if (only != null) includeTestsMatching(only) else { excludeTestsMatching("SpeedTest"); excludeTestsMatching("*groupsSpeakRomanian"); excludeTestsMatching("ShotTest") } } }
 

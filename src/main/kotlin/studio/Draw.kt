@@ -15,9 +15,9 @@ fun DrawScope.perDay(w: Win) = (size.width / w.days).toFloat()
 fun dayAt(w: Win, x: Float, width: Float) = w.from + x * w.days / max(1f, width)
 
 /** Text that is only drawn when it can be. Returns its width. */
-fun DrawScope.word(m: TextMeasurer, s: String, st: TextStyle, c: Color, x: Float, y: Float, align: Float = 0f, max: Float = Float.MAX_VALUE, middle: Boolean = false): Float {
+fun DrawScope.word(m: TextMeasurer, s: String, st: TextStyle, c: Color, x: Float, y: Float, align: Float = 0f, max: Float = Float.MAX_VALUE, middle: Boolean = false, raw: Boolean = false): Float {
     if (s.isEmpty() || max < 8f) return 0f
-    val l = m.measure(Speech.say(s), st.copy(color = c), maxLines = 1, softWrap = false, overflow = if (max == Float.MAX_VALUE) androidx.compose.ui.text.style.TextOverflow.Clip else androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+    val l = m.measure(if (raw) s else Speech.say(s), st.copy(color = c), maxLines = 1, softWrap = false, overflow = if (max == Float.MAX_VALUE) androidx.compose.ui.text.style.TextOverflow.Clip else androidx.compose.ui.text.style.TextOverflow.Ellipsis,
         constraints = if (max == Float.MAX_VALUE) Constraints() else Constraints(maxWidth = max.toInt()))
     drawText(l, topLeft = Offset(x - l.size.width * align, if (middle) y - l.size.height / 2f else y)); return l.size.width.toFloat() }
 
