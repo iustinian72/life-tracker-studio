@@ -25,4 +25,11 @@ class ShotTest {
         theme("Oscilloscope"); shot("timeline-small", 900, 600) { desk.recent(31) }
         theme("Graphite"); shot("keys") { desk.sheet = Sheet.KEYS }; desk.sheet = null
     }
+
+    /** Several pages on one picture, to look at a lot at once. */
+    private fun board(file: String, w: Int, h: Int, cols: Int, st: Store, desk: Desk, l: List<Pair<String, () -> Unit>>, scale: Float = .5f) { val cw = (w * scale).toInt(); val ch = (h * scale).toInt(); val out = org.jetbrains.skia.Surface.makeRasterN32Premul(cw * cols + 8 * (cols - 1), (ch + 8) * ((l.size + cols - 1) / cols)); out.canvas.clear(0xFFFF00FF.toInt())
+        l.forEachIndexed { i, (_, f) -> val s = ImageComposeScene(w, h, Density(1f)) { Themed(st.theme) { Studio(st, desk) { null } } }; try { repeat(3) { s.render(it * 50_000_000L) }; f(); s.render(500_000_000); Thread.sleep(500); s.render(900_000_000); val im = s.render(1_300_000_000); val x = (i % cols) * (cw + 8f); val y = (i / cols) * (ch + 8f); out.canvas.drawImageRect(im, org.jetbrains.skia.Rect.makeXYWH(0f, 0f, w.toFloat(), h.toFloat()), org.jetbrains.skia.Rect.makeXYWH(x, y, cw.toFloat(), ch.toFloat()), org.jetbrains.skia.SamplingMode.MITCHELL, null, true) } finally { s.close() } }
+        File("build/boards").mkdirs(); File("build/boards/$file.png").writeBytes(out.makeImageSnapshot().encodeToData(EncodedImageFormat.PNG)!!.bytes) }
+    @Test fun newcomer() { val scope = CoroutineScope(Dispatchers.Unconfined); val st = Store(File.createTempFile("shot", "").apply { delete() }, scope); st.welcome(); Thread.sleep(400); val desk = Desk(st, scope); board("newcomer", 1280, 800, 3, st, desk, Page.entries.filter { it != Page.SETTINGS }.map { p -> p.label to { desk.page = p } } + ("day" to { desk.page = Page.TIMELINE; desk.pick = st.today..st.today }))
+        st.edit { it.copy(start = st.today) }; Thread.sleep(500); board("newcomer-day-one", 1280, 800, 2, st, desk, listOf(Page.TIMELINE, Page.SHEET, Page.HABITS, Page.MONEY).map { p -> p.label to { desk.page = p } }, .75f) }
 }
