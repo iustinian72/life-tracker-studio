@@ -3,6 +3,9 @@
 ## 0.1.0
 - The app opens on the phone's own engine, imports phone backups, has sample data and eight themes.
 
+## 0.4.0
+- Your phone: connect once over home Wi-Fi and both stay the same, encrypted, without files or accounts. When both changed the same thing, the newest stays and the other can be brought back.
+
 ## 0.2.0
 - Timeline: every stat over time on one canvas. The wheel zooms around the pointer, right-drag or space-drag moves, dragging selects. From one day to all years.
 - Tracks: any stat, habit or money category. Drag to reorder and resize, pin, recolour, change the shape, or lay one over another.
