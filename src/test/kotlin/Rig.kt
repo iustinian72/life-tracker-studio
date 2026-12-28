@@ -26,5 +26,5 @@ class Rig(sample: Boolean = true, val home: File = File.createTempFile("studio",
     fun key(k: Key, ctrl: Boolean = false, shift: Boolean = false) { val e = KeyEvent(k, KeyEventType.KeyDown, isCtrlPressed = ctrl, isShiftPressed = shift); if (!scene.sendKeyEvent(e)) keys(e, st, desk, space); draw(8) }
     private val pane = javax.swing.JPanel()
     fun type(s: String) { s.forEach { scene.sendKeyEvent(KeyEvent(Key.Unknown, KeyEventType.Unknown, codePoint = it.code, nativeEvent = java.awt.event.KeyEvent(pane, java.awt.event.KeyEvent.KEY_TYPED, System.currentTimeMillis(), 0, java.awt.event.KeyEvent.VK_UNDEFINED, it))); draw(2) } }
-    override fun close() { scene.close(); scope.cancel() }
+    override fun close() { scene.close(); runBlocking { withTimeoutOrNull(5000) { st.settle() } }; scope.cancel(); st.close() }
 }
