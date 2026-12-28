@@ -33,6 +33,15 @@ import kotlin.math.min
     return clip(shape).background(if (hot && on) t.ink.copy(alpha = .08f) else Color.Transparent).then(if (foc) Modifier.border(2.dp, t.accent, shape) else Modifier).alpha(if (on) 1f else .38f)
         .pointerHoverIcon(if (on) PointerIcon.Hand else PointerIcon.Default).then(if (name != null) Modifier.semantics { contentDescription = name } else Modifier).clickable(i, null, on, role = Role.Button, onClick = f) }
 @Composable fun Ico(i: ImageVector, c: Color = th.dim, size: Dp = 18.dp) = Icon(i, null, Modifier.size(size), tint = c)
+/** Width of the window in units of text: 1000 is a small window with normal letters, or a large one with huge letters. */
+val LocalRoom = compositionLocalOf { 1400f }
+val narrow: Boolean @Composable get() = LocalRoom.current < 940f
+/** Extra size for things that hold text, when text is larger than usual. */
+val Theme.tall get() = text.coerceAtLeast(1f)
+/** The top of a page. What doesn't fit next to the title goes on the next line. */
+@OptIn(ExperimentalLayoutApi::class) @Composable fun Head(title: String, m: Modifier = Modifier, f: @Composable () -> Unit) = FlowRow(m.fillMaxWidth(), Arrangement.spacedBy(14.dp), Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) { Txt(title, ty.big, max = 1, m = Modifier.padding(end = 10.dp)); f() }
+/** Side by side when there is room, under each other when not. */
+@Composable fun Pair2(m: Modifier = Modifier, stack: Boolean = narrow, a: @Composable (Modifier) -> Unit, b: @Composable (Modifier) -> Unit) = if (stack) Column(m, Arrangement.spacedBy(14.dp)) { a(Modifier.fillMaxWidth()); b(Modifier.fillMaxWidth()) } else Row(m, Arrangement.spacedBy(14.dp)) { a(Modifier.weight(1f)); b(Modifier.weight(1f)) }
 @Composable fun corner() = RoundedCornerShape(th.corner.dp)
 @Composable fun IconBtn(i: ImageVector, name: String, on: Boolean = true, size: Dp = 32.dp, tint: Color = th.ink, f: () -> Unit) = Tip(name) { Box(Modifier.size(size).press(name, on, f = f), Alignment.Center) { Ico(i, tint) } }
 /** The one button that matters on a page. */

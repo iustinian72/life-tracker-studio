@@ -39,7 +39,7 @@ fun Series.sense(d: Double, sd: Double) = if (!d.ok || dir == 0 || sd.ok && abs(
 fun lawsIn(a: AppData, r: IntRange): List<Law> { val e = Engine(a.copy(days = a.days.filterKeys { it in r }, txs = a.txs.filter { it.date in r }, start = r.first), r.last); val i = Insights(e); val min = a.num("a_lawr"); return (i.sameDay + i.nextDay).filter { it.strength >= min }.sortedByDescending { it.strength }.take(6) }
 
 @Composable fun Inspector(st: Store, desk: Desk, shelf: Shelf) { val t = th; val scroll = rememberScrollState()
-    Box(Modifier.width(desk.side.dp).fillMaxHeight().background(t.panel)) { Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(16.dp, 12.dp), Arrangement.spacedBy(10.dp)) { val p = desk.pick; val ev = desk.event
+    Box(Modifier.width(desk.panel.dp).fillMaxHeight().background(t.panel)) { Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(16.dp, 12.dp), Arrangement.spacedBy(10.dp)) { val p = desk.pick; val ev = desk.event
             if (ev != null) EventEditor(st, desk, ev)
             else if (desk.plans.now != null && (p == null || p.first > st.today)) PlanPanel(st, desk, desk.plans.now!!)
             else if (p == null) { Txt("Look closer", ty.head); Txt("Drag across the timeline to look at a stretch of days, or click one day. Everything here is worked out again for just those days.", c = t.dim)
@@ -50,7 +50,7 @@ fun lawsIn(a: AppData, r: IntRange): List<Law> { val e = Engine(a.copy(days = a.
 @Composable private fun Jumps(st: Store, desk: Desk, shelf: Shelf) { val life = shelf.of(S.LIFE); val all = remember(shelf) { Part(life, shelf.e.first..shelf.e.today) }; val t = st.today
     val l = buildList { all.top?.let { add("Your best day: ${life.show(it.second)}" to it.first..it.first) }; all.low?.let { add("Your hardest day: ${life.show(it.second)}" to it.first..it.first) }; add("The last 30 days" to t - 29..t); val m = t.date().withDayOfMonth(1); add("${Fmt.month(m.minusDays(1).ep())}" to m.minusMonths(1).ep()..m.ep() - 1)
         st.data.events.filter { it.start <= t }.sortedByDescending { it.start }.take(3).forEach { add((it.name.ifBlank { it.type }) to it.start..min(t, it.end ?: t)) } }
-    Column { l.forEach { (n, r) -> Row(Modifier.fillMaxWidth().press { desk.pick = r; desk.show(r) }.padding(8.dp, 6.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) { Txt(n, m = Modifier.weight(1f), max = 1); Txt(r.span(), ty.small, t(), max = 1) } } } }
+    Column { l.forEach { (n, r) -> Column(Modifier.fillMaxWidth().press { desk.pick = r; desk.show(r) }.padding(8.dp, 5.dp)) { Txt(n, max = 1); Txt(r.span(), ty.small, t(), max = 1) } } } }
 @Composable private fun t() = th.dim
 
 @Composable private fun Stretch(st: Store, desk: Desk, shelf: Shelf, r: IntRange) { val t = th; val held = desk.held?.takeIf { it != r }; val other = held ?: r.before()
@@ -60,7 +60,7 @@ fun lawsIn(a: AppData, r: IntRange): List<Law> { val e = Engine(a.copy(days = a.
     Row(verticalAlignment = Alignment.CenterVertically) { Txt("Compared with ${if (held != null) "the held stretch, " else ""}${other.span()}", ty.small, t.dim, Modifier.weight(1f)); if (held != null) TextBtn("Let go") { desk.held = null } }
     var open by remember { mutableStateOf<String?>(null) }
     Column { desk.lanes.mapNotNull { l -> shelf[l.key]?.let { l to it } }.forEach { (l, s) -> val a = remember(shelf, r, s) { Part(s, r) }; val b = remember(shelf, other, s) { Part(s, other) }; val d = a.mean - b.mean; val c = l.color(s, t)
-        Column { Row(Modifier.fillMaxWidth().press("Details for ${s.label}") { open = if (open == s.key) null else s.key }.padding(4.dp, 5.dp), verticalAlignment = Alignment.CenterVertically) { Box(Modifier.size(3.dp, 18.dp).background(c)); Spacer(Modifier.width(8.dp)); Txt(s.label, m = Modifier.weight(1f), max = 1); Txt(s.show(a.mean), ty.num, max = 1); Box(Modifier.width(78.dp), Alignment.CenterEnd) { Txt(s.change(d), ty.small, senseColor(s.sense(d, a.sd)), max = 1) } }
+        Column { Row(Modifier.fillMaxWidth().press("Details for ${s.label}") { open = if (open == s.key) null else s.key }.padding(4.dp, 5.dp), verticalAlignment = Alignment.CenterVertically) { Box(Modifier.size(3.dp, 18.dp).background(c)); Spacer(Modifier.width(8.dp)); Txt(s.label, m = Modifier.weight(1f), max = 1); Txt(s.show(a.mean), ty.num, max = 1); Box(Modifier.width((78 * t.tall).dp), Alignment.CenterEnd) { Txt(s.change(d), ty.small, senseColor(s.sense(d, a.sd)), max = 1) } }
             if (open == s.key) Detail(desk, s, a, b, c) } } }
     if (r.size() < 2) return
     Txt("What goes together here", ty.label, m = Modifier.padding(top = 6.dp)); val need = st.data.num("a_lawn").toInt(); val logged = (r.first..min(r.last, st.today)).count { it in st.data.days }
