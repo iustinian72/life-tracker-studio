@@ -25,6 +25,7 @@ class Store(private val home: File = HOME, private val scope: CoroutineScope) {
     var canUndo by mutableStateOf(false); private set
     var canRedo by mutableStateOf(false); private set
     private var job: Job? = null
+    /** Pixels per dp of the window, for dragging. */ var density = 1f
 
     init { recompute() }
     private fun sample() = Demo.make(today, 400)
@@ -39,6 +40,9 @@ class Store(private val home: File = HOME, private val scope: CoroutineScope) {
     fun undo() { back.removeLastOrNull()?.let { fore.addLast(data); set(it); marks() } }
     fun redo() { fore.removeLastOrNull()?.let { back.addLast(data); set(it); marks() } }
 
+    fun flag(k: String): String? = db.flag(k)
+    fun flag(k: String, v: String) { scope.launch(disk) { db.flag(k, v) } }
+    val shelf: Shelf? by derivedStateOf { snap?.let(::Shelf) }
     fun pick(t: Theme) { theme = t; scope.launch(disk) { db.flag("theme", t.name) } }
     fun showSample(on: Boolean) { if (on == demo) return; demo = on; back.clear(); fore.clear(); marks(); data = if (on) sample() else own; snap = null; recompute(); scope.launch(disk) { db.flag("demo", if (on) "1" else "0") } }
     fun tick() { val t = LocalDate.now().toEpochDay().toInt(); if (t != today) { today = t; if (demo) data = sample(); recompute() } }
