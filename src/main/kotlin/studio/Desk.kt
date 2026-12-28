@@ -67,6 +67,8 @@ class Desk(private val st: Store, private val scope: CoroutineScope) {
     fun newEvent(r: IntRange) { sideOpen = true; pick = r; event = Event(type = st.data.eventTypes.firstOrNull() ?: "Other", start = r.first, end = r.last) }
     /** Opens a day with the cursor on one value. Totals open on their first part. */
     fun edit(d: Int, s: S) { sideOpen = true; event = null; pick = d..d; typeIn = when (s) { S.SLEEP -> S.BED; S.STUDY -> S.SCHOOL; S.SCREEN -> S.PC; else -> s } }
+    /** Opens a day with the cursor on its first empty value. */
+    fun log(d: Int = st.today) { page = Page.TIMELINE; sheet = null; if (!st.canLog(d)) { goTo(d); return }; val l = st.day(d); sideOpen = true; event = null; if (plans.active != null) openPlan(null); goTo(d); typeIn = (fields(st.data).firstOrNull { it.get(l) == null && it.kind != Kind.RUN && it.stat != S.RUN && it.stat != S.WEIGHT } ?: fields(st.data).first()).stat }
     fun openEvent(e: Event) { sideOpen = true; event = e }
     /** Puts two linked stats on the timeline, the second laid over the first. */
     fun together(l: List<S>) { val a = l.firstOrNull() ?: return; val b = l.getOrNull(1); val k = "S:${a.name}"; if (lanes.none { it.key == k }) toggle(k); if (b != null) lane(k) { it.copy(over = "S:${b.name}", h = max(it.h, 80f)) }; page = Page.TIMELINE }

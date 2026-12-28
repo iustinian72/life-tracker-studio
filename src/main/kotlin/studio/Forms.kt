@@ -13,6 +13,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.input.key.*
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.*
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.*
@@ -21,13 +22,19 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.*
 import com.lifetracker.app.engine.*
 
+/** Whether someone is typing. Letters then belong to the field, not to the shortcuts. */
+object Typing { private var who: Any? = null; val on get() = who != null; fun start(x: Any) { who = x }; fun stop(x: Any) { if (who === x) who = null } }
+/** The values of one form in reading order, so Enter goes to the next value and skips buttons between them. */
+class Chain { private val l = LinkedHashMap<FocusRequester, androidx.compose.ui.geometry.Offset>(); fun put(f: FocusRequester, p: androidx.compose.ui.geometry.Offset) { l[f] = p }; fun drop(f: FocusRequester) { l.remove(f) }; fun next(f: FocusRequester): Boolean { val s = l.entries.sortedWith(compareBy({ it.value.y }, { it.value.x })).map { it.key }; val n = s.getOrNull(s.indexOf(f) + 1) ?: return false; return runCatching { n.requestFocus() }.isSuccess } }
+val LocalChain = compositionLocalOf<Chain?> { null }
+
 /** A value you can type over. Kept on Enter or when you leave it, put back on Escape. [bad] says what is wrong, or null. */
 @Composable fun Entry(v: String, hint: String, m: Modifier = Modifier, bad: (String) -> String? = { null }, end: Boolean = false, st: TextStyle = ty.body, focus: Boolean = false, name: String = hint, set: (String) -> Unit) { val t = th
-    var x by remember(v) { mutableStateOf(TextFieldValue(v)) }; var hot by remember { mutableStateOf(false) }; val fm = LocalFocusManager.current; val fr = remember { FocusRequester() }; val err = if (x.text == v) null else bad(x.text)
+    var x by remember(v) { mutableStateOf(TextFieldValue(v)) }; var hot by remember { mutableStateOf(false) }; val fm = LocalFocusManager.current; val fr = remember { FocusRequester() }; val err = if (x.text == v) null else bad(x.text); val chain = LocalChain.current; DisposableEffect(chain) { onDispose { chain?.drop(fr); Typing.stop(fr) } }
     fun keep() { if (x.text != v) { if (bad(x.text) == null) set(x.text) else x = TextFieldValue(v) } }
     LaunchedEffect(focus) { if (focus) runCatching { fr.requestFocus() } }
-    Column(m) { BasicTextField(x, { x = it }, Modifier.fillMaxWidth().semantics { contentDescription = name }.focusRequester(fr).onFocusChanged { f -> if (f.isFocused && !hot) x = x.copy(selection = TextRange(0, x.text.length)); if (!f.isFocused && hot) keep(); hot = f.isFocused }
-            .onPreviewKeyEvent { e -> if (e.type != KeyEventType.KeyDown) false else when (e.key) { Key.Enter, Key.NumPadEnter -> { if (err == null) { keep(); fm.moveFocus(FocusDirection.Next) }; true }; Key.Escape -> { x = TextFieldValue(v); fm.clearFocus(); true }; Key.DirectionDown -> { fm.moveFocus(FocusDirection.Next); true }; Key.DirectionUp -> { fm.moveFocus(FocusDirection.Previous); true }; else -> false } },
+    Column(m) { BasicTextField(x, { x = it }, Modifier.fillMaxWidth().then(if (chain != null) Modifier.onGloballyPositioned { chain.put(fr, it.positionInRoot()) } else Modifier).semantics { contentDescription = name }.focusRequester(fr).onFocusChanged { f -> if (f.isFocused && !hot) x = x.copy(selection = TextRange(0, x.text.length)); if (!f.isFocused && hot) keep(); hot = f.isFocused; if (hot) Typing.start(fr) else Typing.stop(fr) }
+            .onPreviewKeyEvent { e -> if (e.type != KeyEventType.KeyDown) false else when (e.key) { Key.Enter, Key.NumPadEnter -> { if (err == null) { keep(); if (chain?.next(fr) != true) fm.moveFocus(FocusDirection.Next) }; true }; Key.Escape -> { x = TextFieldValue(v); fm.clearFocus(); true }; Key.DirectionDown -> { fm.moveFocus(FocusDirection.Next); true }; Key.DirectionUp -> { fm.moveFocus(FocusDirection.Previous); true }; else -> false } },
         textStyle = st.copy(color = t.ink, textAlign = if (end) TextAlign.End else TextAlign.Start), singleLine = true, cursorBrush = SolidColor(t.accent)) { inner ->
         Box(Modifier.background(if (hot) t.sunk else t.sunk.copy(alpha = .55f), corner()).border(1.dp, if (err != null) t.levels[1] else if (hot) t.accent else Color.Transparent, corner()).padding(8.dp, 5.dp), if (end) Alignment.CenterEnd else Alignment.CenterStart) { if (x.text.isEmpty()) Txt(hint, st, t.dim.copy(alpha = .7f), max = 1); inner() } }
         if (err != null && hot) Txt(err, ty.tiny, tone(1), Modifier.padding(start = 8.dp, top = 2.dp)) } }
