@@ -19,3 +19,4 @@
 - The future: every track shows where it is heading, as fog that thins where things are less certain.
 - Plans: paint the coming weeks right on the timeline and see where they lead. Keep several, compare them, and later see what really happened.
 - Patterns: a living map of which stats move together, on the same day or the day after. It says which links are solid and which may be luck, and shows the days behind each one.
+- Charts: a matrix of every pair of stats, calendars of whole years, a sleep clock with social jetlag, and how values spread.

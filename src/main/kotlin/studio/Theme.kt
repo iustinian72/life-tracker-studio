@@ -42,7 +42,10 @@ fun contrast(a: Color, b: Color): Float { val x = a.luminance() + .05f; val y = 
 private fun cols(vararg c: Long) = c.map { Color(it) }
 /** The document's scale: grey, red, orange, yellow, light green, green, blue. */
 val SCALE = cols(0xFF9AA8A6, 0xFFE5484D, 0xFFF2762E, 0xFFF2B90C, 0xFF8CCB3F, 0xFF2FA84F, 0xFF2F7DEB)
-private val BRIGHT = cols(0xFFA98BFF, 0xFF4FCF7B, 0xFF6BA0FF, 0xFFFF6B86, 0xFFFFA24A, 0xFFFF7CC6, 0xFF35C2CC)
+/** The phone's hues in steps that stay apart on dark for colour-blind eyes too. Checked: lightness band, chroma, contrast, neighbours at least 8.8 apart. */
+val BRIGHT = cols(0xFF9479D1, 0xFF0CAD6A, 0xFF6092D3, 0xFFFE5589, 0xFFB77004, 0xFFF548A2, 0xFF0298AF)
+/** The same for light themes, at least 12.4 apart. The phone's own colours are the default there. */
+val SAFE = cols(0xFF8F77BC, 0xFF368648, 0xFF3870DF, 0xFF8A2E3B, 0xFFBB7D45, 0xFFA9316F, 0xFF009FAA)
 private val DEEP = Cat.entries.map { Color(it.color) }
 private fun t(name: String, dark: Boolean, bg: Long, bg2: Long, panel: Long, sunk: Long, ink: Long, dim: Long, line: Long, accent: Long, cats: List<Color>) = Theme(name, dark, Color(bg), Color(bg2), Color(panel), Color(sunk), Color(ink), Color(dim), Color(line), Color(accent), cats)
 
