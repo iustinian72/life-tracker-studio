@@ -15,10 +15,13 @@ object Speech { /** Every window draws itself again when this changes. */ var ro
     fun of(st: Store): Tongue = Tongue.entries.firstOrNull { it.name == st.flag("lang") } ?: if (st.welcomed) Tongue.EN else Tongue.AUTO
     private val COUNT = Regex("""(\d[\d.]*) (maratoane|antrenamente|imagini|cumpărături|cuvinte|pagini|valori|celule|lucruri|plăți|facturi|schimbări|legături|piste|cheltuiți|rămași)\b""")
     /** What [s] is called in the language in use. Lines are looked up one by one. */
-    fun say(s: String): String { if (!ro || s.isEmpty()) return s; if ('\n' in s) return s.split('\n').joinToString("\n") { say(it) }; val r = months(tr(s)); return if (r === s) s else COUNT.replace(r) { m -> val n = m.groupValues[1].replace(".", "").toLongOrNull() ?: 0; if (m.groupValues[2] in setOf("cheltuiți", "rămași") || n < 20 || n % 100 in 1..19) m.value else "${m.groupValues[1]} de ${m.groupValues[2]}" } }
+    fun say(s: String): String = said(s).also { heard?.put(s, it) }
+    /** What was shown, for reading it through. Only filled when a test asks. */ var heard: MutableMap<String, String>? = null
+    private fun said(s: String): String { if (!ro || s.isEmpty()) return s; if ("  " in s) return s.split("  ").joinToString("  ") { said(it) }; if ('\n' in s) return s.split('\n').joinToString("\n") { said(it) }; val r = months(tr(s)); return if (r === s) s else COUNT.replace(r) { m -> val n = m.groupValues[1].replace(".", "").toLongOrNull() ?: 0; if (m.groupValues[2] in setOf("cheltuiți", "rămași") || n < 20 || n % 100 in 1..19) m.value else "${m.groupValues[1]} de ${m.groupValues[2]}" } }
     private val SMALL = Regex("""(\d{1,2}) (Feb|Mar|Apr|Aug|Sep|Oct|Dec)\b"""); private val HEAD = Regex("""^(ian|mai|iun|iul|noi) \d{4}\b""")
+    private val INNER = Regex("""(?<=[\p{Ll},:\d] )(Ian|Feb|Mar|Apr|Mai|Iun|Iul|Aug|Sep|Oct|Noi|Dec)(?= \d{4})""")
     /** Romanian writes months small, except at the start. */
-    private fun months(s: String) = SMALL.replace(s) { "${it.groupValues[1]} ${it.groupValues[2].lowercase()}" }.let { x -> if (HEAD.containsMatchIn(x)) x.replaceFirstChar(Char::uppercase) else x }.let { if (it == s) s else it }
+    private fun months(s: String) = SMALL.replace(s) { "${it.groupValues[1]} ${it.groupValues[2].lowercase()}" }.let { x -> if (HEAD.containsMatchIn(x)) x.replaceFirstChar(Char::uppercase) else x }.let { INNER.replace(it) { m -> m.value.lowercase() } }.let { if (it == s) s else it }
     private val MARKS = Regex("\\p{Mn}+")
     /** Without capitals and accents, so "prânz", "pranz" and "Prânz" are the same. */
     fun plain(s: String) = MARKS.replace(java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFD), "").lowercase()

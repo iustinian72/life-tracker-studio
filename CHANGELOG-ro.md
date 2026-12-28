@@ -1,0 +1,19 @@
+# Noutăți
+
+## 3.1.0
+- Română: toată aplicația, cu un comutator în Setări, Aplicația. Poți scrie și „35 prânz” sau „apă 500 ieri”. Ce scrii tu nu se traduce niciodată.
+- Concentrare în runde: lucru, pauze scurte și una lungă după ultima rundă. Îți alegi duratele, pui pauză, sari peste sau oprești și păstrezi ce ai lucrat. Așteaptă cât doarme PC-ul și e acolo și după o repornire.
+- Anul tău în imagini: orice an sau lună ca o poveste pe tot ecranul. Salvează imaginile late sau înalte, pentru telefon, cu sau fără bani.
+- Mesajele de lângă ceas sunt acum ale aplicației, deci modul „Nu deranja” din Windows nu mai ascunde întrebarea de seară. Așteaptă cât un joc sau un film ocupă ecranul.
+- Salvare mai sigură: când fișierul cu date e ocupat sau discul e plin, schimbările se păstrează și se salvează din nou. Un fișier ocupat nu mai e luat drept unul deteriorat.
+- După o eroare neașteptată, fereastra se deschide singură din nou.
+
+## 3.0.0
+- Concluzia zilei: un lucru simplu pe care îl spun zilele tale, cu fiecare zi ca un punct. Una nouă în fiecare zi.
+- Notează: o zi pe pagina ei, cu valori mari, butoane rapide și scorul la vedere. Enter trece la valoarea următoare.
+- Jurnalul banilor: pe zile, cu pictograme și culori, câte o lună odată, lângă un inel cu ce s-a dus unde. Scrie „35 prânz” și apasă Enter.
+- Graficele banilor: inele pentru categorii, nevoi și dorințe, carduri și venituri, lunile ca turnuri, săptămâna ta, un an de cheltuieli în pătrate, cumpărăturile mici, cele mai mari și ce ți-a adus bucurie.
+- Timp la PC: acest PC poate ține singur socoteala. Vezi orele, programele și ce ajută sau distrage. E oprit până îl pornești și rămâne pe acest PC.
+- Concentrare: un cronometru pentru lucru nederanjat. Minutele se adaugă la timpul de studiu.
+- Lângă ceas: clic stânga deschide un panou mic pentru stare, apă, obiceiuri, cumpărături și concentrare. Clic dreapta deschide un meniu cu „Pornește odată cu Windows”, o întrebare seara și altele.
+- Pe desktop: panoul mic poate sta deasupra celorlalte ferestre.
