@@ -14,6 +14,8 @@ data class Lane(val key: String, val h: Float = 54f, val trace: Trace? = null, v
 }
 val LANES = listOf(Lane("S:LIFE", 104f, pin = true), Lane("S:SLEEP"), Lane("S:STEPS"), Lane("S:STUDY"), Lane("S:PROD"), Lane("S:MOOD"), Lane("S:SCREEN"), Lane("S:HABITN"), Lane("S:SPENT"))
 
+enum class Sheet { KEYS }
+
 /** What you are looking at: the page, the stretch of time, the selection. Shared by every page, kept between starts. */
 class Desk(private val st: Store, private val scope: CoroutineScope) {
     var page by mutableStateOf(Page.TIMELINE)
@@ -21,6 +23,7 @@ class Desk(private val st: Store, private val scope: CoroutineScope) {
     var win by mutableStateOf(Win(0.0, 1.0)); private set
     var pick by mutableStateOf<IntRange?>(null)
     var hover by mutableStateOf<Int?>(null)
+    /** The panel lying over everything, if any. */ var sheet by mutableStateOf<Sheet?>(null)
     var headers by mutableStateOf(196f)
     var wheelZooms by mutableStateOf(true)
     private var glide: Job? = null; private var aim: Win? = null

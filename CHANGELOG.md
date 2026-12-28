@@ -6,3 +6,4 @@
 ## 0.2.0
 - Timeline: every stat over time on one canvas. The wheel zooms around the pointer, right-drag or space-drag moves, dragging selects. From one day to all years.
 - Tracks: any stat, habit or money category. Drag to reorder and resize, pin, recolour, change the shape, or lay one over another.
+- An overview of all years under the timeline, full keyboard control, and a list of keys on F1.

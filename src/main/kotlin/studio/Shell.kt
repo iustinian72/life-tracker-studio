@@ -1,15 +1,18 @@
 package com.lifetracker.studio
 
 import androidx.compose.foundation.*
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.*
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.*
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.*
 import com.lifetracker.app.engine.*
@@ -17,7 +20,8 @@ import java.io.File
 
 enum class Page(val label: String, val icon: ImageVector) { TIMELINE("Timeline", Icons.Rounded.ViewTimeline) }
 
-@Composable fun Studio(st: Store, desk: Desk, choose: () -> File?) { val t = th; st.density = LocalDensity.current.density
+@Composable fun Studio(st: Store, desk: Desk, choose: () -> File?) = Box(Modifier.fillMaxSize()) { Rooms(st, desk, choose); when (desk.sheet) { Sheet.KEYS -> KeySheet { desk.sheet = null }; null -> {} } }
+@Composable private fun Rooms(st: Store, desk: Desk, choose: () -> File?) { val t = th; st.density = LocalDensity.current.density
     LaunchedEffect(st.snap == null) { if (st.snap != null) desk.recent(120) }
     Column(Modifier.fillMaxSize().ground()) {
         TopBar(st, desk, choose)
@@ -37,6 +41,7 @@ enum class Page(val label: String, val icon: ImageVector) { TIMELINE("Timeline",
         Txt("Life Tracker Studio", ty.head); if (st.demo) { Spacer(Modifier.width(8.dp)); Row(Modifier.background(t.accent.copy(alpha = .16f), corner()).padding(start = 10.dp), verticalAlignment = Alignment.CenterVertically) { Txt("Sample data", ty.small, t.ink); TextBtn("Close") { st.showSample(false) } } }
         Spacer(Modifier.weight(1f)); IconBtn(Icons.AutoMirrored.Rounded.Undo, "Undo", st.canUndo, f = st::undo); IconBtn(Icons.AutoMirrored.Rounded.Redo, "Redo", st.canRedo, f = st::redo)
         Box { IconBtn(Icons.Rounded.Palette, "Themes") { menu = true }; if (menu) Pop({ menu = false }, end = true) { Column(Modifier.width(220.dp)) { PRESETS.forEach { p -> Row(Modifier.fillMaxWidth().press { st.pick(p) }.padding(8.dp, 6.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) { Swatch(p); Txt(p.name, if (p.name == t.name) ty.label else ty.body) } } } } }
+        IconBtn(Icons.Rounded.Keyboard, "Keys (F1)") { desk.sheet = Sheet.KEYS }
         IconBtn(Icons.Rounded.FileOpen, "Import a phone backup") { choose()?.let(st::bringIn) }
     }
     Box(Modifier.fillMaxWidth().height(1.dp).background(t.line)) }
@@ -47,9 +52,20 @@ enum class Page(val label: String, val icon: ImageVector) { TIMELINE("Timeline",
 /** Keys that work everywhere, unless you are typing. */
 fun keys(e: KeyEvent, st: Store, desk: Desk, space: MutableState<Boolean>): Boolean { if (e.key == Key.Spacebar) { space.value = e.type == KeyEventType.KeyDown; return false }; if (e.type != KeyEventType.KeyDown) return false
     if (e.isCtrlPressed) return when (e.key) { Key.Z -> { if (e.isShiftPressed) st.redo() else st.undo(); true }; Key.Y -> { st.redo(); true }; else -> { val i = listOf(Key.One, Key.Two, Key.Three, Key.Four, Key.Five, Key.Six, Key.Seven, Key.Eight, Key.Nine, Key.Zero).indexOf(e.key); Page.entries.getOrNull(i)?.let { desk.page = it; desk.keep(); true } ?: false } }
+    if (e.key == Key.F1 || e.key == Key.Slash && e.isShiftPressed) { desk.sheet = if (desk.sheet == Sheet.KEYS) null else Sheet.KEYS; return true }; if (e.key == Key.Escape && desk.sheet != null) { desk.sheet = null; return true }
     if (desk.page != Page.TIMELINE) return false; val p = desk.pick; val day = p?.last ?: st.today
     fun step(n: Int) { if (e.isShiftPressed && p != null) { desk.pick = if (p.last + n >= p.first) p.first..(p.last + n) else (p.last + n)..p.first } else desk.goTo(if (p == null) day else day + n) }
     when (e.key) { Key.DirectionLeft -> step(-1); Key.DirectionRight -> step(1); Key.DirectionUp -> step(-7); Key.DirectionDown -> step(7); Key.PageUp -> desk.panBy(-.8); Key.PageDown -> desk.panBy(.8)
         Key.Plus, Key.Equals, Key.NumPadAdd -> desk.zoomBy(.7, p?.let { (it.first + it.last + 1) / 2.0 } ?: ((desk.win.from + desk.win.to) / 2)); Key.Minus, Key.NumPadSubtract -> desk.zoomBy(1.4)
         Key.One -> desk.recent(7); Key.Two -> desk.recent(31); Key.Three -> desk.recent(92); Key.Four -> desk.recent(366); Key.Zero, Key.Five -> desk.all(); Key.T -> desk.goTo(st.today); Key.F -> p?.let(desk::show); Key.Escape -> desk.pick = null; else -> return false }
     return true }
+
+private val KEYS = listOf(
+    "Moving in time" to listOf("Wheel" to "Zoom around the pointer", "Shift + wheel" to "Move earlier or later", "Ctrl + wheel" to "Scroll the tracks", "Right-drag, Space + drag" to "Move", "+  \u2212" to "Zoom in, zoom out", "Page Up, Page Down" to "Earlier, later", "1  2  3  4  0" to "Week, month, quarter, year, everything", "T" to "Today"),
+    "Choosing days" to listOf("Click" to "One day", "Drag, or Shift + click" to "Several days", "\u2190  \u2192" to "Day before, day after", "\u2191  \u2193" to "Week before, week after", "Shift + arrows" to "Make the selection longer or shorter", "F" to "Zoom to the selection", "Esc" to "Clear the selection"),
+    "Everywhere" to listOf("Ctrl + 1 to 0" to "Pages", "Ctrl + Z, Ctrl + Y" to "Undo, redo", "F1 or ?" to "This list"))
+/** A panel in the middle, over everything. A click beside it or Escape closes it. */
+@Composable fun Over(close: () -> Unit, m: Modifier = Modifier, f: @Composable ColumnScope.() -> Unit) { val t = th; Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = if (t.dark) .55f else .35f)).pointerInput(Unit) { detectTapGestures { close() } }, Alignment.Center) {
+    Column(m.shadow(24.dp, corner()).background(t.panel, corner()).border(1.dp, t.line, corner()).pointerInput(Unit) { detectTapGestures { } }.padding(22.dp), content = f) } }
+@Composable private fun KeySheet(close: () -> Unit) = Over(close) { Row(verticalAlignment = Alignment.CenterVertically) { Txt("Keys and mouse", ty.head); Spacer(Modifier.width(560.dp)); IconBtn(Icons.Rounded.Close, "Close", f = close) }
+    Row(Modifier.padding(top = 12.dp), Arrangement.spacedBy(34.dp)) { KEYS.forEach { (h, l) -> Column(verticalArrangement = Arrangement.spacedBy(7.dp)) { Txt(h, ty.label, th.accent); l.forEach { (k, d) -> Row(verticalAlignment = Alignment.CenterVertically) { Box(Modifier.width(150.dp)) { Txt(k, ty.small, m = Modifier.background(th.sunk, corner()).padding(7.dp, 3.dp)) }; Txt(d, ty.small, th.dim, Modifier.width(150.dp)) } } } } } }

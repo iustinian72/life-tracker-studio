@@ -19,6 +19,6 @@ class ShotTest {
         shot("timeline-10") { desk.recent(10); desk.pick = d - 3..d - 3 }
         theme("Paper"); shot("timeline-all") { desk.all(); desk.pick = d - 200..d - 150 }
         theme("Oscilloscope"); shot("timeline-small", 900, 600) { desk.recent(31) }
-        theme("Graphite")
+        theme("Graphite"); shot("keys") { desk.sheet = Sheet.KEYS }; desk.sheet = null
     }
 }
