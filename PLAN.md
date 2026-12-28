@@ -137,6 +137,10 @@ The timeline comes before the phone link so there is something to use early; unt
 
 ## 10. Building beside the phone app
 
-`.phone` holds a frozen copy of the phone's engine, sync and tests (commit 1e2794b, Android 1.14.1, sync version 2). While it exists, the desktop is built from it. Delete it to build from `../Life Tracker App` again. To move to a newer phone version: replace it with `git archive`, compile, then look for places that treat money entries by type (`Tx.signed` and `Tx.place` in `MoneyPlan.kt` say what each means).
+`.phone` holds a frozen copy of the phone's engine, sync and tests (commit 429cf17, Android 1.15, sync version 2). While it exists, the desktop is built from it. Delete it to build from `../Life Tracker App` again. To move to a newer phone version: replace it with `git archive`, compile, then look for places that treat money entries by type (`Tx.signed` and `Tx.place` in `MoneyPlan.kt` say what each means).
 
 Only one side writes payments that log themselves: the phone when one is connected, else the PC (`Store.renew`).
+
+## 11. The look
+
+A theme with corners of 14 or more is "soft" (`Theme.soft`): panels float (`Modifier.pane`), buttons are pills in `Theme.shine`, tracks are curves (`Path.curve`, never beyond the real values), bars and lights use gradients. Flat themes skip all of that. Things that move use `drift`, which rests after 30 seconds; anything that doesn't change while something else moves is kept as a picture (the lights in `ground`, the rays of the year wheel). Tests draw through `Stage`, which keeps all work on one thread.

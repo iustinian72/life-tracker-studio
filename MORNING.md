@@ -1,30 +1,29 @@
-# Life Tracker Studio 1.2.0
+# Life Tracker Studio 2.0.0
 
-28 December 2026. Built from the code of **Android 1.14.1**. 188 tests pass. The phone app's folder was only read.
+28 December 2026. Built from the code of **Android 1.15**. 206 tests pass. The phone app's folder was only read.
 
 ## What you have
-- `release/Life-Tracker-Studio-Setup-1.2.0.exe`: the installer. For your user only, no administrator needed. It updates older versions.
-- `release/Life-Tracker-Studio-1.2.0-portable.zip`: the same without installing.
+- `release/Life-Tracker-Studio-Setup-2.0.0.exe`: the installer. For your user only, no administrator needed. It updates older versions.
+- `release/Life-Tracker-Studio-2.0.0-portable.zip`: the same without installing.
 
-## Which phone app it works with
-**Android 1.14 or newer.** With 1.13 both sides ask for an update instead of syncing.
+It syncs with **Android 1.14 or newer**.
 
-## New in 1.2.0
-All on the Money page: a monthly plan, budgets that carry over, the next five weeks of your balance, "Can I afford it?", bills and regular income that log themselves, spare change, a wish list, loans, a monthly check-in, and CSV statements from your bank. The full list is in the app under What's new.
-
-- With a phone connected, only the phone writes down payments that log themselves. Without one, the PC does it.
-- Noticing purchases from notifications stays on the phone. What you accept there arrives here.
+## New since 1.2.0
+- **Today**, a new first page: your year as a wheel of 365 rays, story cards about you, habits to tick, tomorrow's forecast, every category against last week, streaks, money and achievements.
+- **A lively look**: rounded cards and buttons, soft lights, glow, smooth curves, small celebrations. Four new themes (Afterglow, Lagoon, Ember, Sorbet), and the 40 phone themes got the same shapes. Eight calm, flat themes stay.
+- **Android 1.15**: links between stats pass the same luck filter as on the phone. New: what your score's ups and downs come from, and habits that go together.
+- **Fixed**: pasting while another program held the clipboard could close the window. Notes with "the" in them were filed under Clothes.
 
 ## How it was checked
-- The real 1.14.1 app in an Android emulator: paired, then synced a plan, a rent, a salary, a wish, a loan and a pot from the PC. The phone wrote the due payments and sent them back, each once. A check-in on the phone arrived here.
-- 167 numbers were worked out again by a separate script (`tools/recount.py`). None was different.
-- 60 random histories of edits on both sides, with all the new kinds of entries, end the same on both.
-- Every money page was looked at in a normal and in a small window.
+- Sync with the real 1.15 app in an Android emulator, both ways.
+- 185 numbers worked out again by a separate script, none different.
+- All 52 themes looked at on Today or the timeline, and every page in a small window with large letters.
+- The packaged app on Today: 21 percent of one processor core while things move, about 1 percent at rest, 330 to 380 MB of memory. The flat themes use less.
 
 ## Not tested
 - A real phone on real Wi-Fi, and the phone finding the PC by itself.
-- A statement from a real bank. The reader is the phone's own; only made-up files were used.
-- Another PC, Windows 10, several screens, and the installer's own window.
+- A statement from a real bank.
+- Another PC, Windows 10 (the new themes use a font from Windows 11; Windows 10 falls back to another), several screens, and the installer's own window.
 
 ## Before publishing
 - The installer isn't signed, so Windows will warn about an unknown publisher. A certificate has to be bought in your name.
