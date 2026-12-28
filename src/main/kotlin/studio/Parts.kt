@@ -4,18 +4,26 @@ import androidx.compose.foundation.*
 import androidx.compose.foundation.interaction.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.*
-import androidx.compose.material3.*
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.*
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.*
 import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.focus.*
+import androidx.compose.ui.input.key.*
 import androidx.compose.ui.input.pointer.*
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.*
+import androidx.compose.ui.window.*
+import kotlin.math.min
 
 @Composable fun Txt(s: String, st: TextStyle = ty.body, c: Color = th.ink, m: Modifier = Modifier, max: Int = Int.MAX_VALUE) = Text(s, m, color = c, style = st, maxLines = max, overflow = TextOverflow.Ellipsis)
 
@@ -25,7 +33,23 @@ import androidx.compose.ui.unit.*
     return clip(shape).background(if (hot && on) t.ink.copy(alpha = .08f) else Color.Transparent).then(if (foc) Modifier.border(2.dp, t.accent, shape) else Modifier).alpha(if (on) 1f else .38f)
         .pointerHoverIcon(if (on) PointerIcon.Hand else PointerIcon.Default).then(if (name != null) Modifier.semantics { contentDescription = name } else Modifier).clickable(i, null, on, role = Role.Button, onClick = f) }
 @Composable fun Ico(i: ImageVector, c: Color = th.dim, size: Dp = 18.dp) = Icon(i, null, Modifier.size(size), tint = c)
-@Composable fun IconBtn(i: ImageVector, name: String, on: Boolean = true, f: () -> Unit) = Box(Modifier.size(32.dp).press(name, on, f = f), Alignment.Center) { Ico(i, th.ink) }
+@Composable fun corner() = RoundedCornerShape(th.corner.dp)
+@Composable fun IconBtn(i: ImageVector, name: String, on: Boolean = true, size: Dp = 32.dp, tint: Color = th.ink, f: () -> Unit) = Tip(name) { Box(Modifier.size(size).press(name, on, f = f), Alignment.Center) { Ico(i, tint) } }
+/** The one button that matters on a page. */
+@Composable fun MainBtn(s: String, i: ImageVector? = null, on: Boolean = true, f: () -> Unit) { val t = th; val c = if (contrast(t.accent, Color.Black) > contrast(t.accent, Color.White)) Color.Black else Color.White; Row(Modifier.alpha(if (on) 1f else .4f).background(t.accent, corner()).press(on = on, f = f).padding(horizontal = 14.dp, vertical = 8.dp), Arrangement.spacedBy(7.dp), Alignment.CenterVertically) { if (i != null) Ico(i, c); Txt(s, ty.label, c, max = 1) } }
+@OptIn(ExperimentalFoundationApi::class) @Composable fun Tip(s: String, f: @Composable () -> Unit) { val t = th; TooltipArea({ Box(Modifier.background(t.ink, corner()).padding(8.dp, 4.dp)) { Txt(s, ty.small, t.bg) } }, delayMillis = 450) { f() } }
+@Composable fun Rule() = Box(Modifier.fillMaxWidth().padding(vertical = 4.dp).height(1.dp).background(th.line))
+@Composable fun bar() = ScrollbarStyle(24.dp, 8.dp, RoundedCornerShape(4.dp), 200, th.ink.copy(alpha = .16f), th.ink.copy(alpha = .4f))
+/** A small panel over the page. Closes with Escape or a click outside. */
+@Composable fun Pop(close: () -> Unit, end: Boolean = false, f: @Composable ColumnScope.() -> Unit) { val t = th; Popup(if (end) Alignment.TopEnd else Alignment.TopStart, IntOffset(0, 34), close, PopupProperties(focusable = true), onKeyEvent = { if (it.key == Key.Escape && it.type == KeyEventType.KeyDown) { close(); true } else false }) {
+    Column(Modifier.shadow(14.dp, corner()).background(t.panel, corner()).border(1.dp, t.line, corner()).padding(4.dp), content = f) } }
+@Composable fun Pick(s: String, i: ImageVector? = null, on: Boolean = false, f: () -> Unit) = Row(Modifier.fillMaxWidth().press(f = f).padding(10.dp, 6.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) { if (i != null) Ico(i, if (on) th.accent else th.dim); Txt(s, if (on) ty.label else ty.body, m = Modifier.weight(1f), max = 1); if (on) Ico(Icons.Rounded.Check, th.accent, 16.dp) }
+@Composable fun Tickbox(on: Boolean, c: Color = th.accent) = Box(Modifier.size(16.dp).background(if (on) c else Color.Transparent, RoundedCornerShape(min(4f, th.corner).dp)).border(1.5.dp, if (on) c else th.dim, RoundedCornerShape(min(4f, th.corner).dp)), Alignment.Center) { if (on) Ico(Icons.Rounded.Check, th.panel, 13.dp) }
+/** A line to type in. Enter calls [done]. */
+@Composable fun Field(v: String, hint: String, m: Modifier = Modifier, icon: ImageVector? = null, st: TextStyle = ty.body, focus: Boolean = false, bad: Boolean = false, lines: Boolean = false, done: (() -> Unit)? = null, f: (String) -> Unit) { val t = th; val fr = remember { FocusRequester() }; var hot by remember { mutableStateOf(false) }; if (focus) LaunchedEffect(Unit) { runCatching { fr.requestFocus() } }
+    BasicTextField(v, f, m.focusRequester(fr).onFocusChanged { hot = it.isFocused }.onPreviewKeyEvent { if (!lines && done != null && (it.key == Key.Enter || it.key == Key.NumPadEnter) && it.type == KeyEventType.KeyDown) { done(); true } else false }, textStyle = st.copy(color = t.ink), singleLine = !lines, cursorBrush = SolidColor(t.accent)) { inner ->
+        Row(Modifier.background(t.sunk, corner()).border(1.dp, if (bad) t.levels[1] else if (hot) t.accent else t.line, corner()).padding(9.dp, 7.dp), Arrangement.spacedBy(8.dp), if (lines) Alignment.Top else Alignment.CenterVertically) { if (icon != null) Ico(icon, size = 16.dp); Box(Modifier.weight(1f)) { if (v.isEmpty()) Txt(hint, st, t.dim, max = if (lines) 3 else 1); inner() } } } }
+@Composable fun Search(v: String, hint: String, m: Modifier = Modifier, f: (String) -> Unit) = Field(v, hint, m, Icons.Rounded.Search, focus = true, f = f)
 @Composable fun TextBtn(s: String, i: ImageVector? = null, f: () -> Unit) = Row(Modifier.press(f = f).padding(horizontal = 10.dp, vertical = 6.dp), Arrangement.spacedBy(6.dp), Alignment.CenterVertically) { if (i != null) Ico(i, th.ink); Txt(s, ty.label) }
 
 /** The ground everything stands on. */

@@ -1,0 +1,48 @@
+package com.lifetracker.studio
+
+import androidx.compose.animation.core.*
+import androidx.compose.runtime.*
+import com.lifetracker.app.engine.*
+import kotlinx.coroutines.*
+import org.json.*
+
+/** One lane of the timeline. trace null follows the theme for lines and the stat's own shape for the rest. */
+data class Lane(val key: String, val h: Float = 54f, val trace: Trace? = null, val pin: Boolean = false) {
+    fun json() = JSONObject().put("k", key).put("h", h.toDouble()).put("t", trace?.name ?: "").put("p", pin)
+    companion object { fun of(o: JSONObject) = Lane(o.getString("k"), o.getDouble("h").toFloat().coerceIn(24f, 400f), Trace.entries.firstOrNull { it.name == o.optString("t") }, o.optBoolean("p")) }
+}
+val LANES = listOf(Lane("S:LIFE", 104f, pin = true), Lane("S:SLEEP"), Lane("S:STEPS"), Lane("S:STUDY"), Lane("S:PROD"), Lane("S:MOOD"), Lane("S:SCREEN"), Lane("S:HABITN"), Lane("S:SPENT"))
+
+/** What you are looking at: the page, the stretch of time, the selection. Shared by every page, kept between starts. */
+class Desk(private val st: Store, private val scope: CoroutineScope) {
+    var page by mutableStateOf(Page.TIMELINE)
+    var lanes by mutableStateOf(LANES); private set
+    var win by mutableStateOf(Win(0.0, 1.0)); private set
+    var pick by mutableStateOf<IntRange?>(null)
+    var hover by mutableStateOf<Int?>(null)
+    var headers by mutableStateOf(196f)
+    var wheelZooms by mutableStateOf(true)
+    private var glide: Job? = null; private var aim: Win? = null
+
+    val low get() = (st.snap?.e?.first ?: st.today).toDouble() - 14
+    val high get() = st.today + 1 + 366.0
+
+    init { runCatching { st.flag("desk")?.let { val o = JSONObject(it); o.optJSONArray("lanes")?.let { a -> lanes = (0 until a.length()).map { i -> Lane.of(a.getJSONObject(i)) }.distinctBy { l -> l.key } }; headers = o.optDouble("headers", 196.0).toFloat().coerceIn(120f, 360f); wheelZooms = o.optBoolean("wheel", true); page = Page.entries.firstOrNull { p -> p.name == o.optString("page") } ?: Page.TIMELINE } }; recent(120) }
+    fun keep() { st.flag("desk", JSONObject().put("lanes", JSONArray(lanes.map { it.json() })).put("headers", headers.toDouble()).put("wheel", wheelZooms).put("page", page.name).toString()) }
+
+    fun look(w: Win) { glide?.cancel(); aim = null; win = w.fit(low, high) }
+    /** Moves there smoothly. Several quick steps add up instead of fighting each other. */
+    fun glide(w: Win) { val to = w.fit(low, high); val k = st.theme.motion; aim = to; glide?.cancel(); if (k <= 0 || scope.coroutineContext[MonotonicFrameClock] == null) { win = to; aim = null; return }; val from = win
+        glide = scope.launch { animate(0f, 1f, animationSpec = tween((260 * k).toInt().coerceAtLeast(1), easing = FastOutSlowInEasing)) { v, _ -> win = from.mix(to, v.toDouble()) }; aim = null } }
+    private val goal get() = aim ?: win
+    fun zoomBy(k: Double, at: Double = (goal.from + goal.to) / 2, smooth: Boolean = true) = goal.zoom(k, at).let { if (smooth) glide(it) else look(it) }
+    fun panBy(part: Double) = glide(goal.pan(goal.days * part))
+    fun recent(days: Int) = Win(st.today + 1.0 - days, st.today + 1.0 + days * .12).let { if (st.snap == null) win = it else glide(it) }
+    fun all() = glide(Win(low, st.today + 8.0))
+    fun show(r: IntRange) { val n = (r.last - r.first + 1).toDouble(); glide(Win(r.first - n * .15 - 1, r.last + 1 + n * .15 + 1)) }
+    fun goTo(d: Int) { pick = d..d; if (d < win.from + win.days * .1 || d + 1 > win.to - win.days * .1) glide(win.pan(d + .5 - (win.from + win.to) / 2)) }
+
+    fun arrange(l: List<Lane>) { lanes = l.sortedByDescending { it.pin }; keep() }
+    fun lane(k: String, f: (Lane) -> Lane) = arrange(lanes.map { if (it.key == k) f(it) else it })
+    fun toggle(k: String) = arrange(if (lanes.any { it.key == k }) lanes.filter { it.key != k } else lanes + Lane(k))
+}

@@ -1,0 +1,79 @@
+package com.lifetracker.studio
+
+import androidx.compose.ui.geometry.*
+import androidx.compose.ui.graphics.*
+import androidx.compose.ui.graphics.drawscope.*
+import androidx.compose.ui.text.*
+import androidx.compose.ui.unit.*
+import com.lifetracker.app.engine.*
+import kotlin.math.*
+
+/* The one drawing kit: every chart in the app is made of these pieces. */
+
+fun DrawScope.x(w: Win, d: Double) = ((d - w.from) * size.width / w.days).toFloat()
+fun DrawScope.perDay(w: Win) = (size.width / w.days).toFloat()
+fun dayAt(w: Win, x: Float, width: Float) = w.from + x * w.days / max(1f, width)
+
+/** Text that is only drawn when it can be. Returns its width. */
+fun DrawScope.word(m: TextMeasurer, s: String, st: TextStyle, c: Color, x: Float, y: Float, align: Float = 0f, max: Float = Float.MAX_VALUE, middle: Boolean = false): Float {
+    if (s.isEmpty() || max < 8f) return 0f
+    val l = m.measure(s, st.copy(color = c), maxLines = 1, softWrap = false, overflow = if (max == Float.MAX_VALUE) androidx.compose.ui.text.style.TextOverflow.Clip else androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+        constraints = if (max == Float.MAX_VALUE) Constraints() else Constraints(maxWidth = max.toInt()))
+    drawText(l, topLeft = Offset(x - l.size.width * align, if (middle) y - l.size.height / 2f else y)); return l.size.width.toFloat() }
+
+enum class Grain { DAY, WEEK, MONTH }
+fun grain(ppd: Float) = if (ppd >= 2.2f) Grain.DAY else if (ppd * 7 >= 4f) Grain.WEEK else Grain.MONTH
+
+/** Draws one series into a strip. Far out it shows weekly or monthly averages with the range behind them, close up every day with its value. */
+fun DrawScope.series(s: Series, w: Win, top: Float, h: Float, style: Trace, t: Theme, m: TextMeasurer?, ty: Type?, hot: Int? = null, alpha: Float = 1f, goal: Boolean = true) {
+    val c = t.cat(s.cat).copy(alpha = alpha); val pad = min(h * .12f, 8.dp.toPx()); val ih = h - 2 * pad; val ppd = perDay(w); val stroke = t.stroke.dp.toPx()
+    fun y(v: Double) = top + pad + (1 - s.part(v).toFloat()) * ih
+    val a = max(s.first, floor(w.from).toInt() - 1); val b = min(s.first + s.v.size - 1, ceil(w.to).toInt() + 1); if (b < a) return
+    val g = grain(ppd); val base = y(s.lo)
+    if (goal && s.goal != null && h >= 34.dp.toPx() && style != Trace.HEAT) { val p = Path(); var last = Double.NaN; var on = false
+        for (d in a..b) { val q = s.goalAt(d); if (!q.ok) { on = false; continue }; if (!on) p.moveTo(x(w, d.toDouble()), y(q)) else if (q != last) p.lineTo(x(w, d.toDouble()), y(q)); p.lineTo(x(w, d + 1.0), y(q)); on = true; last = q }
+        drawPath(p, t.dim.copy(alpha = .55f * alpha), style = Stroke(1f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(5f, 5f)))) }
+    // points: centre, value
+    val far = if (g == Grain.WEEK) s.weeks else if (g == Grain.MONTH) s.months else null
+    val from = far?.indexOfFirst { it.to > a } ?: a; val to = far?.indexOfLast { it.from <= b } ?: b; if (from < 0) return
+    fun mid(i: Int) = if (far == null) x(w, i + .5) else x(w, (far[i].from + far[i].to) / 2.0)
+        fun v(i: Int) = if (far == null) s.at(i) else far[i].mean
+    fun left(i: Int) = if (far == null) x(w, i.toDouble()) else x(w, far[i].from.toDouble())
+        fun right(i: Int) = if (far == null) x(w, i + 1.0) else x(w, far[i].to.toDouble())
+    when (style) {
+        Trace.HEAT -> for (i in from..to) { val q = v(i); if (!q.ok) continue; val l = left(i); val gap = if (right(i) - l > 5f) 1.5f else 0f; val k = s.part(q).toFloat()
+            drawRoundRect(lerp(t.sunk, c, .12f + .88f * k).copy(alpha = alpha), Offset(l + gap / 2, top + pad), Size(max(1f, right(i) - l - gap), ih), CornerRadius(min(t.corner, 4f))) }
+        Trace.BARS -> for (i in from..to) { val q = v(i); if (!q.ok) continue; val l = left(i); val bw = max(1f, (right(i) - l) * if (right(i) - l > 4) .72f else 1f); val yy = y(q); val hh = max(if (q > 0) 1.5f else .8f, base - yy)
+            drawRoundRect(if (hot != null && far == null && i == hot) t.ink else if (q > 0) c else c.copy(alpha = .3f * alpha), Offset((left(i) + right(i)) / 2 - bw / 2, base - hh), Size(bw, hh), CornerRadius(min(bw / 3, min(t.corner, 3f)))) }
+        else -> {
+            if (far != null) { val band = Path(); var run = ArrayList<Int>(); fun flush() { if (run.size > 1) { band.moveTo(mid(run[0]), y(far[run[0]].hi)); run.forEach { band.lineTo(mid(it), y(far[it].hi)) }; run.reversed().forEach { band.lineTo(mid(it), y(far[it].lo)) }; band.close() }; run = ArrayList() }
+                for (i in from..to) if (far[i].mean.ok) run.add(i) else flush(); flush(); drawPath(band, c.copy(alpha = .16f * alpha)) }
+            val p = Path(); val fill = Path(); var start = -1; var last = -1
+            fun close() { if (style == Trace.AREA && start >= 0 && last > start) { fill.lineTo(mid(last), base); fill.lineTo(mid(start), base); fill.close() } }
+            if (style != Trace.DOTS) { for (i in from..to) { val q = v(i); if (!q.ok) { close(); start = -1; continue }; val xx = mid(i); val yy = y(q); if (start < 0) { p.moveTo(xx, yy); fill.moveTo(xx, yy); start = i } else { p.lineTo(xx, yy); fill.lineTo(xx, yy) }; last = i }; close()
+                if (style == Trace.AREA) drawPath(fill, Brush.verticalGradient(listOf(c.copy(alpha = .42f * alpha), c.copy(alpha = .03f * alpha)), top, top + h))
+                if (t.glow > 0) { drawPath(p, c.copy(alpha = .10f * t.glow * alpha), style = Stroke(stroke * 9, join = StrokeJoin.Round, cap = StrokeCap.Round)); drawPath(p, c.copy(alpha = .22f * t.glow * alpha), style = Stroke(stroke * 4, join = StrokeJoin.Round, cap = StrokeCap.Round)) }
+                drawPath(p, c, style = Stroke(stroke, join = StrokeJoin.Round, cap = StrokeCap.Round)) }
+            val r = (if (ppd > 26) 3.4f else 2.2f).dp.toPx() * .8f
+            for (i in from..to) { val q = v(i); if (!q.ok) continue; val lone = !(i > from && v(i - 1).ok) && !(i < to && v(i + 1).ok)
+                if (style == Trace.DOTS || lone || far == null && ppd > 13) { val o = Offset(mid(i), y(q)); val met = if (far == null) s.met(i) else null
+                    if (style == Trace.DOTS && ppd <= 13) drawCircle(c, max(1.2f, min(r, ppd * .4f)), o) else { drawCircle(c, r, o); if (met == false) drawCircle(t.panel, r * .52f, o) } } }
+        }
+    }
+    if (hot != null && far == null && s.at(hot).ok && style != Trace.HEAT && style != Trace.BARS) { val o = Offset(mid(hot), y(s.at(hot))); drawCircle(t.panel, 5.5.dp.toPx(), o); drawCircle(c, 4.dp.toPx(), o) }
+    if (m != null && ty != null && far == null && ppd > 52 * t.text && h >= 40.dp.toPx() && style != Trace.HEAT) for (i in a..b) { val q = s.at(i); if (!q.ok) continue; val yy = y(q); val th = 15.dp.toPx() * t.text
+        word(m, s.show(q), ty.small, t.ink.copy(alpha = .85f * alpha), mid(i), if (yy - th - 5 < top) yy + 5 else yy - th - 4, .5f, ppd - 4) }
+}
+
+class Tick(val day: Int, val text: String, val strong: Boolean)
+/** Two rows of time: the small one fits the zoom, the big one says which month or year it is in. */
+fun ticks(w: Win, ppd: Float, scale: Float): Pair<List<Tick>, List<Tick>> { val a = floor(w.from).toInt(); val b = ceil(w.to).toInt(); val u = ppd / scale
+    fun months(step: Int, text: (Int) -> String, strong: (Int) -> Boolean) = buildList { var d = a.date().withDayOfMonth(1); while ((d.monthValue - 1) % step != 0) d = d.minusMonths(1); while (d.ep() <= b) { add(Tick(d.ep(), text(d.ep()), strong(d.ep()))); d = d.plusMonths(step.toLong()) } }
+    fun years() = buildList { var y = a.date().year; while (day(y, 1, 1) <= b) { add(Tick(day(y, 1, 1), "$y", true)); y++ } }
+    val mon = { d: Int -> Fmt.MON[d.date().monthValue - 1] }; val jan = { d: Int -> d.date().monthValue == 1 }
+    return when {
+        u >= 58 -> (a..b).map { Tick(it, "${Fmt.WD[Fmt.wd(it) - 1]} ${it.date().dayOfMonth}", Fmt.wd(it) == 1) } to months(1, { Fmt.month(it) }) { true }
+        u >= 21 -> (a..b).map { Tick(it, "${it.date().dayOfMonth}", Fmt.wd(it) == 1) } to months(1, { Fmt.month(it) }) { true }
+        u >= 5.5 -> (a - Fmt.wd(a) + 1..b step 7).map { Tick(it, "${it.date().dayOfMonth}", false) } to months(1, { Fmt.month(it) }) { true }
+        u >= 1.1 -> months(1, mon, jan) to years(); u >= .36 -> months(3, mon, jan) to years(); else -> months(6, mon, jan) to years()
+    } }

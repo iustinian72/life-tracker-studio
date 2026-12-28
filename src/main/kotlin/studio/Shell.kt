@@ -1,0 +1,55 @@
+package com.lifetracker.studio
+
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.*
+import androidx.compose.material.icons.rounded.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.*
+import androidx.compose.ui.graphics.*
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.key.*
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.*
+import com.lifetracker.app.engine.*
+import java.io.File
+
+enum class Page(val label: String, val icon: ImageVector) { TIMELINE("Timeline", Icons.Rounded.ViewTimeline) }
+
+@Composable fun Studio(st: Store, desk: Desk, choose: () -> File?) { val t = th; st.density = LocalDensity.current.density
+    LaunchedEffect(st.snap == null) { if (st.snap != null) desk.recent(120) }
+    Column(Modifier.fillMaxSize().ground()) {
+        TopBar(st, desk, choose)
+        st.error?.let { Row(Modifier.fillMaxWidth().background(t.levels[1]).padding(12.dp, 4.dp), verticalAlignment = Alignment.CenterVertically) { Txt(it, c = Color.White, m = Modifier.weight(1f)); Box(Modifier.size(32.dp).press("Close message") { st.error = null }, Alignment.Center) { Ico(Icons.Rounded.Close, Color.White) } } }
+        Row(Modifier.weight(1f)) {
+            Column(Modifier.width(60.dp).fillMaxHeight().background(t.panel).padding(vertical = 8.dp), Arrangement.spacedBy(2.dp), Alignment.CenterHorizontally) { Page.entries.forEach { p -> NavBtn(p, desk.page == p) { desk.page = p; desk.keep() } } }
+            Box(Modifier.width(1.dp).fillMaxHeight().background(t.line))
+            Box(Modifier.weight(1f).fillMaxHeight(), Alignment.Center) { val sn = st.snap
+                if (sn == null) Txt("Calculating…", c = t.dim)
+                else if (sn.data.days.isEmpty() && sn.data.txs.isEmpty()) Empty(st, choose)
+                else when (desk.page) { Page.TIMELINE -> TimelinePage(st, desk) } }
+        }
+    } }
+@Composable private fun NavBtn(p: Page, on: Boolean, f: () -> Unit) { val t = th; Column(Modifier.width(54.dp).background(if (on) t.accent.copy(alpha = .16f) else Color.Transparent, corner()).press(p.label, f = f).padding(vertical = 7.dp), horizontalAlignment = Alignment.CenterHorizontally) { Ico(p.icon, if (on) t.accent else t.dim, 20.dp); Txt(p.label, ty.tiny, if (on) t.ink else t.dim, max = 1) } }
+@Composable private fun TopBar(st: Store, desk: Desk, choose: () -> File?) { val t = th; var menu by remember { mutableStateOf(false) }
+    Row(Modifier.fillMaxWidth().height(46.dp).background(t.panel).padding(horizontal = 14.dp), Arrangement.spacedBy(4.dp), Alignment.CenterVertically) {
+        Txt("Life Tracker Studio", ty.head); if (st.demo) { Spacer(Modifier.width(8.dp)); Row(Modifier.background(t.accent.copy(alpha = .16f), corner()).padding(start = 10.dp), verticalAlignment = Alignment.CenterVertically) { Txt("Sample data", ty.small, t.ink); TextBtn("Close") { st.showSample(false) } } }
+        Spacer(Modifier.weight(1f)); IconBtn(Icons.AutoMirrored.Rounded.Undo, "Undo", st.canUndo, f = st::undo); IconBtn(Icons.AutoMirrored.Rounded.Redo, "Redo", st.canRedo, f = st::redo)
+        Box { IconBtn(Icons.Rounded.Palette, "Themes") { menu = true }; if (menu) Pop({ menu = false }, end = true) { Column(Modifier.width(220.dp)) { PRESETS.forEach { p -> Row(Modifier.fillMaxWidth().press { st.pick(p) }.padding(8.dp, 6.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) { Swatch(p); Txt(p.name, if (p.name == t.name) ty.label else ty.body) } } } } }
+        IconBtn(Icons.Rounded.FileOpen, "Import a phone backup") { choose()?.let(st::bringIn) }
+    }
+    Box(Modifier.fillMaxWidth().height(1.dp).background(t.line)) }
+@Composable fun Swatch(p: Theme) = Row(Modifier.size(44.dp, 22.dp).background(p.bg, corner()).border(1.dp, th.line, corner()).padding(5.dp), Arrangement.spacedBy(2.dp), Alignment.CenterVertically) { listOf(p.accent, p.cats[0], p.cats[1], p.cats[3]).forEach { Box(Modifier.weight(1f).fillMaxHeight().background(it)) } }
+@Composable private fun Empty(st: Store, choose: () -> File?) = Column(Modifier.width(420.dp), Arrangement.spacedBy(6.dp)) { Txt("Nothing here yet", ty.big); Txt("Bring in a backup from your phone, or look around with a made-up year first. Sample data never mixes with yours.", c = th.dim)
+    Row(Modifier.padding(top = 10.dp), Arrangement.spacedBy(8.dp)) { MainBtn("Import a phone backup", Icons.Rounded.FileOpen) { choose()?.let(st::bringIn) }; TextBtn("Look around with sample data", Icons.Rounded.Science) { st.showSample(true) } } }
+
+/** Keys that work everywhere, unless you are typing. */
+fun keys(e: KeyEvent, st: Store, desk: Desk, space: MutableState<Boolean>): Boolean { if (e.key == Key.Spacebar) { space.value = e.type == KeyEventType.KeyDown; return false }; if (e.type != KeyEventType.KeyDown) return false
+    if (e.isCtrlPressed) return when (e.key) { Key.Z -> { if (e.isShiftPressed) st.redo() else st.undo(); true }; Key.Y -> { st.redo(); true }; else -> { val i = listOf(Key.One, Key.Two, Key.Three, Key.Four, Key.Five, Key.Six, Key.Seven, Key.Eight, Key.Nine, Key.Zero).indexOf(e.key); Page.entries.getOrNull(i)?.let { desk.page = it; desk.keep(); true } ?: false } }
+    if (desk.page != Page.TIMELINE) return false; val p = desk.pick; val day = p?.last ?: st.today
+    fun step(n: Int) { if (e.isShiftPressed && p != null) { desk.pick = if (p.last + n >= p.first) p.first..(p.last + n) else (p.last + n)..p.first } else desk.goTo(if (p == null) day else day + n) }
+    when (e.key) { Key.DirectionLeft -> step(-1); Key.DirectionRight -> step(1); Key.DirectionUp -> step(-7); Key.DirectionDown -> step(7); Key.PageUp -> desk.panBy(-.8); Key.PageDown -> desk.panBy(.8)
+        Key.Plus, Key.Equals, Key.NumPadAdd -> desk.zoomBy(.7, p?.let { (it.first + it.last + 1) / 2.0 } ?: ((desk.win.from + desk.win.to) / 2)); Key.Minus, Key.NumPadSubtract -> desk.zoomBy(1.4)
+        Key.One -> desk.recent(7); Key.Two -> desk.recent(31); Key.Three -> desk.recent(92); Key.Four -> desk.recent(366); Key.Zero, Key.Five -> desk.all(); Key.T -> desk.goTo(st.today); Key.F -> p?.let(desk::show); Key.Escape -> desk.pick = null; else -> return false }
+    return true }
