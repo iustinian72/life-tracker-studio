@@ -3,7 +3,9 @@ package com.lifetracker.studio
 import androidx.compose.runtime.*
 import com.lifetracker.app.engine.*
 import kotlinx.coroutines.*
+import org.json.JSONObject
 import java.io.File
+import java.util.Base64
 import java.time.*
 import java.time.format.DateTimeFormatter
 
@@ -20,14 +22,13 @@ class Store(private val home: File = HOME, private val scope: CoroutineScope) {
     var snap by mutableStateOf<Snap?>(null); private set
     /** Milliseconds the last full calculation took. */ var took by mutableStateOf(0L); private set
     var error by mutableStateOf<String?>(null)
-    var theme by mutableStateOf((PRESETS + db.themes()).let { l -> l.firstOrNull { it.name == db.flag("theme") } ?: l[0] }); private set
+    var theme by mutableStateOf((PRESETS + db.themes() + PHONE_THEMES).let { l -> l.firstOrNull { it.name == db.flag("theme") } ?: l[0] }); private set
     private val back = ArrayDeque<AppData>(); private val fore = ArrayDeque<AppData>()
     var canUndo by mutableStateOf(false); private set
     var canRedo by mutableStateOf(false); private set
     private var job: Job? = null
     /** Pixels per dp of the window, for dragging. */ var density = 1f
 
-    init { recompute() }
     private fun sample() = Demo.make(today, 400)
     /** Achievements just earned, waiting to be shown. */ val fresh = mutableStateListOf<Feat>()
     fun seen(f: Feat) { fresh.remove(f) }
@@ -57,13 +58,34 @@ class Store(private val home: File = HOME, private val scope: CoroutineScope) {
     fun flag(k: String): String? = db.flag(k)
     fun flag(k: String, v: String) { scope.launch(disk) { db.flag(k, v) } }
     val shelf: Shelf? by derivedStateOf { snap?.let(::Shelf) }
-    fun pick(t: Theme) { theme = t; scope.launch(disk) { db.flag("theme", t.name) } }
+    // ---------- themes ----------
+    var follow by mutableStateOf(Follow.entries.firstOrNull { it.name == db.flag("follow") } ?: Follow.ONE); private set
+    var dayTheme by mutableStateOf(db.flag("day") ?: "Paper"); private set
+    var nightTheme by mutableStateOf(db.flag("night") ?: "Graphite"); private set
+    private fun named(n: String) = (PRESETS + themes + PHONE_THEMES).firstOrNull { it.name == n }
+    /** The theme that is due now, when it changes by itself. */
+    private fun due() { val n = when (follow) { Follow.ONE -> return; Follow.DAY -> if (LocalTime.now().hour in 7..19) dayTheme else nightTheme; Follow.SEASON -> seasonOf(today).let { if (LocalTime.now().hour in 7..19) it else "$it, dark" } }; named(n)?.let { if (it != theme) theme = it } }
+    fun followWith(f: Follow) { follow = f; flag("follow", f.name); due() }
+    fun pair(day: String, night: String) { dayTheme = day; nightTheme = night; flag("day", day); flag("night", night); due() }
+    fun pick(t: Theme) { theme = t; follow = Follow.ONE; flag("follow", "ONE"); flag("theme", t.name) }
+    /** A change to the theme in use. Built-in ones are copied first. */
+    fun shape(t: Theme) { val n = if (themes.any { it.name == t.name }) t else t.copy(name = generateSequence(1) { it + 1 }.map { if (it == 1) "My ${t.name}" else "My ${t.name} $it" }.first { x -> named(x) == null }); themes = (themes.filter { it.name != n.name } + n).sortedBy { it.name }; pick(n); keeping?.cancel(); keeping = scope.launch { delay(300); withContext(disk) { db.keep(n) } } }
+    private var keeping: Job? = null
+    fun renameTheme(t: Theme, n: String) { keeping?.cancel(); val x = t.copy(name = n); themes = (themes.filter { it.name != t.name } + x).sortedBy { it.name }; pick(x); scope.launch(disk) { db.dropTheme(t.name); db.keep(x) } }
+    fun dropTheme(t: Theme) { keeping?.cancel(); themes = themes.filter { it.name != t.name }; pick(PRESETS[0]); scope.launch(disk) { db.dropTheme(t.name) } }
+    /** Pictures are copied here, so the theme survives when the original is moved. */
+    fun picture(f: File): String? = try { require(f.length() < 40_000_000) { "it is over 40 MB" }; org.jetbrains.skia.Image.makeFromEncoded(f.readBytes()).close(); val to = File(home, "pictures").apply { mkdirs() }.let { File(it, "${newId()}.${f.extension}") }; f.copyTo(to); to.path } catch (x: Exception) { error = "This picture could not be used: ${x.message}"; null }
+    fun saveTheme(t: Theme, f: File) { try { val o = t.json(); if (t.picture.isNotEmpty() && File(t.picture).exists()) o.put("image", Base64.getEncoder().encodeToString(File(t.picture).readBytes())).put("imageType", File(t.picture).extension); (if (f.name.endsWith(".json")) f else File(f.path + ".theme.json")).writeText(o.toString(1)) } catch (x: Exception) { error = "The theme could not be saved: ${x.message}" } }
+    fun openTheme(f: File) { try { val o = JSONObject(f.readText()); var t = Theme.of(o); if (o.has("image")) { val p = File(home, "pictures").apply { mkdirs() }.let { File(it, "${newId()}.${o.optString("imageType", "png").filter(Char::isLetterOrDigit).take(5)}") }; val b = Base64.getDecoder().decode(o.getString("image")); org.jetbrains.skia.Image.makeFromEncoded(b).close(); p.writeBytes(b); t = t.copy(picture = p.path) } else t = t.copy(picture = "", backdrop = if (t.backdrop == Backdrop.PICTURE) Backdrop.PLAIN else t.backdrop)
+        val n = generateSequence(1) { it + 1 }.map { if (it == 1) t.name else "${t.name} $it" }.first { x -> named(x) == null }; t = t.copy(name = n); themes = (themes + t).sortedBy { it.name }; pick(t); val k = t; scope.launch(disk) { db.keep(k) } } catch (x: Exception) { error = "This is not a theme file: ${x.message}" } }
     fun showSample(on: Boolean) { if (on == demo) return; demo = on; back.clear(); fore.clear(); marks(); data = if (on) sample() else own; snap = null; recompute(); scope.launch(disk) { db.flag("demo", if (on) "1" else "0") } }
-    fun tick() { val t = LocalDate.now().toEpochDay().toInt(); if (t != today) { today = t; if (demo) data = sample(); recompute() } }
+    fun tick() { due(); val t = LocalDate.now().toEpochDay().toInt(); if (t != today) { today = t; if (demo) data = sample(); recompute() } }
 
     /** A backup made by the phone app. What was here before is kept as a file first, and undo brings it back. */
     fun bringIn(f: File) { try { val a = AppData.restore(f.readText()); showSample(false); keepCopy(); edit { a } } catch (x: Exception) { error = "This backup could not be read: ${x.message}" } }
     private fun keepCopy() { if (own.days.isEmpty() && own.txs.isEmpty()) return
         val dir = File(home, "backups").apply { mkdirs() }; File(dir, "before-import-${LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd-HHmmss"))}.json").writeText(AppData.backup(own))
         dir.listFiles().orEmpty().sortedByDescending { it.name }.drop(20).forEach { it.delete() } }
+
+    init { recompute(); due() } // last, once everything above exists
 }

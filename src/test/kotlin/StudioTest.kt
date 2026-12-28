@@ -19,7 +19,7 @@ class StudioTest {
             val gone = c.days.keys.first(); val d = c.copy(days = c.days - gone, txs = c.txs.drop(1), nums = c.nums + ("cup" to 300.0)); db.save(c, d); val r = db.read()
             assertFalse(gone in r.days); assertEquals(c.txs.size - 1, r.txs.size); assertEquals(300.0, r.nums["cup"]) }
     }
-    @Test fun themesSurviveAFile() { PRESETS.forEach { assertEquals(it, Theme.of(JSONObject(it.json().toString()))); assertTrue(contrast(it.ink, it.panel) >= 7, it.name); assertTrue(contrast(it.dim, it.panel) >= 4.5, "${it.name} dim ${contrast(it.dim, it.panel)}"); it.cats.forEach { c -> assertTrue(contrast(c, it.panel) >= 3, "${it.name} ${c.hex()} ${contrast(c, it.panel)}") } } }
+    @Test fun themesSurviveAFile() { (PRESETS + PHONE_THEMES).forEach { assertEquals(it, Theme.of(JSONObject(it.json().toString()))); assertTrue(it.problems().isEmpty(), "${it.name}: ${it.problems()}") }; PRESETS.forEach { assertTrue(contrast(it.ink, it.panel) >= 7, it.name); assertTrue(contrast(it.dim, it.panel) >= 4.5, "${it.name} dim ${contrast(it.dim, it.panel)}"); it.cats.forEach { c -> assertTrue(contrast(c, it.panel) >= 3, "${it.name} ${c.hex()} ${contrast(c, it.panel)}") } } }
 
     private val here = InetAddress.getLoopbackAddress()
     @Test fun pairThenTalk() {

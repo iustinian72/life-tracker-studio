@@ -38,6 +38,7 @@ class Db(file: File) : AutoCloseable {
     fun branches(): List<Branch> = tx { rows("SELECT json FROM branches") { it.getString(1) } }.mapNotNull { runCatching { Branch.of(JSONObject(it)) }.getOrNull() }.sortedBy { it.made }
     fun keep(b: Branch) { tx { run("INSERT OR REPLACE INTO branches VALUES(?,?)", b.id, b.json().toString()) } }
     fun dropBranch(id: String) { tx { run("DELETE FROM branches WHERE id=?", id) } }
+    fun dropTheme(n: String) { tx { run("DELETE FROM themes WHERE name=?", n) } }
     fun keep(t: Theme) { tx { run("INSERT OR REPLACE INTO themes VALUES(?,?)", t.name, t.json().toString()) } }
     override fun close() = c.close()
 }
