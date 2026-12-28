@@ -1,5 +1,16 @@
 # Noutăți
 
+## 3.2.0
+- Împreună cu Android 1.16: actualizează-le pe amândouă. Versiunile mai vechi nu se sincronizează cu acestea.
+- Ce urmărești tu: cafele, dureri de cap sau orice altceva, ca număr, notă, timp sau da și nu. Stau pe pagina Notează și pot fi piste pe cronologie. Nu schimbă niciodată un scor.
+- Experimente: chiar te ajută? Întâmplarea alege zilele cu și zilele fără, iar la sfârșit primești un răspuns cinstit.
+- Un singur lucru: ce ar face ziua bună? Alege-l pe Azi sau la Notează și bifează-l când e gata.
+- Data obiectivelor: când îl atingi probabil, cu o marjă. Fără o tendință clară, nicio dată.
+- Pauze: o boală sau o vacanță îți poate pune seriile pe pauză.
+- Copiile de rezervă cu parolă de pe telefon se pot deschide aici.
+- O intrare deteriorată nu mai împiedică deschiderea celorlalte. E pusă deoparte într-un fișier.
+- Româna sună mai bine, iar pagina asta e și ea în română.
+
 ## 3.1.0
 - Română: toată aplicația, cu un comutator în Setări, Aplicația. Poți scrie și „35 prânz” sau „apă 500 ieri”. Ce scrii tu nu se traduce niciodată.
 - Concentrare în runde: lucru, pauze scurte și una lungă după ultima rundă. Îți alegi duratele, pui pauză, sari peste sau oprești și păstrezi ce ai lucrat. Așteaptă cât doarme PC-ul și e acolo și după o repornire.

@@ -15,8 +15,8 @@ class StudioTest {
     @Test fun phoneBackupKeepsEveryScore() {
         val a = Demo.make(today, 400); val b = AppData.restore(AppData.backup(a)); val f = File.createTempFile("studio", ".db").apply { delete(); deleteOnExit() }
         Db(f).use { it.save(AppData(), b) }
-        Db(f).use { db -> val c = db.read(); assertEquals(b.days, c.days); assertEquals(b.txs.toSet(), c.txs.toSet()); assertEquals(scores(a), scores(c))
-            val gone = c.days.keys.first(); val d = c.copy(days = c.days - gone, txs = c.txs.drop(1), nums = c.nums + ("cup" to 300.0)); db.save(c, d); val r = db.read()
+        Db(f).use { db -> val c = db.read().data; assertEquals(b.days, c.days); assertEquals(b.txs.toSet(), c.txs.toSet()); assertEquals(scores(a), scores(c))
+            val gone = c.days.keys.first(); val d = c.copy(days = c.days - gone, txs = c.txs.drop(1), nums = c.nums + ("cup" to 300.0)); db.save(c, d); val r = db.read().data
             assertFalse(gone in r.days); assertEquals(c.txs.size - 1, r.txs.size); assertEquals(300.0, r.nums["cup"]) }
     }
     @Test fun theVeryFirstEditIsSaved() { val home = Rig(false).use { r -> r.st.edit { it.copy(prefs = it.prefs + ("name" to "Ana")) }; Thread.sleep(500); r.home }; val again = Rig(false, home).use { r -> assertEquals("Ana", r.st.data.name); r.st.setDay(r.st.today) { it.copy(mood = 7.0) }; Thread.sleep(500); r.home }; Rig(false, again).use { r -> assertEquals(7.0, r.st.data.days[r.st.today]?.mood) } }

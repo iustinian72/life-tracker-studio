@@ -24,8 +24,8 @@ class Db(file: File) : AutoCloseable {
     private fun run(q: String, vararg p: Any) = c.prepareStatement(q).use { s -> p.forEachIndexed { i, v -> s.setObject(i + 1, v) }; s.executeUpdate() }
     @Synchronized private fun <T> tx(f: () -> T): T = try { f().also { c.commit() } } catch (x: Throwable) { c.rollback(); throw x }
 
-    fun read(): AppData = tx { AppData.of(rows("SELECT date,json FROM days") { it.getInt(1) to DayLog.of(JSONObject(it.getString(2))) }.toMap(),
-        rows("SELECT json FROM tx ORDER BY date, rowid") { Tx.of(JSONObject(it.getString(1))) }, rows("SELECT k,json FROM docs") { it.getString(1) to JSONObject(it.getString(2)) }.toMap()) }
+    /** Everything that can be read, and what can't. One bad entry must not keep the rest from opening. */
+    fun read(): Loaded = tx { load(rows("SELECT date,json FROM days") { it.getString(1) to it.getString(2) }, rows("SELECT id,json FROM tx ORDER BY date, rowid") { it.getString(1) to it.getString(2) }, rows("SELECT k,json FROM docs") { it.getString(1) to it.getString(2) }) }
 
     /** Writes only what changed, all of it or nothing. */
     fun save(old: AppData, new: AppData, stamps: Map<String, Stamp> = emptyMap()) = tx { stamps.forEach { (k, s) -> run("INSERT OR REPLACE INTO sync VALUES(?,?,?,?)", k, s.at, s.dev, s.seq) }

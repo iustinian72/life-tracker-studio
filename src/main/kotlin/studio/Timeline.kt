@@ -153,7 +153,7 @@ private fun over(o: Series, l: Lane, s: Series, t: Theme) = t.cat(o.cat).let { i
 /** The list of everything that can be a track, with a search. */
 @Composable fun Chooser(shelf: Shelf, hint: String, on: (String) -> Boolean, clear: Boolean = false, foot: @Composable () -> Unit = {}, f: (String) -> Unit) { var q by remember { mutableStateOf("") }; val scroll = rememberScrollState()
     Column(Modifier.width(290.dp).heightIn(max = 520.dp)) { Search(q, hint, Modifier.padding(6.dp)) { q = it }; if (clear) Txt("Choose it again to take it off.", ty.small, th.dim, Modifier.padding(horizontal = 10.dp))
-        Box(Modifier.weight(1f, false)) { Column(Modifier.verticalScroll(scroll).padding(end = 8.dp)) { var head: String? = null; val l = shelf.keys.mapNotNull { shelf[it] }.filter { Speech.has(q, it.label, it.cat?.label) }.sortedBy { it.cat?.ordinal ?: -1 }
+        Box(Modifier.weight(1f, false)) { Column(Modifier.verticalScroll(scroll).padding(end = 8.dp)) { var head: String? = null; val l = shelf.keys.mapNotNull { shelf[it] }.filter { Speech.has(q, it.label, it.cat?.label) }.sortedBy { if (it.key.startsWith("O:")) 99 else it.cat?.ordinal ?: -1 }
             if (l.isEmpty()) Txt("Nothing is called that.", c = th.dim, m = Modifier.padding(10.dp))
             l.forEach { s -> val h = s.cat?.label ?: "Everything together"; if (h != head) { head = h; Txt(h, ty.small, th.dim, Modifier.padding(start = 10.dp, top = 10.dp, bottom = 2.dp)) }
                 Row(Modifier.fillMaxWidth().press { f(s.key) }.padding(10.dp, 5.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) { Tickbox(on(s.key), th.cat(s.cat)); Txt(s.label, max = 1) } } }
