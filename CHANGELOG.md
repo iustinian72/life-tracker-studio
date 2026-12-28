@@ -4,6 +4,7 @@
 - The app opens on the phone's own engine, imports phone backups, has sample data and eight themes.
 
 ## 0.4.0
+- Settings: what counts in your scores and how much, your lists, backups that make themselves, tables for Excel, and staying next to the clock so your phone can always sync.
 - Your phone: connect once over home Wi-Fi and both stay the same, encrypted, without files or accounts. When both changed the same thing, the newest stays and the other can be brought back.
 
 ## 0.2.0

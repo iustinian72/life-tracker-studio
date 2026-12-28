@@ -9,15 +9,16 @@ import java.sql.*
 /** The phone's three tables, plus what only the desktop keeps. */
 class Db(file: File) : AutoCloseable {
     private val c: Connection = DriverManager.getConnection("jdbc:sqlite:" + file.apply { parentFile?.mkdirs() }.path)
-    init {
+    init { try {
         c.createStatement().use { s ->
+            s.executeQuery("PRAGMA quick_check(1)").use { check(it.next() && it.getString(1) == "ok") { "damaged" } }
             s.execute("PRAGMA journal_mode=WAL"); s.execute("PRAGMA synchronous=FULL")
             listOf("days(date INTEGER PRIMARY KEY, json TEXT NOT NULL)", "tx(id TEXT PRIMARY KEY, date INTEGER NOT NULL, json TEXT NOT NULL)", "docs(k TEXT PRIMARY KEY, json TEXT NOT NULL)",
                 "sync(k TEXT PRIMARY KEY, at INTEGER NOT NULL, dev TEXT NOT NULL, seq INTEGER NOT NULL)", "lost(id INTEGER PRIMARY KEY AUTOINCREMENT, json TEXT NOT NULL)", "branches(id TEXT PRIMARY KEY, json TEXT NOT NULL)", "themes(name TEXT PRIMARY KEY, json TEXT NOT NULL)", "flags(k TEXT PRIMARY KEY, v TEXT NOT NULL)")
                 .forEach { s.execute("CREATE TABLE IF NOT EXISTS $it") }
         }
         c.autoCommit = false; c.commit()
-    }
+    } catch (x: Throwable) { c.close(); throw x } } // a file that can't be opened must not stay locked
     private fun <T> rows(q: String, f: (ResultSet) -> T): List<T> = c.createStatement().use { s -> s.executeQuery(q).use { r -> buildList { while (r.next()) add(f(r)) } } }
     private fun run(q: String, vararg p: Any) = c.prepareStatement(q).use { s -> p.forEachIndexed { i, v -> s.setObject(i + 1, v) }; s.executeUpdate() }
     @Synchronized private fun <T> tx(f: () -> T): T = try { f().also { c.commit() } } catch (x: Throwable) { c.rollback(); throw x }

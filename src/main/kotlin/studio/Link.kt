@@ -32,8 +32,8 @@ class PhoneLink(private val st: Store, private val scope: CoroutineScope, privat
     var how by mutableStateOf("merge")
     private var host: LanHost? = null; private val answer = LinkedBlockingQueue<Boolean>()
     val openPort get() = host?.port
-    init { if (phone != null) listen() }
-    private fun keep(p: Paired?) { phone = p; st.flag("phone", p?.json()?.toString() ?: "") }
+    init { st.linked = phone != null; st.unlink = { if (phone != null) forget() }; if (phone != null) listen() }
+    private fun keep(p: Paired?) { phone = p; st.linked = p != null; st.flag("phone", p?.json()?.toString() ?: "") }
     private fun listen(): Boolean { if (host != null) return true; return try { host = LanHost(id, { who -> phone?.takeIf { it.id == who }?.key }, port, at) { w -> if (w.pairing) pair(w) else talk(w) }; trouble = null; true } catch (x: Exception) { trouble = "Another program is using the port this needs ($port). Close it, or restart the PC."; false } }
     fun add() { if (listen()) { host!!.pairing = true; adding = true; answer.clear(); trouble = null } }
     fun stopAdding() { host?.pairing = false; adding = false; digits = null; answer.offer(false); if (phone == null) close() }

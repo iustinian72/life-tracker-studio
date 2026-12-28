@@ -13,8 +13,11 @@ import java.time.format.DateTimeFormatter
 val HOME: File = File(System.getProperty("lt.home") ?: "${System.getenv("APPDATA")}/Life Tracker Studio")
 
 /** Everything the windows show. Data is never changed in place, so undo is just the version before. */
-class Store(private val home: File = HOME, private val scope: CoroutineScope) {
-    private val db = Db(File(home, "studio.db"))
+class Store(val home: File = HOME, private val scope: CoroutineScope) {
+    private var mended: String? = null
+    private val db = open()
+    /** A damaged file is put aside, never deleted, and the newest backup takes its place. */
+    private fun open(): Db { val f = File(home, "studio.db"); try { return Db(f) } catch (x: Exception) { val t = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd-HHmmss")); listOf("", "-wal", "-shm").forEach { e -> File(f.path + e).let { if (it.exists()) it.renameTo(File(home, "damaged-$t.db$e")) } }; val d = Db(f); val b = copies().firstOrNull { runCatching { d.save(AppData(), AppData.restore(it.readText())) }.isSuccess }; mended = "The data file was damaged and has been put aside. " + if (b != null) "Your data is back from ${b.nameWithoutExtension}." else "There was no backup to go back to."; return d } }
     private val disk = Dispatchers.IO.limitedParallelism(1)
     private var own = db.read()
     var today by mutableStateOf(LocalDate.now().toEpochDay().toInt()); private set
@@ -86,7 +89,7 @@ class Store(private val home: File = HOME, private val scope: CoroutineScope) {
     fun openTheme(f: File) { try { val o = JSONObject(f.readText()); var t = Theme.of(o); if (o.has("image")) { val p = File(home, "pictures").apply { mkdirs() }.let { File(it, "${newId()}.${o.optString("imageType", "png").filter(Char::isLetterOrDigit).take(5)}") }; val b = Base64.getDecoder().decode(o.getString("image")); org.jetbrains.skia.Image.makeFromEncoded(b).close(); p.writeBytes(b); t = t.copy(picture = p.path) } else t = t.copy(picture = "", backdrop = if (t.backdrop == Backdrop.PICTURE) Backdrop.PLAIN else t.backdrop)
         val n = generateSequence(1) { it + 1 }.map { if (it == 1) t.name else "${t.name} $it" }.first { x -> named(x) == null }; t = t.copy(name = n); themes = (themes + t).sortedBy { it.name }; pick(t); val k = t; scope.launch(disk) { db.keep(k) } } catch (x: Exception) { error = "This is not a theme file: ${x.message}" } }
     fun showSample(on: Boolean) { if (on == demo) return; demo = on; back.clear(); fore.clear(); marks(); data = if (on) sample() else own; snap = null; recompute(); scope.launch(disk) { db.flag("demo", if (on) "1" else "0") } }
-    fun tick() { due(); val t = LocalDate.now().toEpochDay().toInt(); if (t != today) { today = t; if (demo) data = sample(); recompute() } }
+    fun tick() { due(); daily(); val t = LocalDate.now().toEpochDay().toInt(); if (t != today) { today = t; if (demo) data = sample(); recompute() } }
 
     /** A backup made by the phone app. What was here before is kept as a file first, and undo brings it back. */
     fun bringIn(f: File) { try { val a = AppData.restore(f.readText()); showSample(false); keepCopy(); edit { a } } catch (x: Exception) { error = "This backup could not be read: ${x.message}" } }
@@ -103,7 +106,29 @@ class Store(private val home: File = HOME, private val scope: CoroutineScope) {
 
     private fun keepCopy(own: AppData = this.own, why: String = "before-import") { if (own.days.isEmpty() && own.txs.isEmpty()) return
         val dir = File(home, "backups").apply { mkdirs() }; File(dir, "$why-${LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd-HHmmss"))}.json").writeText(AppData.backup(own))
-        dir.listFiles().orEmpty().sortedByDescending { it.name }.drop(20).forEach { it.delete() } }
+        dir.listFiles { x -> x.name.startsWith("before-") }.orEmpty().sortedByDescending { it.lastModified() }.drop(20).forEach { it.delete() } }
 
-    init { recompute(); due() } // last, once everything above exists
+    // ---------- backups and leaving ----------
+    /** Grows when a file was written, so lists of files know. */ var saved by mutableStateOf(0); private set
+    fun copies(): List<File> = File(home, "backups").listFiles { x -> x.name.endsWith(".json") }?.sortedByDescending { it.lastModified() } ?: emptyList()
+    var backupFolder by mutableStateOf(db.flag("folder") ?: ""); private set
+    fun backupTo(p: String) { backupFolder = p; flag("folder", p); if (p.isNotEmpty()) daily(true) }
+    private var dailyDone = 0
+    /** Today's copy. Written once when the app opens and again when it closes. */
+    private fun daily(again: Boolean = false) { val a = own; if (a.days.isEmpty() && a.txs.isEmpty() || dailyDone == today && !again) return; dailyDone = today; val name = "auto-${LocalDate.now()}.json"; scope.launch { try { withContext(disk) { val t = AppData.backup(a); fun put(d: File) { d.mkdirs(); val x = File(d, "tmp"); x.writeText(t); java.nio.file.Files.move(x.toPath(), File(d, name).toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING); d.listFiles { q -> Regex("auto-\\d{4}-\\d\\d-\\d\\d\\.json").matches(q.name) }.orEmpty().sortedByDescending { it.name }.drop(20).forEach { it.delete() } }; put(File(home, "backups")); if (backupFolder.isNotEmpty()) put(File(backupFolder)) }; saved++ } catch (x: Exception) { error = "The daily backup failed: ${x.message}" } } }
+    fun write(f: File, text: String) { scope.launch { try { withContext(disk) { f.writeText("\uFEFF".takeIf { f.name.endsWith(".csv") }.orEmpty() + text) }; saved++ } catch (x: Exception) { error = "The file could not be written: ${x.message}" } } }
+    fun saveBackup(f: File) = write(if (f.name.contains('.')) f else File(f.path + ".json"), AppData.backup(own))
+    var tray by mutableStateOf(db.flag("tray") == "1"); private set
+    fun stayInTray(on: Boolean) { tray = on; flag("tray", if (on) "1" else "0") }
+    /** Set by the link, so a reset can let go of the phone first. */ var unlink: () -> Unit = {}; var linked by mutableStateOf(false)
+    fun reset() { unlink(); showSample(false); keepCopy(why = "before-reset"); edit { AppData() } }
+    /** Waits until everything is on disk, with a last copy of the day. */
+    suspend fun settle() { daily(true); keeping?.join(); yield(); withContext(disk) { }; yield(); withContext(disk) { } }
+    /** After [settle]. Nothing works on this store any more. */
+    fun close() { runCatching { db.close() } }
+    private val waiting = HashMap<String, Job>()
+    /** Runs [f] once things have been quiet for a moment, for sliders. */
+    fun later(k: String, f: () -> Unit) { waiting[k]?.cancel(); waiting[k] = scope.launch { delay(250); f() } }
+
+    init { recompute(); due(); daily(); mended?.let { error = it } } // last, once everything above exists
 }
