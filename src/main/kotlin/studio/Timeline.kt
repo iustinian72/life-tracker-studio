@@ -52,7 +52,7 @@ fun Lane.shape(s: Series, t: Theme) = trace ?: if (s.trace == Trace.LINE) t.trac
     }
 }
 
-@Composable private fun Ruler(st: Store, desk: Desk, m: Modifier) { val t = th; val ty = ty; val tm = rememberTextMeasurer(256); val today = st.today
+@Composable fun Ruler(st: Store, desk: Desk, m: Modifier) { val t = th; val ty = ty; val tm = rememberTextMeasurer(256); val today = st.today
     Canvas(m.clipToBounds().time(desk, st, select = false)) { val w = desk.win; val ppd = perDay(w); val (small, big) = ticks(w, ppd, density * t.text)
         val mid = size.height * .5f
         big.forEachIndexed { i, k -> val x0 = x(w, k.day.toDouble()); val x1 = big.getOrNull(i + 1)?.let { x(w, it.day.toDouble()) } ?: Float.MAX_VALUE
