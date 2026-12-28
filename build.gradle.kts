@@ -8,7 +8,8 @@ plugins {
 }
 
 /** The phone app's own source. Its engine is the module :engine. */
-val phone = "../Life Tracker App/app/src"
+// A folder .phone holds a frozen copy of the phone code, for when the phone app is being worked on. Delete it to build from the live code again.
+val phone = (if (file(".phone/app").exists()) ".phone" else "../Life Tracker App") + "/app/src"
 
 kotlin { compilerOptions { jvmTarget.set(JvmTarget.JVM_17); optIn.addAll("androidx.compose.ui.ExperimentalComposeUiApi", "androidx.compose.ui.text.ExperimentalTextApi") } }
 java { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
