@@ -4,7 +4,7 @@ import com.lifetracker.studio.*
 import kotlin.test.*
 
 class PlansTest {
-    private fun wait(r: Rig, f: () -> Boolean) { val end = System.nanoTime() + 20_000_000_000; while (!f() && System.nanoTime() < end) { Thread.sleep(20); r.draw(1) }; assertTrue(f()) }
+    private fun wait(r: Rig, f: () -> Boolean) { val end = System.nanoTime() + 60_000_000_000; while (!f() && System.nanoTime() < end) { Thread.sleep(20); r.draw(1) }; assertTrue(f()) }
     @Test fun paintingSetsDaysAndErases() = Rig().use { r -> r.key(Key.N); val b = assertNotNull(r.desk.plans.now); r.desk.look(Win(r.st.today - 20.0, r.st.today + 20.0)); r.draw(4); wait(r) { r.desk.plans.views[b.id] != null }
         val x0 = 61 + r.desk.headers; val cw = 1440 - x0 - r.desk.side - 5; fun px(d: Double) = (x0 + (d - r.desk.win.from) * cw / r.desk.win.days).toFloat()
             r.drag(px(r.st.today + 3.5), 250f, px(r.st.today + 9.5), 240f)

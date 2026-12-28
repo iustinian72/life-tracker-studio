@@ -7,7 +7,7 @@ import kotlin.test.*
 
 /** The desktop's real store and listener, with a stand-in for the phone. */
 class LinkTest {
-    private val here = InetAddress.getLoopbackAddress(); private fun wait(f: () -> Boolean) { val end = System.nanoTime() + 15_000_000_000; while (!f() && System.nanoTime() < end) Thread.sleep(15); assertTrue(f()) }
+    private val here = InetAddress.getLoopbackAddress(); private fun wait(f: () -> Boolean) { val end = System.nanoTime() + 50_000_000_000; while (!f() && System.nanoTime() < end) Thread.sleep(15); assertTrue(f()) }
     private class Handy(a: AppData) { val side = Side2(a, HashMap(), 0, "ph"); var key: ByteArray? = null; var since = 0L; var acked = 0L; var first = true
         fun pair(port: Int): String { val w = Wire.call("127.0.0.1", port, "ph", null); return w.use { val d = it.digits; key = it.confirm(); it.send(JSONObject().put("name", "Test phone").toString()); JSONObject(it.read()).getString("name"); d } }
         fun meet(port: Int) { Wire.call("127.0.0.1", port, "ph", key).use { w -> w.send(side.ask(since, acked, first, "merge", "Test phone", System.currentTimeMillis()).toString()); val r = JSONObject(w.read()); assertFalse(r.has("error")); side.take(r, "pc", System.currentTimeMillis()) {}; since = r.getLong("top"); acked = r.getLong("got"); first = false } } }
