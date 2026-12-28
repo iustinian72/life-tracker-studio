@@ -77,3 +77,16 @@ fun ticks(w: Win, ppd: Float, scale: Float): Pair<List<Tick>, List<Tick>> { val 
         u >= 5.5 -> (a - Fmt.wd(a) + 1..b step 7).map { Tick(it, "${it.date().dayOfMonth}", false) } to months(1, { Fmt.month(it) }) { true }
         u >= 1.1 -> months(1, mon, jan) to years(); u >= .36 -> months(3, mon, jan) to years(); else -> months(6, mon, jan) to years()
     } }
+
+/** Round numbers for an axis. */
+fun nice(lo: Double, hi: Double, n: Int = 4): List<Double> { if (!(hi > lo)) return listOf(lo); val raw = (hi - lo) / n; val p = 10.0.pow(floor(log10(raw))); val s = listOf(1.0, 2.0, 2.5, 5.0, 10.0).first { it * p >= raw - 1e-12 } * p; var v = ceil(lo / s - 1e-9) * s; return buildList { while (v <= hi + s * 1e-9) { add(if (abs(v) < s * 1e-9) 0.0 else v); v += s } } }
+/** Where a chart draws, with its scales. */
+class Plot(val area: Rect, val x0: Double, val x1: Double, val y0: Double, val y1: Double) { fun x(v: Double) = (area.left + (v - x0) / (x1 - x0) * area.width).toFloat()
+    fun y(v: Double) = (area.bottom - (v - y0) / (y1 - y0) * area.height).toFloat()
+    fun at(v: Double, w: Double) = Offset(x(v), y(w)) }
+/** Grid lines with their numbers on the left. Returns the plot to draw in. */
+fun DrawScope.plot(x0: Double, x1: Double, y0: Double, y1: Double, t: Theme, tm: TextMeasurer, ty: Type, say: (Double) -> String, bottom: Float = 20f, left: Float = 48f): Plot { val k = density * t.text; val p = Plot(Rect(left * k, 8 * k, size.width - 8 * k, size.height - bottom * k), x0, x1, y0, y1)
+    nice(y0, y1).forEach { v -> val yy = p.y(v); drawLine(t.line.copy(alpha = .7f), Offset(p.area.left, yy), Offset(p.area.right, yy)); word(tm, say(v), ty.tiny, t.dim, p.area.left - 7 * k, yy, 1f, p.area.left - 8 * k, true) }; return p }
+fun DrawScope.line(p: Plot, l: List<Pair<Double, Double>>, c: Color, w: Float, dash: Boolean = false, fill: Boolean = false) { val path = Path(); var on = false; var first = 0f; var last = 0f; l.forEach { (a, b) -> if (!b.ok) on = false else { val o = p.at(a, b); if (on) path.lineTo(o.x, o.y) else { path.moveTo(o.x, o.y); first = o.x }; on = true; last = o.x } }
+    if (fill && last > first) { val f = Path().apply { addPath(path); lineTo(last, p.area.bottom); lineTo(first, p.area.bottom); close() }; drawPath(f, Brush.verticalGradient(listOf(c.copy(alpha = .3f), c.copy(alpha = .02f)), p.area.top, p.area.bottom)) }
+    drawPath(path, c, style = Stroke(w * density, cap = StrokeCap.Round, join = StrokeJoin.Round, pathEffect = if (dash) PathEffect.dashPathEffect(floatArrayOf(5f, 5f)) else null)) }
