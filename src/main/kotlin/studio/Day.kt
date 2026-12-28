@@ -43,4 +43,4 @@ fun habitsOn(a: AppData, d: Int) = a.habitSlots(d)
 @Composable fun NoteBox(st: Store, d: Int, note: String, m: Modifier = Modifier, hint: String = "What happened, what you noticed. #tags work here.", big: Boolean = false) { var x by remember(d) { mutableStateOf(note) }; var typed by remember(d) { mutableStateOf(false) }; if (!typed && x != note) x = note
     LaunchedEffect(x) { if (typed) { kotlinx.coroutines.delay(500); st.setDay(d) { it.copy(note = x) }; typed = false } }
     DisposableEffect(d) { onDispose { if (typed) st.setDay(d) { it.copy(note = x) } } }
-    Field(x, hint, m, lines = true, st = if (big) ty.body.copy(fontSize = ty.body.fontSize * 1.15f, lineHeight = ty.body.lineHeight * 1.2f) else ty.body) { x = it.take(4000); typed = true } }
+    Field(x, hint, m, lines = true, st = if (big) ty.body.copy(fontSize = ty.body.fontSize * 1.15f, lineHeight = ty.body.lineHeight * 1.2f) else ty.body) { x = it.take(Diary.LONG); typed = true } }

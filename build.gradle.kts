@@ -7,19 +7,18 @@ plugins {
     id("org.jetbrains.compose") version "1.9.3"
 }
 
-/** The phone app's own source. Engine and sync are compiled from there, never copied. */
+/** The phone app's own source. Its engine is the module :engine. */
 val phone = "../Life Tracker App/app/src"
 
 kotlin { compilerOptions { jvmTarget.set(JvmTarget.JVM_17); optIn.addAll("androidx.compose.ui.ExperimentalComposeUiApi", "androidx.compose.ui.text.ExperimentalTextApi") } }
 java { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
 sourceSets {
-    main { kotlin.srcDir("$phone/main/java/com/lifetracker/app/engine"); kotlin.srcDir("$phone/main/java/com/lifetracker/app/sync") }
     // The phone's engine tests that need nothing from Android run here too.
     test { kotlin.srcDir("$phone/test/java/com/lifetracker/app"); kotlin.exclude("CalmTest.kt", "EditionTest.kt", "ExportTest.kt", "FeatTest.kt", "LangTest.kt", "LiteTest.kt", "OddTest.kt", "ShareTest.kt", "SimpleTest.kt", "VersusTest.kt", "YearTest.kt") }
 }
 dependencies {
     implementation(compose.desktop.currentOs); implementation(compose.material3); implementation(compose.materialIconsExtended)
-    implementation("org.json:json:20240303"); implementation("org.jetbrains.kotlinx:kotlinx-coroutines-swing:1.10.2"); implementation("org.xerial:sqlite-jdbc:3.47.1.0")
+    implementation(project(":engine")); implementation("org.jetbrains.kotlinx:kotlinx-coroutines-swing:1.10.2"); implementation("org.xerial:sqlite-jdbc:3.47.1.0")
     testImplementation(kotlin("test-junit"))
 }
 /** SpeedTest and ShotTest run only by name: gradle test -Ponly=SpeedTest */
