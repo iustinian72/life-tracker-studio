@@ -8,3 +8,4 @@
 - Tracks: any stat, habit or money category. Drag to reorder and resize, pin, recolour, change the shape, or lay one over another.
 - An overview of all years under the timeline, full keyboard control, and a list of keys on F1.
 - Side panel: select any stretch and see averages, change against the stretch before, goals met, weekdays and the patterns inside it. Hold one stretch to compare another with it.
+- Events: mark exams, trips or illness on their own strip, drag to move or stretch them, and see what they did to your scores. Experiments get a verdict after 14 days.

@@ -1,0 +1,51 @@
+package com.lifetracker.studio
+
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.*
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.*
+import androidx.compose.ui.focus.*
+import androidx.compose.ui.graphics.*
+import androidx.compose.ui.input.key.*
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.*
+import androidx.compose.ui.text.*
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.*
+import com.lifetracker.app.engine.*
+
+/** A value you can type over. Kept on Enter or when you leave it, put back on Escape. [bad] says what is wrong, or null. */
+@Composable fun Entry(v: String, hint: String, m: Modifier = Modifier, bad: (String) -> String? = { null }, end: Boolean = false, st: TextStyle = ty.body, focus: Boolean = false, name: String = hint, set: (String) -> Unit) { val t = th
+    var x by remember(v) { mutableStateOf(TextFieldValue(v)) }; var hot by remember { mutableStateOf(false) }; val fm = LocalFocusManager.current; val fr = remember { FocusRequester() }; val err = if (x.text == v) null else bad(x.text)
+    fun keep() { if (x.text != v) { if (bad(x.text) == null) set(x.text) else x = TextFieldValue(v) } }
+    LaunchedEffect(focus) { if (focus) runCatching { fr.requestFocus() } }
+    Column(m) { BasicTextField(x, { x = it }, Modifier.fillMaxWidth().semantics { contentDescription = name }.focusRequester(fr).onFocusChanged { f -> if (f.isFocused && !hot) x = x.copy(selection = TextRange(0, x.text.length)); if (!f.isFocused && hot) keep(); hot = f.isFocused }
+            .onPreviewKeyEvent { e -> if (e.type != KeyEventType.KeyDown) false else when (e.key) { Key.Enter, Key.NumPadEnter -> { if (err == null) { keep(); fm.moveFocus(FocusDirection.Next) }; true }; Key.Escape -> { x = TextFieldValue(v); fm.clearFocus(); true }; Key.DirectionDown -> { fm.moveFocus(FocusDirection.Next); true }; Key.DirectionUp -> { fm.moveFocus(FocusDirection.Previous); true }; else -> false } },
+        textStyle = st.copy(color = t.ink, textAlign = if (end) TextAlign.End else TextAlign.Start), singleLine = true, cursorBrush = SolidColor(t.accent)) { inner ->
+        Box(Modifier.background(if (hot) t.sunk else t.sunk.copy(alpha = .55f), corner()).border(1.dp, if (err != null) t.levels[1] else if (hot) t.accent else Color.Transparent, corner()).padding(8.dp, 5.dp), if (end) Alignment.CenterEnd else Alignment.CenterStart) { if (x.text.isEmpty()) Txt(hint, st, t.dim.copy(alpha = .7f), max = 1); inner() } }
+        if (err != null && hot) Txt(err, ty.tiny, tone(1), Modifier.padding(start = 8.dp, top = 2.dp)) } }
+
+/** Pick one from a short list. */
+@Composable fun <T> Choice(l: List<T>, now: T, name: (T) -> String, m: Modifier = Modifier, icon: ((T) -> androidx.compose.ui.graphics.vector.ImageVector)? = null, f: (T) -> Unit) { var open by remember { mutableStateOf(false) }; val t = th
+    Box(m) { Row(Modifier.fillMaxWidth().background(t.sunk, corner()).press { open = true }.padding(9.dp, 6.dp), verticalAlignment = Alignment.CenterVertically) { Txt(name(now).ifBlank { "Choose" }, m = Modifier.weight(1f), max = 1); Ico(Icons.Rounded.ExpandMore, size = 16.dp) }
+        if (open) Pop({ open = false }) { val s = rememberScrollState(); Column(Modifier.width(IntrinsicSize.Max).widthIn(min = 180.dp).heightIn(max = 360.dp).verticalScroll(s)) { l.forEach { x -> Pick(name(x).ifBlank { "None" }, icon?.invoke(x), x == now) { f(x); open = false } } } } } }
+/** Two to five options side by side. */
+@Composable fun <T> Tabs(l: List<T>, now: T, name: (T) -> String, m: Modifier = Modifier, f: (T) -> Unit) { val t = th; Row(m.background(t.sunk, corner()).padding(2.dp)) { l.forEach { x -> val on = x == now; Box(Modifier.background(if (on) t.panel else Color.Transparent, corner()).press(f = { f(x) }).padding(11.dp, 5.dp), Alignment.Center) { Txt(name(x), if (on) ty.label else ty.small, if (on) t.ink else t.dim, max = 1) } } } }
+@Composable fun Switch(s: String, on: Boolean, m: Modifier = Modifier, note: String = "", f: (Boolean) -> Unit) { val t = th
+    Row(m.fillMaxWidth().press(f = { f(!on) }).padding(4.dp, 6.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Txt(s); if (note.isNotEmpty()) Txt(note, ty.small, t.dim) }
+        Box(Modifier.size(34.dp, 19.dp).background(if (on) t.accent else t.sunk, CircleShape).border(1.dp, if (on) t.accent else t.dim, CircleShape).padding(3.dp), if (on) Alignment.CenterEnd else Alignment.CenterStart) { Box(Modifier.size(13.dp).background(if (on) t.panel else t.dim, CircleShape)) } } }
+@Composable fun Labeled(s: String, m: Modifier = Modifier, f: @Composable () -> Unit) = Column(m, Arrangement.spacedBy(3.dp)) { Txt(s, ty.small, th.dim); f() }
+
+/** A date you can type (12 Mar, 12/3, today, +7) or pick. */
+@Composable fun DateBox(d: Int?, today: Int, m: Modifier = Modifier, none: String? = null, name: String = "Date", set: (Int?) -> Unit) { var open by remember { mutableStateOf(false) }
+    Row(m, verticalAlignment = Alignment.CenterVertically) { Entry(d?.let { "${it.date().dayOfMonth} ${Fmt.month(it)}" } ?: "", none ?: "Date", Modifier.weight(1f), { s -> if (s.isBlank()) (if (none == null) "A date, like 12 Mar or 12/3" else null) else if (Parse.date(s, today) == null) "A date, like 12 Mar or 12/3" else null }, name = name) { s -> set(if (s.isBlank()) null else Parse.date(s, today)) }
+        Box { IconBtn(Icons.Rounded.CalendarMonth, "Pick a date", size = 28.dp) { open = true }; if (open) Pop({ open = false }, end = true) { MonthGrid(d ?: today, today) { set(it); open = false } } } } }
+@Composable fun MonthGrid(at: Int, today: Int, f: (Int) -> Unit) { var m by remember { mutableStateOf(at.date().withDayOfMonth(1)) }; val t = th
+    Column(Modifier.width(252.dp).padding(6.dp)) { Row(verticalAlignment = Alignment.CenterVertically) { IconBtn(Icons.Rounded.ChevronLeft, "Month before") { m = m.minusMonths(1) }; Txt(Fmt.month(m.ep()), ty.label, m = Modifier.weight(1f).wrapContentWidth()); IconBtn(Icons.Rounded.ChevronRight, "Month after") { m = m.plusMonths(1) } }
+        Row { Fmt.WD.forEach { Box(Modifier.weight(1f), Alignment.Center) { Txt(it.take(2), ty.tiny, t.dim) } } }; val first = m.ep() - Fmt.wd(m.ep()) + 1
+        repeat(6) { w -> Row { repeat(7) { i -> val d = first + w * 7 + i; val inside = d.date().monthValue == m.monthValue; Box(Modifier.weight(1f).height(30.dp).background(if (d == at) t.accent else Color.Transparent, corner()).press { f(d) }, Alignment.Center) { Txt("${d.date().dayOfMonth}", if (d == today) ty.label else ty.small, if (d == at) t.panel else if (!inside) t.dim.copy(alpha = .5f) else if (d == today) t.accent else t.ink) } } } } } }

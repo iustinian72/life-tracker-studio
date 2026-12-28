@@ -50,8 +50,8 @@ class Desk(private val st: Store, private val scope: CoroutineScope) {
     fun show(r: IntRange) { val n = (r.last - r.first + 1).toDouble(); glide(Win(r.first - n * .15 - 1, r.last + 1 + n * .15 + 1)) }
     fun goTo(d: Int) { pick = d..d; if (d < win.from + win.days * .1 || d + 1 > win.to - win.days * .1) glide(win.pan(d + .5 - (win.from + win.to) / 2)) }
 
-    fun newEvent(r: IntRange) { event = Event(type = st.data.eventTypes.firstOrNull() ?: "Other", start = r.first, end = r.last) }
-    fun openEvent(e: Event) { event = e }
+    fun newEvent(r: IntRange) { sideOpen = true; pick = r; event = Event(type = st.data.eventTypes.firstOrNull() ?: "Other", start = r.first, end = r.last) }
+    fun openEvent(e: Event) { sideOpen = true; event = e }
     /** Puts two linked stats on the timeline, the second laid over the first. */
     fun together(l: List<S>) { val a = l.firstOrNull() ?: return; val b = l.getOrNull(1); val k = "S:${a.name}"; if (lanes.none { it.key == k }) toggle(k); if (b != null) lane(k) { it.copy(over = "S:${b.name}", h = max(it.h, 80f)) }; page = Page.TIMELINE }
 
