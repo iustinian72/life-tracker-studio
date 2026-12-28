@@ -62,6 +62,7 @@ fun Lane.shape(s: Series, t: Theme) = trace ?: if (s.trace == Trace.LINE) t.trac
             if (now) drawRoundRect(t.accent, Offset(xx + 1, mid), Size(cell - 2, size.height - mid - 4), CornerRadius(t.corner.dp.toPx()))
             if (days) word(tm, k.text, ty.small, if (now) t.bg else if (k.strong) t.ink else t.dim, xx + cell / 2, mid + (size.height - mid - 4) / 2, .5f, cell, true)
             else { drawLine(t.line, Offset(xx, mid + 4), Offset(xx, size.height)); word(tm, k.text, ty.small, if (k.strong) t.ink else t.dim, xx + 4, mid + (size.height - mid) / 2, middle = true) } }
+        if (ppd > 1.2f) st.data.feats.entries.groupBy({ it.value }, { it.key }).forEach { (d, l) -> val xx = x(w, d + .5); if (xx in 0f..size.width) { val top = l.mapNotNull { k -> FEAT_OF[k]?.rarity }.maxOrNull() ?: return@forEach; val r = 3f * density; val y = size.height - 5f * density; drawPath(Path().apply { moveTo(xx, y - r); lineTo(xx + r, y); lineTo(xx, y + r); lineTo(xx - r, y); close() }, top.tint(t)) } }
         val h = desk.hover ?: desk.pick?.takeIf { it.first == it.last }?.first
         if (h != null) { val txt = Fmt.wdm(h) + " ${h.date().year}"; val l = tm.measure(txt, ty.small.copy(color = t.bg)); val bw = l.size.width + 16f; val cx = x(w, h + .5).coerceIn(bw / 2, max(bw / 2, size.width - bw / 2))
             drawRoundRect(t.ink, Offset(cx - bw / 2, size.height - l.size.height - 6), Size(bw, l.size.height + 6f), CornerRadius(t.corner.dp.toPx())); drawText(l, topLeft = Offset(cx - l.size.width / 2f, size.height - l.size.height - 3)) }

@@ -29,9 +29,15 @@ class Store(private val home: File = HOME, private val scope: CoroutineScope) {
 
     init { recompute() }
     private fun sample() = Demo.make(today, 400)
+    /** Achievements just earned, waiting to be shown. */ val fresh = mutableStateListOf<Feat>()
+    fun seen(f: Feat) { fresh.remove(f) }
+    /** Changes that undo doesn't touch. */
+    private fun quiet(f: (AppData) -> AppData) { val old = data; val new = f(old); if (new == old) return; data = new; recompute(); if (!demo) { own = new; scope.launch { try { withContext(disk) { db.save(old, new) } } catch (x: Exception) { error = "Saving failed: ${x.message}" } } } }
+    /** Hands out what was earned, at the phone's pace. In sample data everything earned is spread over the year. */
+    private fun award(s: Snap, earned: List<Feat>) { if (s.data !== data || !s.data.featsOn) return; if (demo) { if (s.data.feats.isEmpty() && earned.isNotEmpty()) quiet { a -> a.copy(feats = earned.withIndex().associate { (i, f) -> f.id to today - (i * 37) % 380 }) }; return }; val l = s.wins.let { it.waiting.take(it.today) }; if (l.isEmpty()) return; fresh.addAll(l); quiet { a -> a.copy(feats = a.feats + l.associate { it.id to today }) } }
 
     private fun recompute() { job?.cancel(); val a = data; val t = today
-        job = scope.launch { val s = withContext(Dispatchers.Default) { val at = System.nanoTime(); Snap(a, t).also { it.w.open; it.ins.topLaws } to (System.nanoTime() - at) / 1_000_000 }; snap = s.first; took = s.second } }
+        job = scope.launch { val s = withContext(Dispatchers.Default) { val at = System.nanoTime(); Snap(a, t).also { it.w.open; it.ins.topLaws } to (System.nanoTime() - at) / 1_000_000 }; snap = s.first; took = s.second; val l = withContext(Dispatchers.Default) { if (!a.featsOn) emptyList() else if (demo) (if (a.feats.isEmpty()) earned(Deeds(s.first)) else emptyList()) else { s.first.wins; emptyList() } }; award(s.first, l) } }
     private fun set(new: AppData) { val old = data; data = new; recompute(); if (demo) return; own = new
         scope.launch { try { withContext(disk) { db.save(old, new) } } catch (x: Exception) { error = "Saving failed: ${x.message}" } } }
     private fun marks() { canUndo = back.isNotEmpty(); canRedo = fore.isNotEmpty() }
@@ -41,8 +47,8 @@ class Store(private val home: File = HOME, private val scope: CoroutineScope) {
     /** Days that can be filled in: from the first day until today. Sample data has no limits. */
     fun canLog(d: Int) = d <= today && (demo || d >= data.start)
     fun setDay(d: Int, f: (DayLog) -> DayLog) = edit { a -> val old = a.days[d] ?: DayLog(); val l = f(old).owned(old); if (l == old) a else a.copy(days = if (l.blank) a.days - d else a.days + (d to l)) }
-    fun undo() { back.removeLastOrNull()?.let { fore.addLast(data); set(it); marks() } }
-    fun redo() { fore.removeLastOrNull()?.let { back.addLast(data); set(it); marks() } }
+    fun undo() { back.removeLastOrNull()?.let { fore.addLast(data); set(it.copy(feats = data.feats, marks = data.marks)); marks() } }
+    fun redo() { fore.removeLastOrNull()?.let { back.addLast(data); set(it.copy(feats = data.feats, marks = data.marks)); marks() } }
 
     var themes by mutableStateOf(db.themes()); private set
     fun branches(): List<Branch> = if (demo) emptyList() else db.branches()
