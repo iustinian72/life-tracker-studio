@@ -134,3 +134,7 @@ The timeline comes before the phone link so there is something to use early; unt
 - Full calculation: about 46 ms with one year, 129 ms with five. One what-if: 25 ms and 116 ms. So dragging the future (step 5) calculates in the background and, with long histories, needs a shortened history to feel instant.
 - Link: tried between the Android 16 emulator and this PC. Both showed the same digits, 700 KB went there and back in about a second, a wrong key was refused. Finding the PC by itself was only tested inside this PC; a real phone on real Wi-Fi is still to be tried in step 4.
 - Commands: `gradlew run` opens the app, `gradlew test` runs the tests, `gradlew test -Ponly=ShotTest` draws pictures of the window into `build/shots`, `gradlew test -Ponly=SpeedTest` measures.
+
+## 10. Building beside the phone app
+
+`.phone` holds a frozen copy of the phone's engine, sync and tests (commit c050739, Android 1.13). While it exists, the desktop is built from it. Delete it to build from `../Life Tracker App` again. Android 1.14 raises the sync version to 2 and adds pieces `wish/` and `owe/`, transaction types Transfer, Withdraw and Adjust, and new fields for subscriptions.
