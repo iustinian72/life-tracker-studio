@@ -13,7 +13,7 @@ import kotlin.system.exitProcess
 
 private val ICON by lazy { BitmapPainter(org.jetbrains.skia.Image.makeFromEncoded(Windows::class.java.getResourceAsStream("/icon.png")!!.readBytes()).toComposeImageBitmap()) }
 
-fun main(args: Array<String>) { val only = Only(HOME); if (!only.first) exitProcess(0); System.setProperty("sun.java2d.uiScale.enabled", "true")
+fun main(args: Array<String>) { if (args.firstOrNull() == "--selftest") exitProcess(if (selfTest(File(args[1]))) 0 else 1); val only = Only(HOME); if (!only.first) exitProcess(0); System.setProperty("sun.java2d.uiScale.enabled", "true")
     application { val scope = rememberCoroutineScope(); val store = remember { Store(scope = scope) }; val link = remember { PhoneLink(store, scope) }; val space = remember { mutableStateOf(false) }; var desk by remember { mutableStateOf<Desk?>(null) }; var open by remember { mutableStateOf("--quiet" !in args || !store.tray) }; var front by remember { mutableStateOf(0) }
         fun quit() { scope.launch { withTimeoutOrNull(4000) { store.settle() }; link.close(); store.close(); only.close(); exitApplication() } }
         LaunchedEffect(Unit) { var n = 0; while (true) { delay(1000); if (only.rung()) { open = true; front++ }; if (++n % 30 == 0) store.tick() } }

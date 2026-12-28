@@ -1,0 +1,19 @@
+package com.lifetracker.studio
+
+import androidx.compose.ui.*
+import androidx.compose.ui.unit.Density
+import com.lifetracker.app.engine.*
+import com.lifetracker.app.sync.*
+import kotlinx.coroutines.*
+import org.jetbrains.skia.EncodedImageFormat
+import java.io.File
+import java.net.InetAddress
+import java.util.concurrent.CompletableFuture
+
+/** Proves that an installed copy has everything it needs: storage, engine, encryption, network and drawing. Used after packaging: --selftest <empty folder>. */
+fun selfTest(dir: File): Boolean { val out = StringBuilder(); var ok = true; fun step(n: String, f: () -> Unit) { val t = System.nanoTime(); try { f(); out.append("ok   $n, ${(System.nanoTime() - t) / 1_000_000} ms\n") } catch (x: Throwable) { ok = false; out.append("FAIL $n: $x\n") } }
+    val scope = CoroutineScope(Dispatchers.Unconfined + SupervisorJob()); val home = File(dir, "home"); val a = Demo.make(20800, 60); fun wait(f: () -> Boolean) { val end = System.nanoTime() + 20_000_000_000; while (!f()) { check(System.nanoTime() < end) { "took too long" }; Thread.sleep(20) } }
+    step("storage") { val s = Store(home, scope); s.edit { a }; runBlocking { s.settle() }; s.close(); val z = Store(home, scope); check(z.data.days == a.days); wait { z.snap != null }; z.close() }
+    step("encryption and network") { var got = ""; LanHost("pc", { null }, 0, InetAddress.getLoopbackAddress()) { w -> w.confirm(); got = w.read(); w.send("yes") }.use { h -> h.pairing = true; Wire.call("127.0.0.1", h.port, "ph", null).use { w -> w.confirm(); w.send("hello"); check(w.read() == "yes") }; check(got == "hello") } }
+    step("drawing") { val s = Store(File(dir, "home2"), scope); s.showSample(true); wait { s.snap?.data === s.data }; val d = Desk(s, scope); s.welcome(); val c = ImageComposeScene(1440, 900, Density(1f)) { Themed(s.theme) { Studio(s, d) { null } } }; repeat(4) { c.render(it * 200_000_000L) }; File(dir, "screen.png").writeBytes(c.render(1_000_000_000).encodeToData(EncodedImageFormat.PNG)!!.bytes); c.close(); s.close() }
+    step("changelog and icon") { check(Windows::class.java.getResource("/CHANGELOG.md") != null && Windows::class.java.getResource("/icon.png") != null) }; scope.cancel(); File(dir, "selftest.txt").writeText(out.toString()); return ok }

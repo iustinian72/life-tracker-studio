@@ -14,7 +14,7 @@ class ShotTest {
         wait(); val desk = Desk(st, scope)
         fun shot(name: String, w: Int = 1440, h: Int = 900, before: (ImageComposeScene) -> Unit = {}) { val s = ImageComposeScene(w, h, Density(1f)) { Themed(st.theme) { Studio(st, desk) { null } } }; try { s.render(0); s.render(50_000_000); s.render(100_000_000); before(s); s.render(500_000_000); Thread.sleep(700); s.render(800_000_000); File(dir, "$name.png").writeBytes(s.render(1_000_000_000).encodeToData(EncodedImageFormat.PNG)!!.bytes) } finally { s.close() } }
         fun theme(n: String) = st.pick(PRESETS.first { it.name == n })
-        shot("empty"); st.showSample(true); wait(); val d = st.today
+        shot("welcome"); st.welcome(); shot("empty"); st.showSample(true); wait(); val d = st.today
         shot("timeline-120"); shot("stretch") { desk.pick = d - 75..d - 20; desk.sideOpen = true }
         shot("fog") { desk.look(Win(d - 40.0, d + 30.0)) }; desk.plans.new().let { b -> var x = b; for (k in 1..25) x = x.put(d + k, S.SLEEP, 8.0 + k % 3 * .25).put(d + k, S.STEPS, 11000.0 + k * 60); desk.plans.put(x) }; shot("plan") { desk.pick = null; Thread.sleep(2500) }; desk.openPlan(null)
         shot("command") { desk.sheet = Sheet.COMMAND }; desk.sheet = null
