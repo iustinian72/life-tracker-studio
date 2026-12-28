@@ -17,7 +17,7 @@ import androidx.compose.ui.unit.*
 import com.lifetracker.app.engine.*
 import kotlin.math.*
 
-enum class ChartTab(val label: String) { MATRIX("Matrix"), CALENDARS("Calendars"), CLOCK("Sleep clock"), SPREAD("Spread") }
+enum class ChartTab(val label: String) { MATRIX("Matrix"), CALENDARS("Calendars"), CLOCK("Sleep clock"), SPREAD("Spread"), TERRAIN("Terrain"), FLOW("Money flow") }
 enum class Span(val label: String) { ALL("All days"), YEAR("Year"), QUARTER("90 days"), PICK("Selection") }
 fun Span.range(st: Store, desk: Desk): IntRange { val e = st.snap!!.e; return when (this) { Span.ALL -> e.first..st.today; Span.YEAR -> max(e.first, st.today - 364)..st.today; Span.QUARTER -> max(e.first, st.today - 89)..st.today; Span.PICK -> desk.pick?.let { max(it.first, e.first)..min(it.last, st.today) }?.takeIf { it.size() > 1 } ?: (e.first..st.today) } }
 
@@ -29,7 +29,7 @@ fun DrawScope.tip(tm: TextMeasurer, s: String, ty: Type, t: Theme, at: Offset) {
 @Composable fun ChartsPage(st: Store, desk: Desk) { val shelf = st.shelf ?: return; Column(Modifier.fillMaxSize().padding(20.dp, 14.dp), Arrangement.spacedBy(12.dp)) {
     Row(verticalAlignment = Alignment.CenterVertically) { Txt("Charts", ty.big, m = Modifier.width(140.dp)); Tabs(ChartTab.entries, desk.chart, { it.label }) { desk.chart = it }; Spacer(Modifier.weight(1f)); val l = Span.entries.filter { it != Span.PICK || (desk.pick?.size() ?: 0) > 1 }; Tabs(l, desk.span.takeIf { it in l } ?: Span.ALL, { if (it == Span.PICK) desk.pick!!.span() else it.label }) { desk.span = it } }
     val r = (desk.span.takeIf { it != Span.PICK || (desk.pick?.size() ?: 0) > 1 } ?: Span.ALL).range(st, desk)
-    when (desk.chart) { ChartTab.MATRIX -> Matrix(st, desk, shelf, r); ChartTab.CALENDARS -> Calendars(st, desk, shelf, r); ChartTab.CLOCK -> SleepClock(st, desk, shelf, r); ChartTab.SPREAD -> Spread(st, desk, shelf, r) } } }
+    when (desk.chart) { ChartTab.MATRIX -> Matrix(st, desk, shelf, r); ChartTab.CALENDARS -> Calendars(st, desk, shelf, r); ChartTab.CLOCK -> SleepClock(st, desk, shelf, r); ChartTab.SPREAD -> Spread(st, desk, shelf, r); ChartTab.TERRAIN -> Terrain(st, desk, shelf, r); ChartTab.FLOW -> MoneyFlow(st, desk, r) } } }
 @Composable fun pickStat(shelf: Shelf, now: String, m: Modifier = Modifier.width(210.dp), f: (String) -> Unit) { var open by remember { mutableStateOf(false) }; val s = shelf[now]; Box(m) { Row(Modifier.fillMaxWidth().background(th.sunk, corner()).press("Choose a stat") { open = true }.padding(10.dp, 6.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) { Box(Modifier.size(9.dp).background(th.cat(s?.cat))); Txt(s?.label ?: "Choose", m = Modifier.weight(1f), max = 1); Ico(Icons.Rounded.ExpandMore, size = 16.dp) }; if (open) Pop({ open = false }) { Chooser(shelf, "Find a stat", { it == now }) { f(it); open = false } } } }
 
 /** Every stat against every other. Blue: they rise together. Orange: one rises as the other falls. */
