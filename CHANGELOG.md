@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.0
+More big pictures.
+- Money: the month as a skyline. Every day is a tower of what it went to, days without spending get a dot, and bills to come are already sketched in.
+- Journal: your last year as dots, coloured from your own low days to your own high ones. Big dots have a page, and a click opens the day.
+- Achievements: the newest one stands in the lights, next to how each rarity is coming along and what is almost yours.
+
 ## 2.0.0
 A new look, and a new place to start.
 - Today: the app opens on your year as a wheel. Every day is a ray, as long and as bright as its Life Score, with today in the middle.
