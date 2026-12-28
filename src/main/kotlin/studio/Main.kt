@@ -11,7 +11,7 @@ fun main() = application {
     val scope = rememberCoroutineScope(); val store = remember { Store(scope = scope) }; val space = remember { mutableStateOf(false) }; var desk by remember { mutableStateOf<Desk?>(null) }
     LaunchedEffect(Unit) { while (true) { delay(30_000); store.tick() } }
     Window(::exitApplication, rememberWindowState(size = DpSize(1440.dp, 900.dp)), title = "Life Tracker Studio", onKeyEvent = { e -> desk?.let { keys(e, store, it, space) } ?: false }) {
-        window.minimumSize = Dimension(900, 600); val own = rememberCoroutineScope(); val d = remember { Desk(store, own).also { desk = it } }
+        window.minimumSize = Dimension(900, 600); val own = rememberCoroutineScope(); val d = remember { Desk(store, own).also { desk = it; it.link = PhoneLink(store, scope) } }
         Themed(store.theme) { CompositionLocalProvider(LocalSpace provides space) { Studio(store, d) { pickFile(window) } } }
     }
 }

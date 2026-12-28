@@ -2,6 +2,7 @@ package com.lifetracker.studio
 
 import androidx.compose.runtime.*
 import com.lifetracker.app.engine.*
+import com.lifetracker.app.sync.*
 import kotlinx.coroutines.*
 import org.json.JSONObject
 import java.io.File
@@ -23,7 +24,10 @@ class Store(private val home: File = HOME, private val scope: CoroutineScope) {
     /** Milliseconds the last full calculation took. */ var took by mutableStateOf(0L); private set
     var error by mutableStateOf<String?>(null)
     var theme by mutableStateOf((PRESETS + db.themes() + PHONE_THEMES).let { l -> l.firstOrNull { it.name == db.flag("theme") } ?: l[0] }); private set
-    private val back = ArrayDeque<AppData>(); private val fore = ArrayDeque<AppData>()
+    /** Undo and redo keep only the pieces that changed, so they never take back what arrived from the phone. */
+    private val back = ArrayDeque<Map<String, String?>>(); private val fore = ArrayDeque<Map<String, String?>>()
+    /** The synced side. Only touched on [disk], one thing after another. */ private val side by lazy { val s = db.stamps(); Side2(own, s, s.values.maxOfOrNull { it.seq } ?: 0L, "pc") }
+    private fun store(old: AppData, new: AppData) { scope.launch { try { withContext(disk) { val was = side.data; val s = side.edited(new, System.currentTimeMillis(), old); db.save(was, side.data, s) } } catch (x: Exception) { error = "Saving failed: ${x.message}" } } }
     var canUndo by mutableStateOf(false); private set
     var canRedo by mutableStateOf(false); private set
     private var job: Job? = null
@@ -33,23 +37,25 @@ class Store(private val home: File = HOME, private val scope: CoroutineScope) {
     /** Achievements just earned, waiting to be shown. */ val fresh = mutableStateListOf<Feat>()
     fun seen(f: Feat) { fresh.remove(f) }
     /** Changes that undo doesn't touch. */
-    private fun quiet(f: (AppData) -> AppData) { val old = data; val new = f(old); if (new == old) return; data = new; recompute(); if (!demo) { own = new; scope.launch { try { withContext(disk) { db.save(old, new) } } catch (x: Exception) { error = "Saving failed: ${x.message}" } } } }
+    private fun quiet(f: (AppData) -> AppData) { val old = data; val new = f(old); if (new == old) return; data = new; recompute(); if (!demo) { own = new; store(old, new) } }
     /** Hands out what was earned, at the phone's pace. In sample data everything earned is spread over the year. */
     private fun award(s: Snap, earned: List<Feat>) { if (s.data !== data || !s.data.featsOn) return; if (demo) { if (s.data.feats.isEmpty() && earned.isNotEmpty()) quiet { a -> a.copy(feats = earned.withIndex().associate { (i, f) -> f.id to today - (i * 37) % 380 }) }; return }; val l = s.wins.let { it.waiting.take(it.today) }; if (l.isEmpty()) return; fresh.addAll(l); quiet { a -> a.copy(feats = a.feats + l.associate { it.id to today }) } }
 
     private fun recompute() { job?.cancel(); val a = data; val t = today
         job = scope.launch { val s = withContext(Dispatchers.Default) { val at = System.nanoTime(); Snap(a, t).also { it.w.open; it.ins.topLaws } to (System.nanoTime() - at) / 1_000_000 }; snap = s.first; took = s.second; val l = withContext(Dispatchers.Default) { if (!a.featsOn) emptyList() else if (demo) (if (a.feats.isEmpty()) earned(Deeds(s.first)) else emptyList()) else { s.first.wins; emptyList() } }; award(s.first, l) } }
-    private fun set(new: AppData) { val old = data; data = new; recompute(); if (demo) return; own = new
-        scope.launch { try { withContext(disk) { db.save(old, new) } } catch (x: Exception) { error = "Saving failed: ${x.message}" } } }
+    private fun set(new: AppData) { val old = data; data = new; recompute(); if (demo) return; own = new; store(old, new) }
     private fun marks() { canUndo = back.isNotEmpty(); canRedo = fore.isNotEmpty() }
 
-    fun edit(f: (AppData) -> AppData) { val new = f(data); if (new == data) return; back.addLast(data); if (back.size > 200) back.removeFirst(); fore.clear(); set(new); marks() }
+    /** What takes [new] back to [old]. Achievements are never taken back. */
+    private fun undoOf(old: AppData, new: AppData) = changes(new, old).filterKeys { !it.startsWith("feat/") && !it.startsWith("mark/") }
+    private fun step(a: ArrayDeque<Map<String, String?>>, z: ArrayDeque<Map<String, String?>>) { val c = a.removeLastOrNull() ?: return; val old = data; val new = patch(old, c); z.addLast(undoOf(old, new)); set(new); marks() }
+    fun edit(f: (AppData) -> AppData) { val new = f(data); if (new == data) return; back.addLast(undoOf(data, new)); if (back.size > 200) back.removeFirst(); fore.clear(); set(new); marks() }
     fun day(d: Int) = data.days[d] ?: DayLog()
     /** Days that can be filled in: from the first day until today. Sample data has no limits. */
     fun canLog(d: Int) = d <= today && (demo || d >= data.start)
     fun setDay(d: Int, f: (DayLog) -> DayLog) = edit { a -> val old = a.days[d] ?: DayLog(); val l = f(old).owned(old); if (l == old) a else a.copy(days = if (l.blank) a.days - d else a.days + (d to l)) }
-    fun undo() { back.removeLastOrNull()?.let { fore.addLast(data); set(it.copy(feats = data.feats, marks = data.marks)); marks() } }
-    fun redo() { fore.removeLastOrNull()?.let { back.addLast(data); set(it.copy(feats = data.feats, marks = data.marks)); marks() } }
+    fun undo() = step(back, fore)
+    fun redo() = step(fore, back)
 
     var themes by mutableStateOf(db.themes()); private set
     fun branches(): List<Branch> = if (demo) emptyList() else db.branches()
@@ -84,8 +90,19 @@ class Store(private val home: File = HOME, private val scope: CoroutineScope) {
 
     /** A backup made by the phone app. What was here before is kept as a file first, and undo brings it back. */
     fun bringIn(f: File) { try { val a = AppData.restore(f.readText()); showSample(false); keepCopy(); edit { a } } catch (x: Exception) { error = "This backup could not be read: ${x.message}" } }
-    private fun keepCopy() { if (own.days.isEmpty() && own.txs.isEmpty()) return
-        val dir = File(home, "backups").apply { mkdirs() }; File(dir, "before-import-${LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd-HHmmss"))}.json").writeText(AppData.backup(own))
+    // ---------- the phone ----------
+    val hasOwn get() = own.days.isNotEmpty() || own.txs.isNotEmpty()
+    var lost by mutableStateOf(db.lost().map { it.second }); private set
+    /** One meeting with the phone: takes its changes, returns what to send back and how much changed here. Called from the network's thread. */
+    fun meet(ask: JSONObject, phone: String, last: Long): Pair<JSONObject, Int> = runBlocking { val gone = ArrayList<Lost>(); val (answer, c) = withContext(disk) { if (ask.optBoolean("first") || ask.getJSONArray("ch").length() > 300) keepCopy(side.data, "before-sync"); val was = side.data; var s: Map<String, Stamp> = emptyMap(); val r = side.merge(ask, phone, System.currentTimeMillis(), last, { s = it }, gone::add); db.save(was, side.data, s); if (gone.isNotEmpty()) db.lost(gone); r to changes(was, side.data) }
+        withContext(scope.coroutineContext.minusKey(Job)) { arrive(c); if (gone.isNotEmpty()) lost = db.lost().map { it.second } }; answer to c.size }
+    /** Adds what came in to what's on screen, which may already be a step further. */
+    private fun arrive(c: Map<String, String?>) { if (c.isEmpty()) return; own = patch(own, c); if (!demo) { data = own; recompute() } }
+    fun bringBack(x: Lost) { edit { patch(it, mapOf(x.key to x.value)) }; lost = lost.filter { it !== x }; scope.launch(disk) { db.found(x.key, x.at) } }
+    fun syncForget() { lost = emptyList(); scope.launch(disk) { db.forget() } }
+
+    private fun keepCopy(own: AppData = this.own, why: String = "before-import") { if (own.days.isEmpty() && own.txs.isEmpty()) return
+        val dir = File(home, "backups").apply { mkdirs() }; File(dir, "$why-${LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd-HHmmss"))}.json").writeText(AppData.backup(own))
         dir.listFiles().orEmpty().sortedByDescending { it.name }.drop(20).forEach { it.delete() } }
 
     init { recompute(); due() } // last, once everything above exists
