@@ -9,8 +9,16 @@ import com.lifetracker.studio.*
 import kotlinx.coroutines.*
 import java.io.File
 
+/** A clipboard of its own, so tests never touch the real one. Every third time another program is holding it. */
+class PretendClip(var busy: Int = 3) : androidx.compose.ui.platform.Clipboard { private var held: androidx.compose.ui.platform.ClipEntry? = null; var asked = 0; private val box = java.awt.datatransfer.Clipboard("test")
+    private fun maybe() { asked++; if (busy > 0 && asked % busy == 0) throw IllegalStateException("cannot open system clipboard") }
+    override val nativeClipboard: androidx.compose.ui.platform.NativeClipboard get() = box
+    override suspend fun getClipEntry(): androidx.compose.ui.platform.ClipEntry? { maybe(); return held }
+    override suspend fun setClipEntry(clipEntry: androidx.compose.ui.platform.ClipEntry?) { maybe(); held = clipEntry } }
+
 /** The whole app on a hidden screen, with a mouse and a keyboard. */
 class Rig(sample: Boolean = true, val home: File = File.createTempFile("studio", "").apply { delete(); mkdirs() }, w: Int = 1440, h: Int = 900) : AutoCloseable {
+    init { if (Outside.board == null) Outside.board = PretendClip() }
     val scope = CoroutineScope(Dispatchers.Unconfined + SupervisorJob()); val st = Store(home, scope); init { settle(); if (sample) { st.showSample(true); settle(); award() } }
     /** Sample data gets its achievements a moment later; tests start after that. */
     private fun award() { val end = System.nanoTime() + 60_000_000_000; while (st.data.feats.isEmpty() && System.nanoTime() < end) Thread.sleep(10); settle() }
@@ -18,7 +26,7 @@ class Rig(sample: Boolean = true, val home: File = File.createTempFile("studio",
     val desk = Desk(st, scope); private val space = androidx.compose.runtime.mutableStateOf(false); private var t = 0L
     val scene = ImageComposeScene(w, h, Density(1f)) { Themed(st.theme) { Studio(st, desk) { null } } }
     init { draw(3) }
-    fun settle() { val end = System.nanoTime() + 60_000_000_000; Thread.sleep(30); while ((st.snap == null || st.snap!!.data !== st.data) && System.nanoTime() < end) Thread.sleep(10); check(st.snap?.data === st.data) { "never calculated" } }
+    fun settle() { val end = System.nanoTime() + 60_000_000_000; Thread.sleep(30); while (System.nanoTime() < end) { if (st.snap?.data === st.data) return; Thread.sleep(10) }; error("never calculated") }
     fun draw(n: Int = 2) = repeat(n) { t += 60_000_000; scene.render(t) }
     fun at(x: Float, y: Float, e: PointerEventType, b: PointerButtons? = null, s: Offset = Offset.Zero, mod: PointerKeyboardModifiers? = null) { scene.sendPointerEvent(e, Offset(x, y), s, System.nanoTime() / 1_000_000, buttons = b, keyboardModifiers = mod, button = if (e == PointerEventType.Press || e == PointerEventType.Release) (if (b?.isSecondaryPressed == true) PointerButton.Secondary else PointerButton.Primary) else null); draw(1) }
     fun click(x: Float, y: Float) { at(x, y, PointerEventType.Move, PointerButtons()); at(x, y, PointerEventType.Press, PointerButtons(isPrimaryPressed = true)); at(x, y, PointerEventType.Release, PointerButtons()); draw(3) }

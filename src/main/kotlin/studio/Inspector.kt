@@ -67,12 +67,12 @@ fun lawsIn(a: AppData, r: IntRange): List<Law> { val e = Engine(a.copy(days = a.
             if (open == s.key) Detail(desk, s, a, b, c) } } }
     if (r.size() < 2) return
     Txt("What goes together here", ty.label, m = Modifier.padding(top = 6.dp)); val need = st.data.num("a_lawn").toInt(); val logged = (r.first..min(r.last, st.today)).count { it in st.data.days }
-    if (logged < need) Txt("Patterns need $need logged days to mean anything. This stretch has $logged.", ty.small, t.dim) else { var laws by remember { mutableStateOf<List<Law>?>(null) }
+    if (logged < need) Txt("The first links are tested after $need logged days. This stretch has $logged.", ty.small, t.dim) else { var laws by remember { mutableStateOf<List<Law>?>(null) }
         LaunchedEffect(shelf, r) { laws = null; delay(200); laws = withContext(Dispatchers.Default) { lawsIn(st.data, r) } }
-        val l = laws; if (l == null) Txt("Working it out…", ty.small, t.dim) else if (l.isEmpty()) Txt("Nothing strong enough to call a pattern.", ty.small, t.dim) else l.forEach { LawRow(it, desk) } } }
+        val l = laws; if (l == null) Txt("Working it out…", ty.small, t.dim) else if (l.isEmpty()) Txt("Nothing that is more than luck. Longer stretches show more.", ty.small, t.dim) else l.forEach { LawRow(it, desk) } } }
 
 /** A law in words. A click puts both stats on the timeline, one over the other. */
-@Composable fun LawRow(l: Law, desk: Desk) { Row(Modifier.fillMaxWidth().press { desk.together(l.about) }.padding(4.dp), Arrangement.spacedBy(8.dp)) { Box(Modifier.padding(top = 5.dp).size(8.dp).background(senseColor(l.good), androidx.compose.foundation.shape.CircleShape)); Column { Txt(l.text, ty.small); Txt("${l.value} over ${days(l.days)}" + if (l.status == "Provisional law") ", still early" else "", ty.tiny, th.dim) } } }
+@Composable fun LawRow(l: Law, desk: Desk) { Row(Modifier.fillMaxWidth().press { desk.together(l.about) }.padding(4.dp), Arrangement.spacedBy(8.dp)) { Box(Modifier.padding(top = 5.dp).size(8.dp).background(senseColor(l.good), androidx.compose.foundation.shape.CircleShape)); Column { Txt(l.text, ty.small); Txt("${l.value} over ${days(l.days)}" + if (l.status == "Could be chance") ", could be luck" else "", ty.tiny, th.dim) } } }
 
 @Composable private fun Detail(desk: Desk, s: Series, a: Part, b: Part, c: Color) { val t = th; val ty = ty; val tm = rememberTextMeasurer(64)
     Column(Modifier.fillMaxWidth().padding(start = 11.dp, bottom = 8.dp).background(t.sunk, corner()).padding(10.dp), Arrangement.spacedBy(6.dp)) {

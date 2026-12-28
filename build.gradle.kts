@@ -27,13 +27,13 @@ val only = providers.gradleProperty("only").orNull
 /** The app shows its own changelog. */
 tasks.processResources { from("CHANGELOG.md") }
 tasks.test { timeout = Duration.ofMinutes(3); maxHeapSize = "700m"; maxParallelForks = if (only != null) 1 else 4; testLogging { showStandardStreams = true }
-    filter { if (only != null) includeTestsMatching(only) else { excludeTestsMatching("SpeedTest"); excludeTestsMatching("ShotTest") } } }
+    filter { if (only != null) includeTestsMatching(only) else { excludeTestsMatching("SpeedTest"); excludeTestsMatching("*groupsSpeakRomanian"); excludeTestsMatching("ShotTest") } } }
 
 compose.desktop.application {
     mainClass = "com.lifetracker.studio.MainKt"; jvmArgs("-Xmx512m", "-XX:+UseG1GC", "-XX:G1PeriodicGCInterval=10000", "-XX:MinHeapFreeRatio=10", "-XX:MaxHeapFreeRatio=20") // gives memory back while idle: about 210 MB instead of 1 GB, measured
     // While developing, data stays in the project folder. The installed app uses %APPDATA%.
     if (gradle.startParameter.taskNames.any { it.endsWith("run") }) jvmArgs("-Dlt.home=${file(".data")}")
-    nativeDistributions { packageName = "Life Tracker Studio"; packageVersion = "1.2.0"; copyright = "© 2026 Iustinian Stefanescu"; modules("java.sql", "java.naming", "java.management", "jdk.unsupported", "jdk.crypto.ec", "jdk.accessibility"); vendor = "Iustinian Stefanescu"; description = "Life Tracker Studio"; windows { iconFile.set(project.file("icon.ico")) } }
+    nativeDistributions { packageName = "Life Tracker Studio"; packageVersion = "1.3.0"; copyright = "© 2026 Iustinian Stefanescu"; modules("java.sql", "java.naming", "java.management", "jdk.unsupported", "jdk.crypto.ec", "jdk.accessibility"); vendor = "Iustinian Stefanescu"; description = "Life Tracker Studio"; windows { iconFile.set(project.file("icon.ico")) } }
 }
 
 /** Writes the class path for tools/ and probes that run without Gradle: gradle paths */

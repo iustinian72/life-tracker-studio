@@ -58,8 +58,9 @@ class Ground(a: AppData, val made: Int) {
     private val slots = data.habitSlots(made).sortedByDescending { h -> data.days.values.count { h in it.habits } }
     private val sds = S.entries.associateWith { s -> val x = sn.e.adj(s).filter { it.ok }; if (x.size < 14) Double.NaN else sqrt(x.sumOf { it * it } / x.size) }
     private val min = data.num("a_lawr"); private val G2 = Insights.GRID; private val I2 = Insights.INPUTS; private val O2 = Insights.OUT
-    /** How much [y] moves for one unit of [x], on the same day or the day after. 0 when there is no law between them. */
-    private fun pull(x: S, y: S, lag: Int): Double { val r = if (lag == 0) { val i = G2.indexOf(x); val j = G2.indexOf(y); if (i < 0 || j < 0) return 0.0; sn.ins.grid[i][j] } else { val i = I2.indexOf(x); val j = O2.indexOf(y); if (i < 0 || j < 0) return 0.0; sn.ins.nextGrid[i][j] }
+    /** How much [y] moves for one unit of [x], on the same day or the day after. 0 when there is no law between them, or it could be chance. */
+    private val real by lazy { solid(sn.ins) }
+    private fun pull(x: S, y: S, lag: Int): Double { if (Triple(x, y, lag) !in real && (lag == 1 || Triple(y, x, 0) !in real)) return 0.0; val r = if (lag == 0) { val i = G2.indexOf(x); val j = G2.indexOf(y); if (i < 0 || j < 0) return 0.0; sn.ins.grid[i][j] } else { val i = I2.indexOf(x); val j = O2.indexOf(y); if (i < 0 || j < 0) return 0.0; sn.ins.nextGrid[i][j] }
         val k = sds.getValue(y) / sds.getValue(x); return if (r.ok && abs(r) >= min && k.ok) r * k else 0.0 }
     private val PARTS = mapOf(S.SLEEP to setOf(S.BED, S.WAKE), S.STUDY to setOf(S.SCHOOL, S.OUTSIDE), S.SCREEN to setOf(S.PC, S.PHONE)); private val FREE = listOf(S.SLEEP, S.STEPS, S.EXER, S.WATER, S.KCAL, S.PROTEIN, S.STUDY, S.FOCUS, S.PROD, S.MOOD, S.SOCIAL, S.SCREEN)
 

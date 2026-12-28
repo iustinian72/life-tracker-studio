@@ -98,6 +98,12 @@ for k in S:
         _, a, b = k.split()
         if a in get and b in get: mine[k] = corr(adj(a), adj(b), 0 if k[0] == "t" else 1)
         else: skip.append(k)
+for k in S:
+    if k.startswith(("worth ", "luck ")):
+        w, a, b = k.split()
+        if a not in get or b not in get: skip.append(k); continue
+        x, y = adj(a), adj(b); like = lambda v: min(.99, max(0, corr(v, v, 1))); q = like(x) * like(y); n = len(set(x) & set(y)); eff = n * (1 - q) / (1 + q); r = corr(x, y, 0)
+        mine[k] = eff if w == "worth" else math.erfc(math.sqrt(eff - 9) * math.atanh(abs(r)) / math.sqrt(2))
 mine["median STEPS"] = st.median([v for _, v in vals("STEPS", A, B)])
 for k, f, pre in (("steps", "STEPS", 10000), ("water", "WATER", 2500), ("mood", "MOOD", 7)): mine["goal " + k] = sum(v >= goal(k, d, pre) - 1e-9 for d, v in vals(f, T - 29, T))
 bad = 0
