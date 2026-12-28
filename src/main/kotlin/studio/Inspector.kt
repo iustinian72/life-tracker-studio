@@ -79,16 +79,5 @@ fun lawsIn(a: AppData, r: IntRange): List<Law> { val e = Engine(a.copy(days = a.
     } }
 @Composable fun Fact(k: String, v: String, c: Color = th.ink, link: (() -> Unit)? = null) = Row(Modifier.fillMaxWidth().then(if (link != null) Modifier.press(f = link) else Modifier), verticalAlignment = Alignment.CenterVertically) { Txt(k, ty.small, th.dim, Modifier.weight(1f), 1); Txt(v, ty.small, if (link != null) th.accent else c, max = 1) }
 
-/** One day, everything about it. */
-@Composable fun DayCard(st: Store, desk: Desk, shelf: Shelf, d: Int) { val t = th; val e = shelf.e; val l = st.data.days[d]
-    Row(verticalAlignment = Alignment.CenterVertically) { IconBtn(Icons.Rounded.ChevronLeft, "Day before") { desk.goTo(d - 1) }; Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) { Txt("${Fmt.WDL[Fmt.wd(d) - 1]}${if (d == st.today) ", today" else ""}", ty.head); Txt("${d.date().dayOfMonth} ${Fmt.month(d)}", ty.small, t.dim) }; IconBtn(Icons.Rounded.ChevronRight, "Day after") { desk.goTo(d + 1) } }
-    st.data.events.filter { d >= it.start && d <= (it.end ?: st.today) }.forEach { Row(Modifier.fillMaxWidth().background(t.accent.copy(alpha = .14f), corner()).press { desk.openEvent(it) }.padding(10.dp, 6.dp)) { Txt(it.name.ifBlank { it.type }, ty.label, max = 1) } }
-    if (d > st.today) { Txt("This day is still to come.", c = t.dim); return }
-    if (d < e.first) { Txt("Before your first day here.", c = t.dim); return }
-    val i = e.idx(d); val score = e[S.LIFE][i]
-    if (score.ok) { Row(verticalAlignment = Alignment.CenterVertically) { Txt(Fmt.n0(score), ty.big, tone(Level.score(score, st.data.num("t_LIFE")))); Spacer(Modifier.width(10.dp)); Txt("Life Score", c = t.dim) }
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) { st.data.cats.forEach { c -> val v = e[S.of(c)][i]; Row(verticalAlignment = Alignment.CenterVertically) { Txt(c.short, ty.small, t.dim, Modifier.width(84.dp), 1); Box(Modifier.weight(1f).height(6.dp).background(t.sunk, corner())) { if (v.ok) Box(Modifier.fillMaxWidth((v / 100).toFloat().coerceIn(.01f, 1f)).fillMaxHeight().background(t.cat(c), corner())) }; Txt(Fmt.n0(v), ty.small, m = Modifier.width(30.dp).padding(start = 8.dp), max = 1) } } } }
-    Column { desk.lanes.mapNotNull { shelf[it.key] }.filter { it.key.startsWith("S:") && it.show(it.at(d)) != "–" && it.key != "S:LIFE" }.forEach { s -> Fact(s.label, s.show(s.at(d)) + if (s.met(d) == true) "  \u2713" else "") } }
-    if (!l?.note.isNullOrBlank()) Txt(l!!.note, m = Modifier.fillMaxWidth().background(t.sunk, corner()).padding(10.dp)) }
 /** The colour of a result, kept readable as text. */
 @Composable fun tone(level: Int): Color { val t = th; val c = t.levels[level.coerceIn(0, 6)]; return if (contrast(c, t.panel) >= 3f) c else (1..9).map { lerp(c, t.ink, it / 10f) }.first { contrast(it, t.panel) >= 3f || it == lerp(c, t.ink, .9f) } }

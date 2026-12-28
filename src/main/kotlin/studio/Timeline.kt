@@ -44,7 +44,7 @@ fun Lane.shape(s: Series, t: Theme) = trace ?: if (s.trace == Trace.LINE) t.trac
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) { val need = rest.sumOf { it.h.toDouble() }.toFloat() * th.dense; val room = if (need > 0) (maxHeight.value / need).coerceIn(1f, 1.9f) else 1f
             if (lanes.isEmpty()) Box(Modifier.fillMaxSize(), Alignment.Center) { Column(horizontalAlignment = Alignment.CenterHorizontally) { Txt("No tracks", ty.head); Txt("Choose what to see on the timeline.", c = th.dim); TextBtn("Choose tracks", Icons.Rounded.Tune) { chooser = true } } }
             Box(Modifier.fillMaxSize().verticalScroll(scroll)) { Lanes(st, desk, shelf, rest, Modifier, scroll, room) }
-            VerticalScrollbar(rememberScrollbarAdapter(scroll), Modifier.align(Alignment.CenterEnd).fillMaxHeight(), style = bar())
+            if (scroll.maxValue > 0) VerticalScrollbar(rememberScrollbarAdapter(scroll), Modifier.align(Alignment.CenterEnd).fillMaxHeight(), style = bar())
         }
         Overview(st, desk, shelf)
     }
@@ -69,7 +69,7 @@ fun Lane.shape(s: Series, t: Theme) = trace ?: if (s.trace == Trace.LINE) t.trac
     } }
 
 /** Zoom, pan and select, the same on every strip of time. */
-@Composable fun Modifier.time(desk: Desk, st: Store, select: Boolean = true, scroll: ScrollState? = null, open: ((Int) -> Unit)? = null): Modifier { val lane = rememberUpdatedState(open); val space = LocalSpace.current
+@Composable fun Modifier.time(desk: Desk, st: Store, select: Boolean = true, scroll: ScrollState? = null, open: ((Int, Float) -> Unit)? = null): Modifier { val lane = rememberUpdatedState(open); val space = LocalSpace.current
     return pointerHoverIcon(if (select) PointerIcon(Cursor(Cursor.CROSSHAIR_CURSOR)) else PointerIcon(Cursor(Cursor.E_RESIZE_CURSOR))).pointerInput(select, scroll) { awaitPointerEventScope { var from: Double? = null; var pan: Offset? = null; var lastTap = 0L; var tapDay = -1
         while (true) { val ev = awaitPointerEvent(); val c = ev.changes.first(); val w = desk.win; val d = dayAt(w, c.position.x, size.width.toFloat()); val day = floor(d).toInt()
             when (ev.type) {
@@ -79,7 +79,7 @@ fun Lane.shape(s: Series, t: Theme) = trace ?: if (s.trace == Trace.LINE) t.trac
                     else scroll?.dispatchRawDelta(y * 48.dp.toPx()); c.consume() }
                 PointerEventType.Press -> if (ev.buttons.isPrimaryPressed && select && !space.value) { from = d
                         if (ev.keyboardModifiers.isShiftPressed && desk.pick != null) { val p = desk.pick!!; desk.pick = min(p.first, day)..max(p.last, day) }
-                        else { val now = c.uptimeMillis; if (day == tapDay && now - lastTap < 350) lane.value?.invoke(day); tapDay = day; lastTap = now; desk.pick = if (desk.pick == day..day && lane.value == null) null else day..day }; desk.event = null; c.consume() }
+                        else { val now = c.uptimeMillis; if (day == tapDay && now - lastTap < 350) lane.value?.invoke(day, c.position.y); tapDay = day; lastTap = now; desk.pick = if (desk.pick == day..day && lane.value == null) null else day..day }; desk.event = null; c.consume() }
                     else pan = c.position
                 PointerEventType.Move -> { desk.hover = day; val f = from; val p = pan
                     if (f != null && c.pressed) { val a = floor(f).toInt(); if (day != a || desk.pick?.let { it.first != it.last } == true) desk.pick = min(a, day)..max(a, day); c.consume() }
@@ -97,7 +97,7 @@ val LocalSpace = staticCompositionLocalOf<State<Boolean>> { mutableStateOf(false
             Header(st, desk, l, s, k, Modifier.fillMaxWidth().height((l.h * k).dp).zIndex(if (drag == l.key) 1f else 0f).graphicsLayer { translationY = if (drag == l.key) off else 0f; alpha = if (drag == l.key) .85f else 1f },
                 grab = { dy, end -> val now = desk.lanes.filter { it.pin == l.pin }; val at = now.indexOfFirst { it.key == l.key }; if (end) { drag = null; off = 0f; desk.keep() } else { drag = l.key; off += dy
                     val next = now.getOrNull(at + if (off > 0) 1 else -1); if (next != null && abs(off) > next.h * k * st.density * .6f) { val all = desk.lanes.toMutableList(); val a = all.indexOfFirst { it.key == l.key }; val b = all.indexOfFirst { it.key == next.key }; all[a] = next; all[b] = desk.lanes[a]; off -= sign(off) * next.h * k * st.density; desk.arrange(all) } } }) } } }
-        Canvas(Modifier.weight(1f).height((lanes.sumOf { it.h.toDouble() } * k).dp).clipToBounds().time(desk, st, scroll = scroll)) { val w = desk.win; val ppd = perDay(w); val today = st.today
+        Canvas(Modifier.weight(1f).height((lanes.sumOf { it.h.toDouble() } * k).dp).clipToBounds().time(desk, st, scroll = scroll) { d, y -> var h = 0f; lanes.firstOrNull { h += it.h * k * st.density; y < h }?.let { l -> S.entries.firstOrNull { "S:${it.name}" == l.key }?.let { desk.edit(d, it) } } }) { val w = desk.win; val ppd = perDay(w); val today = st.today
             back(st, w, t, size.height); var y = 0f; val hot = desk.hover ?: desk.pick?.takeIf { it.first == it.last }?.first
             lanes.forEach { l -> val s = shelf[l.key]!!; val h = l.h * k * density; clipRect(top = y, bottom = y + h) { val o = l.over.takeIf { it.isNotEmpty() }?.let { shelf[it] }; if (o != null) series(o, w, y, h, if (o.trace == Trace.HEAT) Trace.DOTS else Trace.LINE, t.copy(glow = 0f), null, null, null, .6f, false, over(o, l, s, t))
                 series(s, w, y, h, l.shape(s, t), t, tm, ty, hot, tint = l.color(s, t)) }; y += h; drawLine(t.line.copy(alpha = .6f), Offset(0f, y - .5f), Offset(size.width, y - .5f)) }

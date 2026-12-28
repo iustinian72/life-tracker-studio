@@ -37,6 +37,10 @@ class Store(private val home: File = HOME, private val scope: CoroutineScope) {
     private fun marks() { canUndo = back.isNotEmpty(); canRedo = fore.isNotEmpty() }
 
     fun edit(f: (AppData) -> AppData) { val new = f(data); if (new == data) return; back.addLast(data); if (back.size > 200) back.removeFirst(); fore.clear(); set(new); marks() }
+    fun day(d: Int) = data.days[d] ?: DayLog()
+    /** Days that can be filled in: from the first day until today. Sample data has no limits. */
+    fun canLog(d: Int) = d <= today && (demo || d >= data.start)
+    fun setDay(d: Int, f: (DayLog) -> DayLog) = edit { a -> val old = a.days[d] ?: DayLog(); val l = f(old).owned(old); if (l == old) a else a.copy(days = if (l.blank) a.days - d else a.days + (d to l)) }
     fun undo() { back.removeLastOrNull()?.let { fore.addLast(data); set(it); marks() } }
     fun redo() { fore.removeLastOrNull()?.let { back.addLast(data); set(it); marks() } }
 

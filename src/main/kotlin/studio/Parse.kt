@@ -26,6 +26,9 @@ object Parse {
             Regex("""\d{1,2}:\d{2}""").matches(t) -> t.split(":").map { it.toInt() }; Regex("""\d{3,4}""").matches(t) -> listOf(t.dropLast(2).toInt(), t.takeLast(2).toInt()); Regex("""\d{1,2}""").matches(t) -> listOf(t.toInt(), 0); else -> return Double.NaN }
         return if (h == 24 && m == 0) 0.0 else if (h > 23 || m > 59) Double.NaN else h * 60.0 + m }
 
+    /** 25:30 is minutes and seconds, 1:02:30 has hours in front, 25 is minutes. */
+    fun run(s: String): Double? { val t = s.trim().removeSuffix("min").trim(); if (t.isEmpty()) return null; Regex("""(?:(\d{1,2}):)?(\d{1,2}):(\d{2})""").matchEntire(t)?.let { val (h, m, x) = it.destructured; return (h.toIntOrNull() ?: 0) * 60 + m.toInt() + x.toInt() / 60.0 }; return number(t) }
+
     /** 1:30, 1h30, 1h, 1.5h, 45m and 90 are lengths. A bare number is minutes. */
     fun length(s: String): Double? { val t = s.trim().lowercase().replace(" ", "").replace("min", "m"); if (t.isEmpty()) return null
         Regex("""(\d{1,2}):(\d{2})""").matchEntire(t)?.let { return it.groupValues[1].toDouble() * 60 + it.groupValues[2].toInt() }

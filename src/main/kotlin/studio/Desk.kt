@@ -26,6 +26,7 @@ class Desk(private val st: Store, private val scope: CoroutineScope) {
     var hover by mutableStateOf<Int?>(null)
     /** A stretch kept to compare others with. */ var held by mutableStateOf<IntRange?>(null)
     var side by mutableStateOf(320f); var sideOpen by mutableStateOf(true)
+    /** The value to put the cursor in, after a double-click on the timeline. */ var typeIn by mutableStateOf<S?>(null)
     var event by mutableStateOf<Event?>(null)
     /** The panel lying over everything, if any. */ var sheet by mutableStateOf<Sheet?>(null)
     var headers by mutableStateOf(196f)
@@ -51,6 +52,8 @@ class Desk(private val st: Store, private val scope: CoroutineScope) {
     fun goTo(d: Int) { pick = d..d; if (d < win.from + win.days * .1 || d + 1 > win.to - win.days * .1) glide(win.pan(d + .5 - (win.from + win.to) / 2)) }
 
     fun newEvent(r: IntRange) { sideOpen = true; pick = r; event = Event(type = st.data.eventTypes.firstOrNull() ?: "Other", start = r.first, end = r.last) }
+    /** Opens a day with the cursor on one value. Totals open on their first part. */
+    fun edit(d: Int, s: S) { sideOpen = true; event = null; pick = d..d; typeIn = when (s) { S.SLEEP -> S.BED; S.STUDY -> S.SCHOOL; S.SCREEN -> S.PC; else -> s } }
     fun openEvent(e: Event) { sideOpen = true; event = e }
     /** Puts two linked stats on the timeline, the second laid over the first. */
     fun together(l: List<S>) { val a = l.firstOrNull() ?: return; val b = l.getOrNull(1); val k = "S:${a.name}"; if (lanes.none { it.key == k }) toggle(k); if (b != null) lane(k) { it.copy(over = "S:${b.name}", h = max(it.h, 80f)) }; page = Page.TIMELINE }
