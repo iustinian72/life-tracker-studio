@@ -33,7 +33,15 @@ class Plans(private val st: Store, private val scope: CoroutineScope) {
     fun refresh() { wins = null; list.filter { it.shown || it.id == active }.forEach(::work); if (active != null) best() }
     private fun best() { val b = now ?: return; jobs["wins"]?.cancel(); jobs["wins"] = scope.launch { delay(250); wins = withContext(Dispatchers.Default) { land(b.made).wins() } } }
     fun open(id: String?) { active = id; ground = null; if (id != null) { list.firstOrNull { it.id == id }?.let { if (!it.shown) put(it.copy(shown = true)) else work(it) }; wins = null; best() } }
-    fun put(b: Branch) { list = if (list.any { it.id == b.id }) list.map { if (it.id == b.id) b else it } else list + b; work(b); st.keepBranch(b) }
+    private val past = ArrayDeque<Branch>(); private val again = ArrayDeque<Branch>()
+    /** [step] false joins this change to the one before, so a whole stroke is undone at once. */
+    fun put(b: Branch, step: Boolean = true) { if (step) { list.firstOrNull { it.id == b.id }?.let { past.addLast(it); if (past.size > 100) past.removeFirst() }; again.clear() }; list = if (list.any { it.id == b.id }) list.map { if (it.id == b.id) b else it } else list + b; work(b); st.keepBranch(b) }
+    private fun swap(a: ArrayDeque<Branch>, z: ArrayDeque<Branch>): Boolean { val i = a.indexOfLast { it.id == active }; if (i < 0) return false; val b = a.removeAt(i); now?.let(z::addLast); put(b, false); return true }
+    /** Both say whether there was something to do. */
+    fun undo() = swap(past, again)
+    fun redo() = swap(again, past)
+    /** Every visible plan with the Life Score it leads to and the difference it makes. */
+    val table: List<Triple<Branch, Double, Double>> get() = list.filter { it.shown }.mapNotNull { b -> val v = views[b.id]; val g = grounds2[b.id]; if (v == null || g == null) null else g.life(b, v).let { (a, q) -> Triple(b, a, a - q) } }.sortedByDescending { it.second }
     fun new(): Branch { val n = generateSequence(1) { it + 1 }.first { k -> list.none { it.name == "Plan $k" } }; val b = Branch(name = "Plan $n", made = st.today, color = list.size % 4); put(b); open(b.id); return b }
     fun drop(id: String) { if (active == id) open(null); list = list.filter { it.id != id }; views.remove(id); st.dropBranch(id) }
 }
@@ -66,6 +74,7 @@ fun DrawScope.planned(s: Series, b: Branch, v: ((Int) -> Double)?, w: Win, top: 
     val set = b.plan.values.flatMap { it.keys }.distinct().sortedBy { it.ordinal }
     if (set.isNotEmpty()) { Txt("What you changed", ty.label); set.forEach { s -> val ds = b.plan.filter { s in it.value }; val m = ds.values.map { it.getValue(s) }.average(); val u = ds.keys.map { g.usual(s, it) }.filter { it.ok }.let { if (it.isEmpty()) Double.NaN else it.average() }
         Row(verticalAlignment = Alignment.CenterVertically) { Box(Modifier.size(3.dp, 18.dp).background(t.cat(s.cat))); Spacer(Modifier.width(8.dp)); Column(Modifier.weight(1f)) { Txt("${s.label}: ${Fmt.stat(s, m)}", max = 1); Txt("${days(ds.size)}, usually ${Fmt.stat(s, u)}", ty.small, t.dim, max = 1) }; IconBtn(Icons.Rounded.Close, "Take ${s.label} out of the plan", size = 26.dp) { p.put(set.fold(b) { x, _ -> x }.copy(plan = b.plan.mapValues { it.value - s }.filterValues { it.isNotEmpty() })) } } } }
+    if (p.list.count { it.shown } > 1) { Txt("Your plans side by side", ty.label); val l = remember(p.list, p.views.toMap()) { p.table }; l.forEach { (x, a, k) -> Row(Modifier.fillMaxWidth().press("Open ${x.name}") { desk.openPlan(x.id) }.padding(4.dp, 3.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) { Box(Modifier.size(10.dp).background(x.tint(t), CircleShape)); Txt(x.name, if (x.id == b.id) ty.label else ty.small, m = Modifier.weight(1f), max = 1); Txt(Fmt.n1(a), ty.small); Box(Modifier.width(44.dp), Alignment.CenterEnd) { Txt(Fmt.signed(k), ty.small, senseColor(if (abs(k) < .3) 0 else sign(k).toInt())) } } } }
     val past = b.made + 1..min(st.today, b.end); if (!past.isEmpty() && set.isNotEmpty() && sh != null) { Txt("Planned and what happened", ty.label); set.forEach { s -> val ds = b.plan.filter { it.key in past && s in it.value }.keys.filter { sh.of(s).at(it).ok }; if (ds.isNotEmpty()) { val pl = ds.map { b.plan.getValue(it).getValue(s) }.average(); val re = ds.map { sh.of(s).at(it) }.average(); Fact(s.label, "${Fmt.stat(s, pl)} planned, ${Fmt.stat(s, re)} real") } }
         val re = Part(sh.of(S.LIFE), past).mean; if (re.ok) Fact("Life Score", "${Fmt.n1(past.map { g.led(b, v, "S:LIFE", it) }.filter { it.ok }.average())} planned, ${Fmt.n1(re)} real") }
     Txt("Set it for the next 30 days", ty.label); val can = PLANNABLE.filter { st.data.shows(it) && (it.cat == null || st.data.on(it.cat!!)) }; var pick by remember { mutableStateOf(S.SLEEP) }; var whenn by remember { mutableStateOf("Every day") }
