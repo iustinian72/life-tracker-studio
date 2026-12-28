@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.2.0
+Together with Android 1.16. Update both, older versions don't sync with these.
+- Your own trackers: coffee, headaches or anything else, as a number, a rating, a time or yes and no. They stand on the Log page and can be tracks on the timeline. They never change a score.
+- Experiments: does it really help you? Chance picks the days you do it and the days you don't, and at the end you get an honest answer.
+- One thing: what would make this a good day? Pick it on Today or in the Log, and tick it when it's done.
+- Goal dates: when you will likely reach a goal, with a range. No clear trend, no date.
+- Breaks: an illness or a holiday can pause your streaks.
+- Backups with a password from the phone can be opened here.
+- One damaged entry no longer keeps the rest from opening. It is put aside in a file.
+- Romanian reads better, and this page is in Romanian too.
+
 ## 3.1.0
 In Romanian, in rounds, and harder to break.
 - Romanian: the whole app, with a switch in Settings, This app. Typing "35 prânz" or "apă 500 ieri" works too. What you write yourself is never translated.

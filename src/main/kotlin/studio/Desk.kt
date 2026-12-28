@@ -31,6 +31,7 @@ class Desk(private val st: Store, private val scope: CoroutineScope) {
     /** A stretch kept to compare others with. */ var held by mutableStateOf<IntRange?>(null)
     var side by mutableStateOf(320f); var sideOpen by mutableStateOf(true)
     /** The value to put the cursor in, after a double-click on the timeline. */ var typeIn by mutableStateOf<S?>(null)
+    /** A stat an experiment should be about, chosen elsewhere. */ var tryStat: String? = null
     var link by mutableStateOf<PhoneLink?>(null)
     /** Shared with the icon by the clock, so a timer goes on when the window closes. */ var pc by mutableStateOf<PcTime?>(null); var focus by mutableStateOf(Focus(st))
     var settings by mutableStateOf(SetTab.LOOK)

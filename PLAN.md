@@ -137,7 +137,7 @@ The timeline comes before the phone link so there is something to use early; unt
 
 ## 10. Building beside the phone app
 
-`.phone` holds a frozen copy of the phone's engine, sync and tests (commit 429cf17, Android 1.15, sync version 2). While it exists, the desktop is built from it. Delete it to build from `../Life Tracker App` again. To move to a newer phone version: replace it with `git archive`, compile, then look for places that treat money entries by type (`Tx.signed` and `Tx.place` in `MoneyPlan.kt` say what each means).
+`.phone` holds a frozen copy of the phone's engine, sync and tests (commit in `phone.lock`, Android 1.16, sync version 3). While it exists, the desktop is built from it. Delete it to build from `../Life Tracker App` again. To move to a newer phone version: put its commit into `phone.lock`, run `python tools/phone.py`, compile, then look for places that treat money entries by type (`Tx.signed` and `Tx.place` in `MoneyPlan.kt` say what each means).
 
 Only one side writes payments that log themselves: the phone when one is connected, else the PC (`Store.renew`).
 
@@ -153,8 +153,12 @@ A theme with corners of 14 or more is "soft" (`Theme.soft`): panels float (`Modi
 
 ## 13. Languages, saving and trouble
 
-`Words.kt`: every text goes through `Speech.say` in `Txt`, `word`, `tip` and `press`. English stays in the code; Romanian is `ro.json` (a copy of the phone's, commit 429cf17) plus `ro-desk.txt` (`English => Romanian`, `{0}` for gaps). `python tools/words.py` lists what is missing, `RoTest` draws every page and fails when too much is. Texts the user wrote are drawn with `raw = true`.
+`Words.kt`: every text goes through `Speech.say` in `Txt`, `word`, `tip` and `press`. English stays in the code; Romanian is `ro.json` (a copy of the phone's, from the same commit) plus `ro-desk.txt` (`English => Romanian`, `{0}` for gaps). `python tools/words.py` lists what is missing, `RoTest` draws every page and fails when too much is. Texts the user wrote are drawn with `raw = true`.
 
 `Store.commit` writes the difference between what is on disk (`onDisk`) and the synced side, so a failed save is repeated with everything since. Never compare with `side.data` before the save: that was the bug. `Db` opening: only real damage (`broken`) may put the file aside.
 
 `Trouble` writes unexpected errors to `problems.txt` next to the data and lets the window open again, at most twice a minute.
+
+## 14. From Android 1.16
+
+`Mine.kt` holds the day's one thing, own trackers and the experiments page; the maths is the phone's (`Own.kt`, `Lab.kt`, `Eta.kt`). Tracks of own trackers have keys like `O:<id>`. `Db.read` returns `Loaded`: entries that can't be read stay in the database and are copied to `damaged-entries.json`. Password backups only open here (`Vault.unlock`); writing them is still missing.

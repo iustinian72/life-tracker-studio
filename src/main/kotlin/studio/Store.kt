@@ -23,8 +23,10 @@ class Store(val home: File = HOME, private val scope: CoroutineScope) {
     /** A damaged file is put aside, never deleted, and the newest backup takes its place. */
     private fun open(): Db { val f = File(home, "studio.db"); for (n in 1..4) try { return Db(f) } catch (x: Exception) { if (!broken(x)) { if (n == 4) throw java.io.IOException("Another program is using the data file. Close it and try again.", x); Thread.sleep(700L * n); continue }; val t = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd-HHmmss")); listOf("", "-wal", "-shm").forEach { e -> File(f.path + e).let { if (it.exists()) it.renameTo(File(home, "damaged-$t.db$e")) } }; val d = Db(f); val b = copies().firstOrNull { runCatching { d.save(AppData(), AppData.restore(it.readText())) }.isSuccess }; mended = "The data file was damaged and has been put aside. " + if (b != null) "Your data is back from ${b.nameWithoutExtension}." else "There was no backup to go back to."; return d }; error("not reached") }
     /** Really damaged, not only in use by a backup or an antivirus. Only then may a copy take its place. */ private fun broken(x: Throwable) = generateSequence(x) { it.cause }.any { val m = it.message.orEmpty(); m == "damaged" || "SQLITE_CORRUPT" in m || "SQLITE_NOTADB" in m || "malformed" in m || "not a database" in m }
+    /** Entries that make no sense are kept as they were, for whoever can still read them. */
+    private fun aside(l: List<BadRow>) { runCatching { File(home, "damaged-entries.json").appendText(l.joinToString("") { it.json().toString() + "\n" }) } }
     private val disk = Dispatchers.IO.limitedParallelism(1)
-    private var own = db.read()
+    private var own = db.read().let { r -> if (r.bad.isNotEmpty()) { aside(r.bad); mended = "${r.bad.size} damaged entries were put aside, in a file next to your data. Everything else is here." }; r.data }
     var today by mutableStateOf(LocalDate.now().toEpochDay().toInt()); private set
     var demo by mutableStateOf(db.flag("demo") == "1"); private set
     var data by mutableStateOf(if (demo) sample() else own); private set
@@ -108,7 +110,8 @@ class Store(val home: File = HOME, private val scope: CoroutineScope) {
     fun tick() { due(); daily(); val t = LocalDate.now().toEpochDay().toInt(); if (t != today) { today = t; if (demo) data = sample(); recompute(); renew() } }
 
     /** A backup made by the phone app. What was here before is kept as a file first, and undo brings it back. */
-    fun bringIn(f: File) { try { val a = AppData.restore(f.readText()); showSample(false); keepCopy(); edit { a }; renew() } catch (x: Exception) { error = "This backup could not be read: ${x.message}" } }
+    fun bringIn(f: File, password: String? = null) { try { val raw = f.readText(); if (com.lifetracker.app.sync.Vault.locked(raw) && password == null) { locked = f; return }; val got = openBackup(if (password != null) com.lifetracker.app.sync.Vault.unlock(raw, password) else raw); val a = got.data; locked = null; if (got.bad.isNotEmpty()) error = "${got.bad.size} things in this backup could not be read and were left out."; showSample(false); keepCopy(); edit { a }; renew() } catch (x: Exception) { error = "This backup could not be read: ${x.message}" } }
+    /** A backup that waits for its password. */ var locked by mutableStateOf<File?>(null)
     // ---------- the phone ----------
     val hasOwn get() = own.days.isNotEmpty() || own.txs.isNotEmpty()
     var lost by mutableStateOf(db.lost().map { it.second }); private set

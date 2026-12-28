@@ -1,0 +1,35 @@
+# Privacy policy of Life Tracker Studio
+
+Last changed: 28 December 2026, for version 3.2.
+
+Life Tracker Studio is a free personal project. It has no account, no ads, no analytics and no server. Whatever you log stays on your PC.
+
+## What the app keeps, and where
+
+Everything is in one folder of your Windows account, `%APPDATA%\Life Tracker Studio`. Settings, This app, has a button that opens it.
+
+- **Your data** is in `studio.db`. It is not encrypted, so anyone who can use your Windows account can read it.
+- **Backups** are in `backups`: one a day, and one before every import, reset and first sync. The newest 20 of each kind are kept. If you choose a second folder, a copy goes there too.
+- **PC time** is off until you switch it on. It then looks every five seconds at the name of the program in front and at how long nobody touched mouse or keyboard. It never looks at window titles, websites, files or keys. The list is in `pc-time.json`, is never synced, and can be deleted on the PC time page. Only the minutes of the day become part of your data.
+- **Errors** are written to `problems.txt`, and entries that could not be read to `damaged-entries.json`. Nothing sends them anywhere.
+
+## What leaves the PC
+
+Nothing, unless you do it yourself:
+
+- **A phone you connect.** The app and Life Tracker for Android keep the same data over your home network, encrypted. You compare six digits on both screens first.
+- **Files you save**: backups, tables, pictures and themes.
+
+The app makes no other connection. It doesn't look for updates.
+
+## Deleting your data
+
+Settings, Data, Clear all data empties the app and keeps one backup. Uninstalling leaves your data where it is; delete the folder above to remove everything.
+
+## Not medical or financial advice
+
+The app describes your own numbers. It doesn't diagnose anything and doesn't replace a professional.
+
+## Questions
+
+[Open an issue](https://github.com/iustinian72/life-tracker-studio/issues). Please don't post personal data there.

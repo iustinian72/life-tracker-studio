@@ -10,3 +10,10 @@ STOP
 __pycache__/
 .phone/
 Studio 2.0 preview.png
+.phone-*/
+# working notes, only on this PC
+/MORNING.md
+/OVERNIGHT.md
+/tools/guard.py
+/tools/guard_test.py
+/tools/backlog.txt

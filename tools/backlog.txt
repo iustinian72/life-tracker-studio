@@ -1,8 +1,0 @@
-# Second run, 28 December: the review rounds that were left. Desktop only, the phone folder is not touched.
-Small window 900x600 and text at 160 percent: nothing cut or overlapping
-Every theme, light and dark: nothing hard to read; spacing, alignment, hover and focus across all pages
-Mistakes: wrong input, undo everywhere, broken files, closing in the middle of a save
-Words: every label, tooltip and message plain and consistent
-Numbers: values on each page recalculated independently from sample data
-Welcome page and Patterns map use little processor while nothing happens
-The single most useful thing still missing

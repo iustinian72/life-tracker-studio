@@ -44,9 +44,9 @@ class Shelf(val sn: Snap) {
     val e = sn.e; private val made = HashMap<String, Series?>()
     val keys: List<String> by lazy { S.entries.filter { sn.data.shows(it) && (it.cat == null || sn.data.on(it.cat!!)) }.map { "S:${it.name}" } +
         (if (sn.data.on(Cat.HABITS)) (0 until HABIT_SLOTS).filter { e.habitNames[it].lastOrNull()?.isNotBlank() == true }.map { "H:$it" } else emptyList()) +
-        (if (sn.data.on(Cat.FIN)) sn.money.exp.map { it.category }.filter { it.isNotBlank() }.distinct().sorted().map { "C:$it" } else emptyList()) }
+        (if (sn.data.on(Cat.FIN)) sn.money.exp.map { it.category }.filter { it.isNotBlank() }.distinct().sorted().map { "C:$it" } else emptyList()) + sn.data.live.map { "O:${it.id}" } }
     operator fun get(k: String): Series? = synchronized(made) { made.getOrPut(k) { runCatching { make(k) }.getOrNull() } }
-    val finds by lazy { Finds(e) }
+    val finds by lazy { Finds(e) }; /** When goals will be reached. */ val etas by lazy { Etas(e, sn.money) }
     fun of(s: S) = get("S:${s.name}")!!
     private fun make(k: String): Series? { val id = k.drop(2)
         return when (k.take(2)) {
@@ -60,6 +60,7 @@ class Shelf(val sn: Snap) {
                 Series(k, name, Cat.HABITS, e.first, DoubleArray(e.n) { if (e.habitNames[h][it].isBlank() || !e.logged[it]) Double.NaN else if (e.habitDone[h][it]) 1.0 else 0.0 }, 1, { if (!it.ok) "–" else if (it == 1.0) "Done" else if (it == 0.0) "Not done" else Fmt.pct(it) }, Trace.HEAT, zero = true, top = 1.0) }
             "C:" -> { val by = sn.money.exp.filter { it.category == id }.groupBy { it.date }.mapValues { (_, l) -> l.sumOf { it.amount } }
                 Series(k, id, Cat.FIN, e.first, DoubleArray(e.n) { by[e.date(it)] ?: if (e.logged[it]) 0.0 else Double.NaN }, -1, { Fmt.stat(S.SPENT, it) }, Trace.BARS, zero = true) }
+            "O:" -> sn.data.trackers.firstOrNull { it.id == id }?.let { t -> Series(k, t.name, null, e.first, e.own(t), t.good, { t.say(it) }, if (t.kind == "yes") Trace.HEAT else if (t.kind == "scale") Trace.LINE else Trace.BARS, zero = t.kind != "scale", top = if (t.kind == "scale") 10.0 else if (t.kind == "yes") 1.0 else Double.NaN) }
             else -> null
         } }
 }
