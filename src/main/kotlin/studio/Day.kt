@@ -11,7 +11,8 @@ import androidx.compose.ui.unit.*
 import com.lifetracker.app.engine.*
 
 /** One day, everything about it, every value open to change. */
-@Composable fun DayCard(st: Store, desk: Desk, shelf: Shelf, d: Int) { val t = th; val e = shelf.e; val l = st.day(d); val a = st.data
+@Composable fun DayCard(st: Store, desk: Desk, shelf: Shelf, d: Int) = CompositionLocalProvider(LocalChain provides remember(d) { Chain() }) { DayRows(st, desk, shelf, d) }
+@Composable private fun DayRows(st: Store, desk: Desk, shelf: Shelf, d: Int) { val t = th; val e = shelf.e; val l = st.day(d); val a = st.data
     Row(verticalAlignment = Alignment.CenterVertically) { IconBtn(Icons.Rounded.ChevronLeft, "Day before") { desk.goTo(d - 1) }; Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) { Txt("${Fmt.WDL[Fmt.wd(d) - 1]}${if (d == st.today) ", today" else ""}", ty.head); Txt("${d.date().dayOfMonth} ${Fmt.month(d)}", ty.small, t.dim) }; IconBtn(Icons.Rounded.ChevronRight, "Day after") { desk.goTo(d + 1) } }
     a.events.filter { d >= it.start && d <= (it.end ?: st.today) }.forEach { Row(Modifier.fillMaxWidth().background(t.accent.copy(alpha = .14f), corner()).press { desk.openEvent(it) }.padding(10.dp, 6.dp)) { Txt(it.title, ty.label, max = 1) } }
     if (!st.canLog(d)) { Txt(if (d > st.today) "This day is still to come." else if (st.today < a.start) "Logging starts on ${a.start.date().dayOfMonth} ${Fmt.month(a.start)}, as on your phone. Until then, set goals and habits or try everything with sample data." else "Before your first day, ${Fmt.date(a.start)}.", c = t.dim); return }

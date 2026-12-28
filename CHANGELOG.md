@@ -7,6 +7,7 @@
 - Events: mark exams, trips or illness, drag them around, and see what they did to your scores. Experiments get a verdict after 14 days.
 - Forecasts: every track shows where it is heading, as fog that thins where things are less certain.
 - Plans: paint the coming weeks right on the timeline and see where they lead. Keep several side by side, and later see what really happened.
+- Logging: press L anywhere, type, Enter. A whole day takes about a minute without touching the mouse.
 - Command bar: Ctrl+K goes to any page, date or stat. Or just type "mood 8", "bed 23:30" or "35 lunch".
 - Sheet: the whole log as a spreadsheet, with copy, paste and fill down.
 - Habits: a grid you tick by clicking, with streaks, strength and what each habit goes with.
