@@ -11,6 +11,7 @@ class Db(file: File) : AutoCloseable {
     private val c: Connection = DriverManager.getConnection("jdbc:sqlite:" + file.apply { parentFile?.mkdirs() }.path)
     init { try {
         c.createStatement().use { s ->
+            s.execute("PRAGMA busy_timeout=6000")
             s.executeQuery("PRAGMA quick_check(1)").use { check(it.next() && it.getString(1) == "ok") { "damaged" } }
             s.execute("PRAGMA journal_mode=WAL"); s.execute("PRAGMA synchronous=FULL")
             listOf("days(date INTEGER PRIMARY KEY, json TEXT NOT NULL)", "tx(id TEXT PRIMARY KEY, date INTEGER NOT NULL, json TEXT NOT NULL)", "docs(k TEXT PRIMARY KEY, json TEXT NOT NULL)",

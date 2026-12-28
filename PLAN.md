@@ -150,3 +150,11 @@ A theme with corners of 14 or more is "soft" (`Theme.soft`): panels float (`Modi
 `Corner.kt` owns the icon by the clock (an AWT `TrayIcon`), its menu, the small panel and the evening question; they work without the main window. `LT_CORNER=MENU` or `PANEL` opens one at start, for looking at it.
 
 `Pc.kt` measures PC time when switched on. `Watch` in `Windows.kt` asks Windows every 5 seconds which program is in front and how long nobody touched anything, through JNA inside the app. A separate helper program was tried first and disappeared from the build folder, most likely removed by the antivirus, so don't add one. The list lives in `pc-time.json`, never in the synced data; only the minutes go into `DayLog.pc`, and never over a value somebody typed (`Store.fill`, which undo skips).
+
+## 13. Languages, saving and trouble
+
+`Words.kt`: every text goes through `Speech.say` in `Txt`, `word`, `tip` and `press`. English stays in the code; Romanian is `ro.json` (a copy of the phone's, commit 429cf17) plus `ro-desk.txt` (`English => Romanian`, `{0}` for gaps). `python tools/words.py` lists what is missing, `RoTest` draws every page and fails when too much is. Texts the user wrote are drawn with `raw = true`.
+
+`Store.commit` writes the difference between what is on disk (`onDisk`) and the synced side, so a failed save is repeated with everything since. Never compare with `side.data` before the save: that was the bug. `Db` opening: only real damage (`broken`) may put the file aside.
+
+`Trouble` writes unexpected errors to `problems.txt` next to the data and lets the window open again, at most twice a minute.

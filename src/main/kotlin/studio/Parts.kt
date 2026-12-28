@@ -26,14 +26,14 @@ import androidx.compose.ui.unit.*
 import androidx.compose.ui.window.*
 import kotlin.math.min
 
-@Composable fun Txt(s: String, st: TextStyle = ty.body, c: Color = th.ink, m: Modifier = Modifier, max: Int = Int.MAX_VALUE) = Text(s, m, color = c, style = st, maxLines = max, overflow = TextOverflow.Ellipsis)
+@Composable fun Txt(s: String, st: TextStyle = ty.body, c: Color = th.ink, m: Modifier = Modifier, max: Int = Int.MAX_VALUE, /** Written by you, so never translated. */ raw: Boolean = false) = Text(if (raw) s else Speech.say(s), m, color = c, style = st, maxLines = max, overflow = TextOverflow.Ellipsis)
 
 /** Clickable with a hand, a hover shade and a visible ring for people who use Tab. In round themes it gives way a little under the finger. */
 @Composable fun Modifier.press(name: String? = null, on: Boolean = true, shape: Shape = RoundedCornerShape(th.corner.dp), f: () -> Unit): Modifier {
     val i = remember { MutableInteractionSource() }; val hot by i.collectIsHoveredAsState(); val foc by i.collectIsFocusedAsState(); val t = th
     val give = if (t.soft && t.motion > 0) { val down by i.collectIsPressedAsState(); val k = androidx.compose.animation.core.animateFloatAsState(if (down) 1f else 0f, androidx.compose.animation.core.spring(.42f, 700f)); Modifier.graphicsLayer { val q = 1 - k.value * 5.dp.toPx() / maxOf(size.width, 60f); scaleX = q; scaleY = q } } else Modifier
     return then(give).clip(shape).background(if (hot && on) t.ink.copy(alpha = .08f) else Color.Transparent).then(if (foc) Modifier.border(2.dp, t.accent, shape) else Modifier).alpha(if (on) 1f else .38f)
-        .pointerHoverIcon(if (on) PointerIcon.Hand else PointerIcon.Default).then(if (name != null) Modifier.semantics { contentDescription = name } else Modifier).clickable(i, null, on, role = Role.Button, onClick = f) }
+        .pointerHoverIcon(if (on) PointerIcon.Hand else PointerIcon.Default).then(if (name != null) Modifier.semantics { contentDescription = Speech.say(name) } else Modifier).clickable(i, null, on, role = Role.Button, onClick = f) }
 /** What panels and cards are made of. Round themes catch some light at the top edge. */
 @Composable fun Modifier.pane(shape: Shape = corner()): Modifier { val t = th; if (!t.soft) return background(t.panel, shape).border(1.dp, t.line, shape)
     val fill = remember(t) { Brush.verticalGradient(listOf(lerp(t.panel, if (t.dark) Color.White else t.panel, .05f).copy(alpha = if (t.dark) .92f else .96f), t.panel.copy(alpha = if (t.dark) .86f else .92f))) }; val rim = remember(t) { Brush.verticalGradient(if (t.dark) listOf(Color.White.copy(alpha = .16f), Color.White.copy(alpha = .04f)) else listOf(t.line.copy(alpha = .7f), t.line)) }
