@@ -45,6 +45,9 @@ class Store(private val home: File = HOME, private val scope: CoroutineScope) {
     fun redo() { fore.removeLastOrNull()?.let { back.addLast(data); set(it); marks() } }
 
     var themes by mutableStateOf(db.themes()); private set
+    fun branches(): List<Branch> = if (demo) emptyList() else db.branches()
+    fun keepBranch(b: Branch) { if (!demo) scope.launch(disk) { db.keep(b) } }
+    fun dropBranch(id: String) { if (!demo) scope.launch(disk) { db.dropBranch(id) } }
     fun flag(k: String): String? = db.flag(k)
     fun flag(k: String, v: String) { scope.launch(disk) { db.flag(k, v) } }
     val shelf: Shelf? by derivedStateOf { snap?.let(::Shelf) }
