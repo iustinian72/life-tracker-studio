@@ -24,4 +24,5 @@ fun gaps(e: Engine): Triple<Double, Double, Int>? { val l = e[S.LIFE]; val pre =
     val a = pre.map { l[it] }.average(); val b = rest.map { l[it] }.average(); val sd = sqrt(rest.sumOf { (l[it] - b).pow(2) } / rest.size); return if (b - a > 1.65 * sd / sqrt(pre.size.toDouble())) Triple(a, b, pre.size) else null }
 val WATCHED = listOf(S.SLEEP, S.BED, S.WAKE, S.STEPS, S.EXER, S.WEIGHT, S.KCAL, S.PROTEIN, S.WATER, S.STUDY, S.FOCUS, S.PROD, S.MOOD, S.SOCIAL, S.PHONE, S.PC, S.SCREEN, S.SPENT, S.LIFE)
 /** Everything found, worked out once per calculation. */
-class Finds(val e: Engine) { private val l = WATCHED.filter { e.data.shows(it) && (it.cat == null || e.data.on(it.cat!!)) }; val odd by lazy { l.associateWith { oddDays(e, it) } }; val shift by lazy { l.filter { it != S.PHONE && it != S.PC }.associateWith { shifts(e, it) } }; val gap by lazy { gaps(e) } }
+class Finds(val e: Engine) { /** Drawing waits for this instead of working it out itself. */ @Volatile var ready = false; fun all() { odd; shift; gap; ready = true }
+     private val l = WATCHED.filter { e.data.shows(it) && (it.cat == null || e.data.on(it.cat!!)) }; val odd by lazy { l.associateWith { oddDays(e, it) } }; val shift by lazy { l.filter { it != S.PHONE && it != S.PC }.associateWith { shifts(e, it) } }; val gap by lazy { gaps(e) } }

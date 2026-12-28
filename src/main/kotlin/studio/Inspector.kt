@@ -21,13 +21,14 @@ fun IntRange.before() = first - size()..first - 1
 fun days(n: Int) = if (n == 1) "1 day" else "$n days"
 
 /** A series over one stretch. */
-class Part(val s: Series, val r: IntRange) { val v = r.mapNotNull { d -> s.at(d).takeIf { it.ok }?.let { d to it } }; val mean = if (v.isEmpty()) Double.NaN else v.sumOf { it.second } / v.size; val sum = v.sumOf { it.second }
+class Part(val s: Series, val r: IntRange) { /** Day and value, for everything logged. */ val v: List<Pair<Int, Double>> by lazy { r.mapNotNull { d -> s.at(d).takeIf { it.ok }?.let { d to it } } }; val sum: Double; val mean: Double; val size: Int
+    init { var a = 0.0; var n = 0; for (d in max(r.first, s.first)..min(r.last, s.first + s.v.size - 1)) { val x = s.v[d - s.first]; if (x.ok) { a += x; n++ } }; sum = a; size = n; mean = if (n == 0) Double.NaN else a / n }
     val top get() = v.maxByOrNull { it.second }; val low get() = v.minByOrNull { it.second }
-    val sd get() = if (v.size < 2) Double.NaN else sqrt(v.sumOf { (it.second - mean).pow(2) } / (v.size - 1))
-    val met = v.mapNotNull { s.met(it.first) }.let { l -> if (l.isEmpty()) Double.NaN else l.count { it }.toDouble() / l.size }
+    val sd: Double by lazy { if (size < 2) Double.NaN else { var q = 0.0; for (d in max(r.first, s.first)..min(r.last, s.first + s.v.size - 1)) { val x = s.v[d - s.first]; if (x.ok) q += (x - mean) * (x - mean) }; sqrt(q / (size - 1)) } }
+    val met by lazy { v.mapNotNull { s.met(it.first) }.let { l -> if (l.isEmpty()) Double.NaN else l.count { it }.toDouble() / l.size } }
     /** Change over the whole stretch along the straight line through it. */
     val drift: Double get() { if (v.size < 5) return Double.NaN; val mx = v.sumOf { it.first.toDouble() } / v.size; val q = v.sumOf { (it.first - mx).pow(2) }; return if (q == 0.0) Double.NaN else v.sumOf { (it.first - mx) * (it.second - mean) } / q * (r.size() - 1) }
-    val week = (1..7).map { w -> v.filter { Fmt.wd(it.first) == w }.let { l -> if (l.isEmpty()) Double.NaN else l.sumOf { it.second } / l.size } } }
+    val week by lazy { (1..7).map { w -> v.filter { Fmt.wd(it.first) == w }.let { l -> if (l.isEmpty()) Double.NaN else l.sumOf { it.second } / l.size } } } }
 /** How a difference in this stat is written: with its unit, always with a sign. */
 fun Series.change(d: Double): String = if (!d.ok) "" else { val a = abs(d); val t = if (key == "S:BED" || key == "S:WAKE") Fmt.dur(a) else show(a); (if (t.trimStart('0', '.', ',', ' ').firstOrNull()?.isDigit() != true) "same" else (if (d > 0) "+" else "\u2212") + t) }
 /** 1 better, -1 worse, 0 no difference worth a colour. */

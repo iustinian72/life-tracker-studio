@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.*
 import androidx.compose.ui.text.*
 import androidx.compose.ui.unit.*
 import com.lifetracker.app.engine.*
+import kotlinx.coroutines.*
 import java.awt.Cursor
 import java.time.LocalTime
 import kotlin.math.*
@@ -29,7 +30,7 @@ val TRACE_NAME = mapOf(Trace.LINE to "Line", Trace.AREA to "Area", Trace.BARS to
 /** The shape a lane is drawn in: its own choice, else the theme's for plain lines, else what suits the stat. */
 fun Lane.shape(s: Series, t: Theme) = trace ?: if (s.trace == Trace.LINE) t.trace else s.trace
 
-@Composable fun TimelinePage(st: Store, desk: Desk) { val shelf = st.shelf ?: return
+@Composable fun TimelinePage(st: Store, desk: Desk) { val shelf = st.shelf ?: return; LaunchedEffect(shelf) { withContext(Dispatchers.Default) { shelf.finds.all() }; desk.found = shelf }
     var chooser by remember { mutableStateOf(false) }
     Row(Modifier.fillMaxSize()) { Column(Modifier.weight(1f).fillMaxHeight()) {
         Row(Modifier.fillMaxWidth().height(RULER)) {
@@ -102,7 +103,7 @@ val LocalSpace = staticCompositionLocalOf<State<Boolean>> { mutableStateOf(false
         Canvas(Modifier.weight(1f).height((lanes.sumOf { it.h.toDouble() } * k).dp).clipToBounds().paint(desk, st, rows, room2, sh2).time(desk, st, scroll = scroll) { d, y -> var h = 0f; lanes.firstOrNull { h += it.h * k * st.density; y < h }?.let { l -> S.entries.firstOrNull { "S:${it.name}" == l.key }?.let { desk.edit(d, it) } } }) { val w = desk.win; val ppd = perDay(w); val today = st.today
             back(st, w, t, size.height); var y = 0f; val hot = desk.hover ?: desk.pick?.takeIf { it.first == it.last }?.first
             lanes.forEach { l -> val s = shelf[l.key]!!; val h = l.h * k * density; clipRect(top = y, bottom = y + h) { val o = l.over.takeIf { it.isNotEmpty() }?.let { shelf[it] }; if (o != null) series(o, w, y, h, if (o.trace == Trace.HEAT) Trace.DOTS else Trace.LINE, t.copy(glow = 0f), null, null, null, .6f, false, over(o, l, s, t))
-                series(s, w, y, h, l.shape(s, t), t, tm, ty, hot, tint = l.color(s, t)); if (desk.marks && h > 40 * density) found(s, shelf, w, y, h, t); val f = desk.ahead(shelf, s); fog(s, f, w, y, h, l.shape(s, t), t, today, tm, ty, l.color(s, t)); desk.plans.list.filter { it.shown }.forEach { b -> planned(s, b, desk.plans.led(b, s.key), w, y, h, t, b.id == desk.plans.active) } }; y += h; drawLine(t.line.copy(alpha = .6f), Offset(0f, y - .5f), Offset(size.width, y - .5f)) }
+                series(s, w, y, h, l.shape(s, t), t, tm, ty, hot, tint = l.color(s, t)); if (desk.marks && h > 40 * density && desk.found === shelf) found(s, shelf, w, y, h, t); val f = desk.ahead(shelf, s); fog(s, f, w, y, h, l.shape(s, t), t, today, tm, ty, l.color(s, t)); desk.plans.list.filter { it.shown }.forEach { b -> planned(s, b, desk.plans.led(b, s.key), w, y, h, t, b.id == desk.plans.active) } }; y += h; drawLine(t.line.copy(alpha = .6f), Offset(0f, y - .5f), Offset(size.width, y - .5f)) }
             front(desk, w, t, today, size.height)
         }
     } }

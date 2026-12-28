@@ -36,6 +36,7 @@ class Desk(private val st: Store, private val scope: CoroutineScope) {
     /** The panel lying over everything, if any. */ var sheet by mutableStateOf<Sheet?>(null)
     var headers by mutableStateOf(196f)
     /** Marks for unusual days and lasting changes on the tracks. */ var marks by mutableStateOf(true)
+    /** The calculation whose unusual days are ready to draw. */ var found by mutableStateOf<Shelf?>(null)
     var wheelZooms by mutableStateOf(true)
     var plans by mutableStateOf(Plans(st, scope)); private set
     private var ghosts: Pair<Shelf, HashMap<String, Ahead>>? = null
