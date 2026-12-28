@@ -18,7 +18,9 @@ fun IntRange.span() = if (first == last) "${Fmt.wdm(first)} ${first.date().year}
 fun IntRange.size() = last - first + 1
 /** The stretch of the same length right before. */
 fun IntRange.before() = first - size()..first - 1
-fun days(n: Int) = if (n == 1) "1 day" else "$n days"
+fun days(n: Int) = many(n, "day")
+/** 1 page, 2 pages. */
+fun many(n: Int, s: String) = "${Fmt.n0(n.toDouble())} $s${if (n == 1) "" else "s"}"
 
 /** A series over one stretch. */
 class Part(val s: Series, val r: IntRange) { /** Day and value, for everything logged. */ val v: List<Pair<Int, Double>> by lazy { r.mapNotNull { d -> s.at(d).takeIf { it.ok }?.let { d to it } } }; val sum: Double; val mean: Double; val size: Int
@@ -30,7 +32,7 @@ class Part(val s: Series, val r: IntRange) { /** Day and value, for everything l
     val drift: Double get() { if (v.size < 5) return Double.NaN; val mx = v.sumOf { it.first.toDouble() } / v.size; val q = v.sumOf { (it.first - mx).pow(2) }; return if (q == 0.0) Double.NaN else v.sumOf { (it.first - mx) * (it.second - mean) } / q * (r.size() - 1) }
     val week by lazy { (1..7).map { w -> v.filter { Fmt.wd(it.first) == w }.let { l -> if (l.isEmpty()) Double.NaN else l.sumOf { it.second } / l.size } } } }
 /** How a difference in this stat is written: with its unit, always with a sign. */
-fun Series.change(d: Double): String = if (!d.ok) "" else { val a = abs(d); val t = if (key == "S:BED" || key == "S:WAKE") Fmt.dur(a) else show(a); (if (t.trimStart('0', '.', ',', ' ').firstOrNull()?.isDigit() != true) "same" else (if (d > 0) "+" else "\u2212") + t) }
+fun Series.change(d: Double): String = if (!d.ok) "" else { val a = abs(d); val t = if (key == "S:BED" || key == "S:WAKE") Fmt.dur(a) else show(a).let { if (it.endsWith("%")) it.dropLast(1) + " pts" else it }; (if (t.trimStart('0', '.', ',', ' ').firstOrNull()?.isDigit() != true) "same" else (if (d > 0) "+" else "\u2212") + t) }
 /** 1 better, -1 worse, 0 no difference worth a colour. */
 fun Series.sense(d: Double, sd: Double) = if (!d.ok || dir == 0 || sd.ok && abs(d) < sd * .15) 0 else sign(d * dir).toInt()
 @Composable fun senseColor(k: Int) = if (k > 0) th.levels[5] else if (k < 0) th.levels[1] else th.dim
@@ -69,7 +71,7 @@ fun lawsIn(a: AppData, r: IntRange): List<Law> { val e = Engine(a.copy(days = a.
         val l = laws; if (l == null) Txt("Working it out…", ty.small, t.dim) else if (l.isEmpty()) Txt("Nothing strong enough to call a pattern.", ty.small, t.dim) else l.forEach { LawRow(it, desk) } } }
 
 /** A law in words. A click puts both stats on the timeline, one over the other. */
-@Composable fun LawRow(l: Law, desk: Desk) { Row(Modifier.fillMaxWidth().press { desk.together(l.about) }.padding(4.dp), Arrangement.spacedBy(8.dp)) { Box(Modifier.padding(top = 5.dp).size(8.dp).background(senseColor(l.good), androidx.compose.foundation.shape.CircleShape)); Column { Txt(l.text, ty.small); Txt("${l.value}, ${l.days} days, ${l.status.lowercase()}", ty.tiny, th.dim) } } }
+@Composable fun LawRow(l: Law, desk: Desk) { Row(Modifier.fillMaxWidth().press { desk.together(l.about) }.padding(4.dp), Arrangement.spacedBy(8.dp)) { Box(Modifier.padding(top = 5.dp).size(8.dp).background(senseColor(l.good), androidx.compose.foundation.shape.CircleShape)); Column { Txt(l.text, ty.small); Txt("${l.value} over ${days(l.days)}" + if (l.status == "Provisional law") ", still early" else "", ty.tiny, th.dim) } } }
 
 @Composable private fun Detail(desk: Desk, s: Series, a: Part, b: Part, c: Color) { val t = th; val ty = ty; val tm = rememberTextMeasurer(64)
     Column(Modifier.fillMaxWidth().padding(start = 11.dp, bottom = 8.dp).background(t.sunk, corner()).padding(10.dp), Arrangement.spacedBy(6.dp)) {
