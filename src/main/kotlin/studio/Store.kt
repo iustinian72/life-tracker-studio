@@ -9,8 +9,12 @@ import java.io.File
 import java.util.Base64
 import java.time.*
 import java.time.format.DateTimeFormatter
+import kotlin.math.min
 
 val HOME: File = File(System.getProperty("lt.home") ?: System.getenv("LT_HOME") ?: "${System.getenv("APPDATA")}/Life Tracker Studio")
+
+/** How often each kind of use still counts for an achievement. */
+private val MARKS: Map<String, Int> by lazy { FEATS.filter { it.id.startsWith("m") && it.group in setOf("Exploring", "Secrets") }.groupBy { it.id.drop(1).substringBefore("x" + it.need) }.mapValues { (_, l) -> l.maxOf { it.need } } }
 
 /** Everything the windows show. Data is never changed in place, so undo is just the version before. */
 class Store(val home: File = HOME, private val scope: CoroutineScope) {
@@ -53,6 +57,10 @@ class Store(val home: File = HOME, private val scope: CoroutineScope) {
     private fun undoOf(old: AppData, new: AppData) = changes(new, old).filterKeys { !it.startsWith("feat/") && !it.startsWith("mark/") }
     private fun step(a: ArrayDeque<Map<String, String?>>, z: ArrayDeque<Map<String, String?>>) { val c = a.removeLastOrNull() ?: return; val old = data; val new = patch(old, c); z.addLast(undoOf(old, new)); set(new); marks() }
     fun edit(f: (AppData) -> AppData) { val new = f(data); if (new == data) return; back.addLast(undoOf(data, new)); if (back.size > 200) back.removeFirst(); fore.clear(); set(new); marks() }
+    /** Counts something for the achievements, the way the phone does. Undo doesn't take it back. */
+    fun mark(k: String) { if (demo || !data.featsOn) return; val top = MARKS[k] ?: 0; if ((data.marks[k] ?: 0) < top) quiet { it.copy(marks = it.marks + (k to min(top, (it.marks[k] ?: 0) + 1))) } }
+    /** Writes down regular payments that fell due. With a phone connected the phone does it, so only one side keeps count. */
+    fun renew(day: Int = today) { if (demo || linked || day < LOCK) return; val (t, s) = data.renew(day); if (t.isNotEmpty() || s != data.subs) quiet { it.copy(subs = s, txs = it.txs + t) } }
     fun day(d: Int) = data.days[d] ?: DayLog()
     /** Days that can be filled in: from the first day until today. Sample data has no limits. */
     fun canLog(d: Int) = d <= today && (demo || d >= data.start)
@@ -89,10 +97,10 @@ class Store(val home: File = HOME, private val scope: CoroutineScope) {
     fun openTheme(f: File) { try { val o = JSONObject(f.readText()); var t = Theme.of(o); if (o.has("image")) { val p = File(home, "pictures").apply { mkdirs() }.let { File(it, "${newId()}.${o.optString("imageType", "png").filter(Char::isLetterOrDigit).take(5)}") }; val b = Base64.getDecoder().decode(o.getString("image")); org.jetbrains.skia.Image.makeFromEncoded(b).close(); p.writeBytes(b); t = t.copy(picture = p.path) } else t = t.copy(picture = "", backdrop = if (t.backdrop == Backdrop.PICTURE) Backdrop.PLAIN else t.backdrop)
         val n = generateSequence(1) { it + 1 }.map { if (it == 1) t.name else "${t.name} $it" }.first { x -> named(x) == null }; t = t.copy(name = n); themes = (themes + t).sortedBy { it.name }; pick(t); val k = t; scope.launch(disk) { db.keep(k) } } catch (x: Exception) { error = "This is not a theme file: ${x.message}" } }
     fun showSample(on: Boolean) { if (on == demo) return; demo = on; back.clear(); fore.clear(); marks(); data = if (on) sample() else own; snap = null; recompute(); scope.launch(disk) { db.flag("demo", if (on) "1" else "0") } }
-    fun tick() { due(); daily(); val t = LocalDate.now().toEpochDay().toInt(); if (t != today) { today = t; if (demo) data = sample(); recompute() } }
+    fun tick() { due(); daily(); val t = LocalDate.now().toEpochDay().toInt(); if (t != today) { today = t; if (demo) data = sample(); recompute(); renew() } }
 
     /** A backup made by the phone app. What was here before is kept as a file first, and undo brings it back. */
-    fun bringIn(f: File) { try { val a = AppData.restore(f.readText()); showSample(false); keepCopy(); edit { a } } catch (x: Exception) { error = "This backup could not be read: ${x.message}" } }
+    fun bringIn(f: File) { try { val a = AppData.restore(f.readText()); showSample(false); keepCopy(); edit { a }; renew() } catch (x: Exception) { error = "This backup could not be read: ${x.message}" } }
     // ---------- the phone ----------
     val hasOwn get() = own.days.isNotEmpty() || own.txs.isNotEmpty()
     var lost by mutableStateOf(db.lost().map { it.second }); private set
@@ -120,7 +128,7 @@ class Store(val home: File = HOME, private val scope: CoroutineScope) {
     fun saveBackup(f: File) = write(if (f.name.contains('.')) f else File(f.path + ".json"), AppData.backup(own))
     var tray by mutableStateOf(db.flag("tray") == "1"); private set
     fun stayInTray(on: Boolean) { tray = on; flag("tray", if (on) "1" else "0") }
-    /** Set by the link, so a reset can let go of the phone first. */ var unlink: () -> Unit = {}; var linked by mutableStateOf(false)
+    /** Set by the link, so a reset can let go of the phone first. */ var unlink: () -> Unit = {}; var linked by mutableStateOf(!db.flag("phone").isNullOrEmpty())
     fun reset() { unlink(); showSample(false); keepCopy(why = "before-reset"); edit { AppData() } }
     /** Waits until everything is on disk, with a last copy of the day. */
     suspend fun settle() { daily(true); keeping?.join(); yield(); withContext(disk) { }; yield(); withContext(disk) { } }
@@ -135,5 +143,5 @@ class Store(val home: File = HOME, private val scope: CoroutineScope) {
     /** Runs [f] once things have been quiet for a moment, for sliders. */
     fun later(k: String, f: () -> Unit) { waiting[k]?.cancel(); waiting[k] = scope.launch { delay(250); f() } }
 
-    init { flag("version", VERSION); recompute(); due(); daily(); mended?.let { error = it } } // last, once everything above exists
+    init { flag("version", VERSION); recompute(); due(); daily(); renew(); mended?.let { error = it } } // last, once everything above exists
 }

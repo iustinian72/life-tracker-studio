@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.2.0
+Works with Life Tracker 1.14 on the phone, and only with that or newer.
+- Plan: give every leu of the month a job. The app suggests a plan from what you usually spend, and makes it fit when it's too much.
+- Envelopes: budgets can carry over what is left, and you can move money between them for one month.
+- The next five weeks: your balance day by day, with every bill and income on its date.
+- Before you buy: type a price and see what it does to the month. Works in the command bar too: "can I afford 250".
+- Bills: subscriptions, bills and regular income log themselves. See yearly costs, price rises, free trials and what you no longer use.
+- Pots and loans: take money out of a pot, collect spare change, keep a wish list that makes you wait, and remember who owes whom.
+- Check-in: type your balances once a month, and see what was never written down.
+- Bank statements: bring in the CSV file from your bank. Categories are guessed and nothing is added twice.
+- Safe to spend: the number now leaves out bills and saving that are still to come.
+
 ## 1.1.0
 - Review: press R to see your week or month in one look: what went better, what slipped, two days to remember, and what is worth trying next, one click from a plan.
 - Any size: every page works in small windows and with letters up to 160 percent.
