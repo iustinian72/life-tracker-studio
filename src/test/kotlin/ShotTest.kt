@@ -12,10 +12,10 @@ class ShotTest {
     @Test fun shots() { val dir = File("build/shots").apply { deleteRecursively(); mkdirs() }; val home = File(dir, "home"); val scope = CoroutineScope(Dispatchers.Unconfined)
         val st = Store(home, scope); fun wait() { val end = System.nanoTime() + 10_000_000_000; while (st.snap == null && System.nanoTime() < end) Thread.sleep(20); assertNotNull(st.snap) }
         wait(); val desk = Desk(st, scope)
-        fun shot(name: String, w: Int = 1440, h: Int = 900, before: (ImageComposeScene) -> Unit = {}) { val s = ImageComposeScene(w, h, Density(1f)) { Themed(st.theme) { Studio(st, desk) { null } } }; try { s.render(0); before(s); s.render(500_000_000); Thread.sleep(30); File(dir, "$name.png").writeBytes(s.render(1_000_000_000).encodeToData(EncodedImageFormat.PNG)!!.bytes) } finally { s.close() } }
+        fun shot(name: String, w: Int = 1440, h: Int = 900, before: (ImageComposeScene) -> Unit = {}) { val s = ImageComposeScene(w, h, Density(1f)) { Themed(st.theme) { Studio(st, desk) { null } } }; try { s.render(0); before(s); s.render(500_000_000); Thread.sleep(700); s.render(800_000_000); File(dir, "$name.png").writeBytes(s.render(1_000_000_000).encodeToData(EncodedImageFormat.PNG)!!.bytes) } finally { s.close() } }
         fun theme(n: String) = st.pick(PRESETS.first { it.name == n })
         shot("empty"); st.showSample(true); wait(); val d = st.today
-        shot("timeline-120")
+        shot("timeline-120"); shot("stretch") { desk.pick = d - 75..d - 20; desk.sideOpen = true }
         shot("timeline-10") { desk.recent(10); desk.pick = d - 3..d - 3 }
         theme("Paper"); shot("timeline-all") { desk.all(); desk.pick = d - 200..d - 150 }
         theme("Oscilloscope"); shot("timeline-small", 900, 600) { desk.recent(31) }
