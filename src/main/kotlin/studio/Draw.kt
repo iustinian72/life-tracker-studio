@@ -25,8 +25,8 @@ enum class Grain { DAY, WEEK, MONTH }
 fun grain(ppd: Float) = if (ppd >= 2.2f) Grain.DAY else if (ppd * 7 >= 4f) Grain.WEEK else Grain.MONTH
 
 /** Draws one series into a strip. Far out it shows weekly or monthly averages with the range behind them, close up every day with its value. */
-fun DrawScope.series(s: Series, w: Win, top: Float, h: Float, style: Trace, t: Theme, m: TextMeasurer?, ty: Type?, hot: Int? = null, alpha: Float = 1f, goal: Boolean = true) {
-    val c = t.cat(s.cat).copy(alpha = alpha); val pad = min(h * .12f, 8.dp.toPx()); val ih = h - 2 * pad; val ppd = perDay(w); val stroke = t.stroke.dp.toPx()
+fun DrawScope.series(s: Series, w: Win, top: Float, h: Float, style: Trace, t: Theme, m: TextMeasurer?, ty: Type?, hot: Int? = null, alpha: Float = 1f, goal: Boolean = true, tint: Color? = null) {
+    val c = (tint ?: t.cat(s.cat)).copy(alpha = alpha); val pad = min(h * .12f, 8.dp.toPx()); val ih = h - 2 * pad; val ppd = perDay(w); val stroke = t.stroke.dp.toPx()
     fun y(v: Double) = top + pad + (1 - s.part(v).toFloat()) * ih
     val a = max(s.first, floor(w.from).toInt() - 1); val b = min(s.first + s.v.size - 1, ceil(w.to).toInt() + 1); if (b < a) return
     val g = grain(ppd); val base = y(s.lo)

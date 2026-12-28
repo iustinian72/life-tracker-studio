@@ -7,9 +7,10 @@ import kotlinx.coroutines.*
 import org.json.*
 
 /** One lane of the timeline. trace null follows the theme for lines and the stat's own shape for the rest. */
-data class Lane(val key: String, val h: Float = 54f, val trace: Trace? = null, val pin: Boolean = false) {
-    fun json() = JSONObject().put("k", key).put("h", h.toDouble()).put("t", trace?.name ?: "").put("p", pin)
-    companion object { fun of(o: JSONObject) = Lane(o.getString("k"), o.getDouble("h").toFloat().coerceIn(24f, 400f), Trace.entries.firstOrNull { it.name == o.optString("t") }, o.optBoolean("p")) }
+data class Lane(val key: String, val h: Float = 54f, val trace: Trace? = null, val pin: Boolean = false, /** A category's colour instead of its own. */ val tint: Int = -1, /** A second track drawn faintly over this one. */ val over: String = "") {
+    fun color(s: Series, t: Theme) = t.cats.getOrNull(tint) ?: t.cat(s.cat)
+    fun json() = JSONObject().put("k", key).put("h", h.toDouble()).put("t", trace?.name ?: "").put("p", pin).put("c", tint).put("o", over)
+    companion object { fun of(o: JSONObject) = Lane(o.getString("k"), o.getDouble("h").toFloat().coerceIn(24f, 400f), Trace.entries.firstOrNull { it.name == o.optString("t") }, o.optBoolean("p"), o.optInt("c", -1), o.optString("o")) }
 }
 val LANES = listOf(Lane("S:LIFE", 104f, pin = true), Lane("S:SLEEP"), Lane("S:STEPS"), Lane("S:STUDY"), Lane("S:PROD"), Lane("S:MOOD"), Lane("S:SCREEN"), Lane("S:HABITN"), Lane("S:SPENT"))
 
@@ -44,5 +45,6 @@ class Desk(private val st: Store, private val scope: CoroutineScope) {
 
     fun arrange(l: List<Lane>) { lanes = l.sortedByDescending { it.pin }; keep() }
     fun lane(k: String, f: (Lane) -> Lane) = arrange(lanes.map { if (it.key == k) f(it) else it })
+    fun move(k: String, by: Int) { val a = lanes.indexOfFirst { it.key == k }; val b = a + by; if (b in lanes.indices && lanes[a].pin == lanes[b].pin) arrange(lanes.toMutableList().also { val x = it[a]; it[a] = it[b]; it[b] = x }) }
     fun toggle(k: String) = arrange(if (lanes.any { it.key == k }) lanes.filter { it.key != k } else lanes + Lane(k))
 }

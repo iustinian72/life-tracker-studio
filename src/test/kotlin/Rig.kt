@@ -1,0 +1,26 @@
+@file:OptIn(androidx.compose.ui.InternalComposeUiApi::class)
+
+import androidx.compose.ui.*
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.key.*
+import androidx.compose.ui.input.pointer.*
+import androidx.compose.ui.unit.Density
+import com.lifetracker.studio.*
+import kotlinx.coroutines.*
+import java.io.File
+
+/** The whole app on a hidden screen, with a mouse and a keyboard. */
+class Rig(sample: Boolean = true, val home: File = File.createTempFile("studio", "").apply { delete(); mkdirs() }, w: Int = 1440, h: Int = 900) : AutoCloseable {
+    val scope = CoroutineScope(Dispatchers.Unconfined + SupervisorJob()); val st = Store(home, scope); init { settle(); if (sample) { st.showSample(true); settle() } }
+    val desk = Desk(st, scope); private val space = androidx.compose.runtime.mutableStateOf(false); private var t = 0L
+    val scene = ImageComposeScene(w, h, Density(1f)) { Themed(st.theme) { Studio(st, desk) { null } } }
+    init { draw(3) }
+    fun settle() { val end = System.nanoTime() + 20_000_000_000; Thread.sleep(30); while ((st.snap == null || st.snap!!.data !== st.data) && System.nanoTime() < end) Thread.sleep(10); check(st.snap?.data === st.data) { "never calculated" } }
+    fun draw(n: Int = 2) = repeat(n) { t += 60_000_000; scene.render(t) }
+    fun at(x: Float, y: Float, e: PointerEventType, b: PointerButtons? = null, s: Offset = Offset.Zero, mod: PointerKeyboardModifiers? = null) { scene.sendPointerEvent(e, Offset(x, y), s, System.nanoTime() / 1_000_000, buttons = b, keyboardModifiers = mod, button = if (e == PointerEventType.Press || e == PointerEventType.Release) (if (b?.isSecondaryPressed == true) PointerButton.Secondary else PointerButton.Primary) else null); draw(1) }
+    fun click(x: Float, y: Float) { at(x, y, PointerEventType.Move, PointerButtons()); at(x, y, PointerEventType.Press, PointerButtons(isPrimaryPressed = true)); at(x, y, PointerEventType.Release, PointerButtons()); draw(3) }
+    fun drag(x0: Float, y0: Float, x1: Float, y1: Float) { at(x0, y0, PointerEventType.Move, PointerButtons()); at(x0, y0, PointerEventType.Press, PointerButtons(isPrimaryPressed = true)); for (i in 1..8) at(x0 + (x1 - x0) * i / 8, y0 + (y1 - y0) * i / 8, PointerEventType.Move, PointerButtons(isPrimaryPressed = true)); at(x1, y1, PointerEventType.Release, PointerButtons()); draw() }
+    fun wheel(x: Float, y: Float, dy: Float, ctrl: Boolean = false) { at(x, y, PointerEventType.Scroll, PointerButtons(), Offset(0f, dy), PointerKeyboardModifiers(isCtrlPressed = ctrl)); draw(8) }
+    fun key(k: Key, ctrl: Boolean = false, shift: Boolean = false) { val e = KeyEvent(k, KeyEventType.KeyDown, isCtrlPressed = ctrl, isShiftPressed = shift); if (!scene.sendKeyEvent(e)) keys(e, st, desk, space); draw(8) }
+    override fun close() { scene.close(); scope.cancel() }
+}
