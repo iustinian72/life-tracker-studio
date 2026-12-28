@@ -32,10 +32,12 @@ class Desk(private val st: Store, private val scope: CoroutineScope) {
     var side by mutableStateOf(320f); var sideOpen by mutableStateOf(true)
     /** The value to put the cursor in, after a double-click on the timeline. */ var typeIn by mutableStateOf<S?>(null)
     var link by mutableStateOf<PhoneLink?>(null)
+    /** Shared with the icon by the clock, so a timer goes on when the window closes. */ var pc by mutableStateOf<PcTime?>(null); var focus by mutableStateOf(Focus(st))
     var settings by mutableStateOf(SetTab.LOOK)
     var chart by mutableStateOf(ChartTab.MATRIX); var span by mutableStateOf(Span.ALL); var spread by mutableStateOf("S:SLEEP"); var calendars by mutableStateOf(listOf("S:LIFE", "S:SLEEP", "S:MOOD"))
     var money by mutableStateOf(MoneyTab.OVERVIEW)
     /** The purchase being added or changed. */ var tx by mutableStateOf<Tx?>(null)
+    /** The month and the category the money log shows. */ var moneyMonth by mutableStateOf<Int?>(null); var moneyCat by mutableStateOf<String?>(null)
     /** The wish that purchase fulfils. */ var wish: String? = null
     /** The subscription, bill or income being added or changed. */ var sub by mutableStateOf<Sub?>(null)
     var event by mutableStateOf<Event?>(null)
@@ -78,7 +80,9 @@ class Desk(private val st: Store, private val scope: CoroutineScope) {
     /** Opens a day with the cursor on one value. Totals open on their first part. */
     fun edit(d: Int, s: S) { sideOpen = true; event = null; pick = d..d; typeIn = when (s) { S.SLEEP -> S.BED; S.STUDY -> S.SCHOOL; S.SCREEN -> S.PC; else -> s } }
     /** Opens a day with the cursor on its first empty value. */
-    fun log(d: Int = st.today) { page = Page.TIMELINE; sheet = null; if (!st.canLog(d)) { goTo(d); return }; val l = st.day(d); sideOpen = true; event = null; if (plans.active != null) openPlan(null); goTo(d); typeIn = (fields(st.data).firstOrNull { it.get(l) == null && it.kind != Kind.RUN && it.stat != S.RUN && it.stat != S.WEIGHT } ?: fields(st.data).first()).stat }
+    /** The day on the Log page. */ var logDay by mutableStateOf(st.today)
+    /** Opens the Log page with the cursor on the first empty value. */
+    fun log(d: Int = st.today) { page = Page.LOG; sheet = null; logDay = d.coerceAtMost(st.today); if (!st.canLog(logDay)) return; val l = st.day(logDay); typeIn = (fields(st.data).firstOrNull { it.get(l) == null && it.kind != Kind.RUN && it.stat != S.RUN && it.stat != S.WEIGHT } ?: fields(st.data).firstOrNull())?.stat }
     fun openEvent(e: Event) { sideOpen = true; event = e }
     /** Shows one stat over one stretch. */
     fun look2(k: String, r: IntRange) { page = Page.TIMELINE; sheet = null; event = null; if (lanes.none { it.key == k }) toggle(k); pick = r; show(r.first - r.size()..r.last) }

@@ -144,3 +144,9 @@ Only one side writes payments that log themselves: the phone when one is connect
 ## 11. The look
 
 A theme with corners of 14 or more is "soft" (`Theme.soft`): panels float (`Modifier.pane`), buttons are pills in `Theme.shine`, tracks are curves (`Path.curve`, never beyond the real values), bars and lights use gradients. Flat themes skip all of that. Things that move use `drift`, which rests after 30 seconds; anything that doesn't change while something else moves is kept as a picture (the lights in `ground`, the rays of the year wheel). Tests draw through `Stage`, which keeps all work on one thread.
+
+## 12. By the clock, and PC time
+
+`Corner.kt` owns the icon by the clock (an AWT `TrayIcon`), its menu, the small panel and the evening question; they work without the main window. `LT_CORNER=MENU` or `PANEL` opens one at start, for looking at it.
+
+`Pc.kt` measures PC time when switched on. `Watch` in `Windows.kt` asks Windows every 5 seconds which program is in front and how long nobody touched anything, through JNA inside the app. A separate helper program was tried first and disappeared from the build folder, most likely removed by the antivirus, so don't add one. The list lives in `pc-time.json`, never in the synced data; only the minutes go into `DayLog.pc`, and never over a value somebody typed (`Store.fill`, which undo skips).
