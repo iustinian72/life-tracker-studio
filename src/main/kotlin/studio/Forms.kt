@@ -9,8 +9,10 @@ import androidx.compose.material.icons.rounded.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.focus.*
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.input.key.*
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.*
@@ -49,3 +51,8 @@ import com.lifetracker.app.engine.*
     Column(Modifier.width(252.dp).padding(6.dp)) { Row(verticalAlignment = Alignment.CenterVertically) { IconBtn(Icons.Rounded.ChevronLeft, "Month before") { m = m.minusMonths(1) }; Txt(Fmt.month(m.ep()), ty.label, m = Modifier.weight(1f).wrapContentWidth()); IconBtn(Icons.Rounded.ChevronRight, "Month after") { m = m.plusMonths(1) } }
         Row { Fmt.WD.forEach { Box(Modifier.weight(1f), Alignment.Center) { Txt(it.take(2), ty.tiny, t.dim) } } }; val first = m.ep() - Fmt.wd(m.ep()) + 1
         repeat(6) { w -> Row { repeat(7) { i -> val d = first + w * 7 + i; val inside = d.date().monthValue == m.monthValue; Box(Modifier.weight(1f).height(30.dp).background(if (d == at) t.accent else Color.Transparent, corner()).press { f(d) }, Alignment.Center) { Txt("${d.date().dayOfMonth}", if (d == today) ty.label else ty.small, if (d == at) t.panel else if (!inside) t.dim.copy(alpha = .5f) else if (d == today) t.accent else t.ink) } } } } } }
+
+/** A slider. Arrow keys move it when it has the focus. */
+@Composable fun Slide(v: Float, r: ClosedFloatingPointRange<Float>, m: Modifier = Modifier, name: String = "", step: Float = (r.endInclusive - r.start) / 50, f: (Float) -> Unit) { val t = th; var hot by remember { mutableStateOf(false) }; val now = rememberUpdatedState(f); val val2 = rememberUpdatedState(v)
+    Canvas(m.height(22.dp).semantics { contentDescription = name; progressBarRangeInfo = ProgressBarRangeInfo(v, r) }.onFocusChanged { hot = it.isFocused }.onKeyEvent { e -> if (e.type != KeyEventType.KeyDown) false else when (e.key) { Key.DirectionLeft -> { now.value((val2.value - step).coerceIn(r)); true }; Key.DirectionRight -> { now.value((val2.value + step).coerceIn(r)); true }; else -> false } }.focusable().pointerInput(r) { awaitPointerEventScope { while (true) { val e = awaitPointerEvent(); val c = e.changes.first(); if (c.pressed) { now.value((r.start + ((c.position.x - 8.dp.toPx()) / (size.width - 16.dp.toPx())).coerceIn(0f, 1f) * (r.endInclusive - r.start)).coerceIn(r)); c.consume() } } } }) {
+        val p = 8.dp.toPx(); val x = p + (size.width - 2 * p) * ((v - r.start) / (r.endInclusive - r.start)).coerceIn(0f, 1f); val y = size.height / 2; drawLine(t.line, Offset(p, y), Offset(size.width - p, y), 4.dp.toPx(), StrokeCap.Round); drawLine(t.accent, Offset(p, y), Offset(x, y), 4.dp.toPx(), StrokeCap.Round); drawCircle(t.accent, 7.dp.toPx(), Offset(x, y)); if (hot) drawCircle(t.ink, 9.dp.toPx(), Offset(x, y), style = androidx.compose.ui.graphics.drawscope.Stroke(1.5f)) } }
