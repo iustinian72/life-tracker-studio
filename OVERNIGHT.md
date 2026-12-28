@@ -3,6 +3,7 @@
 Working alone while the user sleeps. `tools/guard.py` decides when to go on, change direction or stop. Its word is final: never edit it, its state, its limits or its test during a night, and never work around a refusal.
 
 ## One round
+0. `python tools/guard.py start`. The first time it begins the night, later it only says where things stand. Never use `--again`; that is for the user.
 1. `python tools/guard.py next`. On STOP: go to "The end". On PARK: park, then `next` once more.
 2. Read the task, then only the code it touches. `PLAN.md` holds the design.
 3. Build it. Use Edit for changes, whole files only when new.
