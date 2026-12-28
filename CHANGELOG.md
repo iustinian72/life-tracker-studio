@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.0.0
+A new look, and a new place to start.
+- Today: the app opens on your year as a wheel. Every day is a ray, as long and as bright as its Life Score, with today in the middle.
+- Stories: cards with things worth knowing about you, such as marathons walked, days slept or your longest streak. The order changes daily.
+- Quick look: tick today's habits, see tomorrow's forecast, each category against last week, streaks, money and your latest achievements.
+- Afterglow, Lagoon, Ember and Sorbet: four lively themes with rounded cards, soft lights and glowing charts. The 40 themes from the phone got the same shapes. The calm, flat ones are still there, under the palette button.
+- Curves: tracks are drawn as smooth lines that never go above or below your real values.
+- Bolder charts: colour in the 3D terrain, the money flow and the bars.
+- Small parties: paper flies when all habits are done or an achievement arrives. Movement can be turned down or off in Settings, Look.
+
 ## 1.3.0
 Matches Life Tracker 1.15 on the phone. Both now show the same links.
 - No more lucky patterns: every link has to pass a test first. It allows for how many pairs were compared, and for days in a row being alike. Most need two or three months, and some you saw before may be gone.

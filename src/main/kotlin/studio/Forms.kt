@@ -8,6 +8,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
+import androidx.compose.ui.draw.*
 import androidx.compose.ui.focus.*
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.*
@@ -44,10 +45,10 @@ val LocalChain = compositionLocalOf<Chain?> { null }
     Box(m) { Row(Modifier.fillMaxWidth().background(t.sunk, corner()).press { open = true }.padding(9.dp, 6.dp), verticalAlignment = Alignment.CenterVertically) { Txt(name(now).ifBlank { "Choose" }, m = Modifier.weight(1f), max = 1); Ico(Icons.Rounded.ExpandMore, size = 16.dp) }
         if (open) Pop({ open = false }) { val s = rememberScrollState(); Column(Modifier.width(IntrinsicSize.Max).widthIn(min = 180.dp).heightIn(max = 360.dp).verticalScroll(s)) { l.forEach { x -> Pick(name(x).ifBlank { "None" }, icon?.invoke(x), x == now) { f(x); open = false } } } } } }
 /** Two to five options side by side. */
-@OptIn(ExperimentalLayoutApi::class) @Composable fun <T> Tabs(l: List<T>, now: T, name: (T) -> String, m: Modifier = Modifier, f: (T) -> Unit) { val t = th; FlowRow(m.background(t.sunk, corner()).padding(2.dp)) { l.forEach { x -> val on = x == now; Box(Modifier.background(if (on) t.panel else Color.Transparent, corner()).press(f = { f(x) }).padding(11.dp, 5.dp), Alignment.Center) { Txt(name(x), if (on) ty.label else ty.small, if (on) t.ink else t.dim, max = 1) } } } }
+@OptIn(ExperimentalLayoutApi::class) @Composable fun <T> Tabs(l: List<T>, now: T, name: (T) -> String, m: Modifier = Modifier, f: (T) -> Unit) { val t = th; FlowRow(m.background(if (t.soft) t.sunk.copy(alpha = .75f) else t.sunk, corner()).padding(if (t.soft) 3.dp else 2.dp)) { l.forEach { x -> val on = x == now; val fill by androidx.compose.animation.animateColorAsState(if (!on) t.ink.copy(alpha = 0f) else if (t.soft) t.ink else t.panel, androidx.compose.animation.core.tween((160 * t.motion).toInt())); Box(Modifier.background(fill, if (t.soft) PILL else corner()).press(shape = if (t.soft) PILL else corner(), f = { f(x) }).padding(if (t.soft) 13.dp else 11.dp, 5.dp), Alignment.Center) { Txt(name(x), if (on) ty.label else ty.small, if (!on) t.dim else if (t.soft) t.bg else t.ink, max = 1) } } } }
 @Composable fun Switch(s: String, on: Boolean, m: Modifier = Modifier, note: String = "", f: (Boolean) -> Unit) { val t = th
     Row(m.fillMaxWidth().press(f = { f(!on) }).padding(4.dp, 6.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Txt(s); if (note.isNotEmpty()) Txt(note, ty.small, t.dim) }
-        Box(Modifier.size(34.dp, 19.dp).background(if (on) t.accent else t.sunk, CircleShape).border(1.dp, if (on) t.accent else t.dim, CircleShape).padding(3.dp), if (on) Alignment.CenterEnd else Alignment.CenterStart) { Box(Modifier.size(13.dp).background(if (on) t.panel else t.dim, CircleShape)) } } }
+        if (t.soft) { val k by androidx.compose.animation.core.animateFloatAsState(if (on) 1f else 0f, androidx.compose.animation.core.spring(.6f, 600f)); Box(Modifier.size(44.dp, 25.dp).background(t.sunk, CircleShape).border(1.dp, t.line, CircleShape)) { Box(Modifier.matchParentSize().alpha(k.coerceIn(0f, 1f)).background(t.shine, CircleShape)); Box(Modifier.offset((3 + 19 * k).dp, 3.dp).size(19.dp).background(if (on) Color.White else t.dim, CircleShape)) } } else Box(Modifier.size(34.dp, 19.dp).background(if (on) t.accent else t.sunk, CircleShape).border(1.dp, if (on) t.accent else t.dim, CircleShape).padding(3.dp), if (on) Alignment.CenterEnd else Alignment.CenterStart) { Box(Modifier.size(13.dp).background(if (on) t.panel else t.dim, CircleShape)) } } }
 @Composable fun Labeled(s: String, m: Modifier = Modifier, f: @Composable () -> Unit) = Column(m, Arrangement.spacedBy(3.dp)) { Txt(s, ty.small, th.dim); f() }
 
 /** A date you can type (12 Mar, 12/3, today, +7) or pick. */

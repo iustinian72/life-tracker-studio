@@ -19,7 +19,9 @@ enum class Sheet { KEYS, COMMAND, NEWS, REVIEW }
 
 /** What you are looking at: the page, the stretch of time, the selection. Shared by every page, kept between starts. */
 class Desk(private val st: Store, private val scope: CoroutineScope) {
-    var page by mutableStateOf(Page.TIMELINE)
+    var page by mutableStateOf(Page.TODAY)
+    /** Counts up when there is something to celebrate. */ var party by mutableStateOf(0)
+    /** The big picture on Today draws itself once each time the app opens. */ var greeted = false
     var lanes by mutableStateOf(LANES); private set
     var win by mutableStateOf(Win(0.0, 1.0)); private set
     var pick by mutableStateOf<IntRange?>(null)
@@ -55,7 +57,7 @@ class Desk(private val st: Store, private val scope: CoroutineScope) {
     val low get() = (st.snap?.e?.first ?: st.today).toDouble() - 14
     val high get() = st.today + 1 + 366.0
 
-    init { runCatching { st.flag("desk")?.let { val o = JSONObject(it); o.optJSONArray("lanes")?.let { a -> lanes = (0 until a.length()).map { i -> Lane.of(a.getJSONObject(i)) }.distinctBy { l -> l.key } }; headers = o.optDouble("headers", 196.0).toFloat().coerceIn(120f, 360f); wheelZooms = o.optBoolean("wheel", true); marks = o.optBoolean("marks", true); side = o.optDouble("side", 320.0).toFloat().coerceIn(260f, 560f); sideOpen = o.optBoolean("open", true); o.optJSONArray("cals")?.let { a -> calendars = (0 until a.length()).map { i -> a.getString(i) } }; page = Page.entries.firstOrNull { p -> p.name == o.optString("page") } ?: Page.TIMELINE } }; recent(120) }
+    init { runCatching { st.flag("desk")?.let { val o = JSONObject(it); o.optJSONArray("lanes")?.let { a -> lanes = (0 until a.length()).map { i -> Lane.of(a.getJSONObject(i)) }.distinctBy { l -> l.key } }; headers = o.optDouble("headers", 196.0).toFloat().coerceIn(120f, 360f); wheelZooms = o.optBoolean("wheel", true); marks = o.optBoolean("marks", true); side = o.optDouble("side", 320.0).toFloat().coerceIn(260f, 560f); sideOpen = o.optBoolean("open", true); o.optJSONArray("cals")?.let { a -> calendars = (0 until a.length()).map { i -> a.getString(i) } }; page = Page.entries.firstOrNull { p -> p.name == o.optString("page") } ?: Page.TODAY } }; recent(120) }
     fun keep() { st.flag("desk", JSONObject().put("lanes", JSONArray(lanes.map { it.json() })).put("headers", headers.toDouble()).put("wheel", wheelZooms).put("marks", marks).put("side", side.toDouble()).put("open", sideOpen).put("cals", JSONArray(calendars)).put("page", page.name).toString()) }
 
     fun look(w: Win) { glide?.cancel(); aim = null; win = w.fit(low, high) }

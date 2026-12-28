@@ -21,6 +21,12 @@ fun DrawScope.word(m: TextMeasurer, s: String, st: TextStyle, c: Color, x: Float
         constraints = if (max == Float.MAX_VALUE) Constraints() else Constraints(maxWidth = max.toInt()))
     drawText(l, topLeft = Offset(x - l.size.width * align, if (middle) y - l.size.height / 2f else y)); return l.size.width.toFloat() }
 
+/** Joins points with a curve that never goes above or below them, so it doesn't invent highs and lows (Fritsch and Carlson, 1980). */
+fun Path.curve(l: List<Offset>, round: Boolean, start: Boolean = true) { if (l.isEmpty()) return; if (start) moveTo(l[0].x, l[0].y) else lineTo(l[0].x, l[0].y); if (l.size < 3 || !round) { for (i in 1 until l.size) lineTo(l[i].x, l[i].y); return }
+    val n = l.size; val d = FloatArray(n - 1) { (l[it + 1].y - l[it].y) / max(.001f, l[it + 1].x - l[it].x) }; val m = FloatArray(n) { i -> if (i == 0) d[0] else if (i == n - 1) d[n - 2] else if (d[i - 1] * d[i] <= 0) 0f else (d[i - 1] + d[i]) / 2 }
+    for (i in 0 until n - 1) if (d[i] == 0f) { m[i] = 0f; m[i + 1] = 0f } else { val a = m[i] / d[i]; val b = m[i + 1] / d[i]; val q = a * a + b * b; if (q > 9) { val k = 3 / sqrt(q); m[i] = k * a * d[i]; m[i + 1] = k * b * d[i] } }
+    for (i in 0 until n - 1) { val h = (l[i + 1].x - l[i].x) / 3; cubicTo(l[i].x + h, l[i].y + m[i] * h, l[i + 1].x - h, l[i + 1].y - m[i + 1] * h, l[i + 1].x, l[i + 1].y) } }
+
 enum class Grain { DAY, WEEK, MONTH }
 fun grain(ppd: Float) = if (ppd >= 2.2f) Grain.DAY else if (ppd * 7 >= 4f) Grain.WEEK else Grain.MONTH
 
@@ -43,16 +49,16 @@ fun DrawScope.series(s: Series, w: Win, top: Float, h: Float, style: Trace, t: T
     when (style) {
         Trace.HEAT -> for (i in from..to) { val q = v(i); if (!q.ok) continue; val l = left(i); val gap = if (right(i) - l > 5f) 1.5f else 0f; val k = s.part(q).toFloat()
             drawRoundRect(lerp(t.sunk, c, .12f + .88f * k).copy(alpha = alpha), Offset(l + gap / 2, top + pad), Size(max(1f, right(i) - l - gap), ih), CornerRadius(min(t.corner, 4f))) }
-        Trace.BARS -> for (i in from..to) { val q = v(i); if (!q.ok) continue; val l = left(i); val bw = max(1f, (right(i) - l) * if (right(i) - l > 4) .72f else 1f); val yy = y(q); val hh = max(if (q > 0) 1.5f else .8f, base - yy)
-            drawRoundRect(if (hot != null && far == null && i == hot) t.ink else if (q > 0) c else c.copy(alpha = .3f * alpha), Offset((left(i) + right(i)) / 2 - bw / 2, base - hh), Size(bw, hh), CornerRadius(min(bw / 3, min(t.corner, 3f)))) }
+        Trace.BARS -> { val paint: Brush = if (t.soft) Brush.verticalGradient(listOf(lerp(c, Color.White, if (t.dark) .18f else 0f).copy(alpha = alpha), c.copy(alpha = .55f * alpha)), top + pad, base) else SolidColor(c); for (i in from..to) { val q = v(i); if (!q.ok) continue; val l = left(i); val bw = max(1f, (right(i) - l) * if (right(i) - l > 4) .72f else 1f); val yy = y(q); val hh = max(if (q > 0) 1.5f else .8f, base - yy)
+            drawRoundRect(if (hot != null && far == null && i == hot) SolidColor(t.ink) else if (q > 0) paint else SolidColor(c.copy(alpha = .3f * alpha)), Offset((left(i) + right(i)) / 2 - bw / 2, base - hh), Size(bw, hh), CornerRadius(if (t.soft) min(bw / 2, 7f) else min(bw / 3, min(t.corner, 3f)))) } }
         else -> {
             if (far != null) { val band = Path(); var run = ArrayList<Int>(); fun flush() { if (run.size > 1) { band.moveTo(mid(run[0]), y(far[run[0]].hi)); run.forEach { band.lineTo(mid(it), y(far[it].hi)) }; run.reversed().forEach { band.lineTo(mid(it), y(far[it].lo)) }; band.close() }; run = ArrayList() }
                 for (i in from..to) if (far[i].mean.ok) run.add(i) else flush(); flush(); drawPath(band, c.copy(alpha = .16f * alpha)) }
-            val p = Path(); val fill = Path(); var start = -1; var last = -1
-            fun close() { if (style == Trace.AREA && start >= 0 && last > start) { fill.lineTo(mid(last), base); fill.lineTo(mid(start), base); fill.close() } }
-            if (style != Trace.DOTS) { for (i in from..to) { val q = v(i); if (!q.ok) { close(); start = -1; continue }; val xx = mid(i); val yy = y(q); if (start < 0) { p.moveTo(xx, yy); fill.moveTo(xx, yy); start = i } else { p.lineTo(xx, yy); fill.lineTo(xx, yy) }; last = i }; close()
+            val p = Path(); val fill = Path(); val round = t.soft && (if (far == null) ppd else (mid(to) - mid(from)) / max(1, to - from)) > 3f; var run2 = ArrayList<Offset>()
+            fun close() { if (run2.isNotEmpty()) { p.curve(run2, round); if (style == Trace.AREA && run2.size > 1) { fill.curve(run2, round); fill.lineTo(run2.last().x, base); fill.lineTo(run2[0].x, base); fill.close() } }; run2 = ArrayList() }
+            if (style != Trace.DOTS) { for (i in from..to) { val q = v(i); if (!q.ok) close() else run2.add(Offset(mid(i), y(q))) }; close()
                 if (style == Trace.AREA) drawPath(fill, Brush.verticalGradient(listOf(c.copy(alpha = .42f * alpha), c.copy(alpha = .03f * alpha)), top, top + h))
-                if (t.glow > 0) { drawPath(p, c.copy(alpha = .10f * t.glow * alpha), style = Stroke(stroke * 9, join = StrokeJoin.Round, cap = StrokeCap.Round)); drawPath(p, c.copy(alpha = .22f * t.glow * alpha), style = Stroke(stroke * 4, join = StrokeJoin.Round, cap = StrokeCap.Round)) }
+                if (t.glow > 0) { if (!t.soft) drawPath(p, c.copy(alpha = .10f * t.glow * alpha), style = Stroke(stroke * 9, join = StrokeJoin.Round, cap = StrokeCap.Round)); drawPath(p, c.copy(alpha = (if (t.soft) .3f else .22f) * t.glow * alpha), style = Stroke(stroke * if (t.soft) 3f else 4f, join = StrokeJoin.Round, cap = StrokeCap.Round)) }
                 drawPath(p, c, style = Stroke(stroke, join = StrokeJoin.Round, cap = StrokeCap.Round)) }
             val r = (if (ppd > 26) 3.4f else 2.2f).dp.toPx() * .8f
             for (i in from..to) { val q = v(i); if (!q.ok) continue; val lone = !(i > from && v(i - 1).ok) && !(i < to && v(i + 1).ok)
@@ -89,4 +95,5 @@ fun DrawScope.plot(x0: Double, x1: Double, y0: Double, y1: Double, t: Theme, tm:
     nice(y0, y1).forEach { v -> val yy = p.y(v); drawLine(t.line.copy(alpha = .7f), Offset(p.area.left, yy), Offset(p.area.right, yy)); word(tm, say(v), ty.tiny, t.dim, p.area.left - 7 * k, yy, 1f, p.area.left - 8 * k, true) }; return p }
 fun DrawScope.line(p: Plot, l: List<Pair<Double, Double>>, c: Color, w: Float, dash: Boolean = false, fill: Boolean = false) { val path = Path(); var on = false; var first = 0f; var last = 0f; l.forEach { (a, b) -> if (!b.ok) on = false else { val o = p.at(a, b); if (on) path.lineTo(o.x, o.y) else { path.moveTo(o.x, o.y); first = o.x }; on = true; last = o.x } }
     if (fill && last > first) { val f = Path().apply { addPath(path); lineTo(last, p.area.bottom); lineTo(first, p.area.bottom); close() }; drawPath(f, Brush.verticalGradient(listOf(c.copy(alpha = .3f), c.copy(alpha = .02f)), p.area.top, p.area.bottom)) }
+    if (w > 2f && !dash) drawPath(path, c.copy(alpha = .16f), style = Stroke(w * 4 * density, cap = StrokeCap.Round, join = StrokeJoin.Round))
     drawPath(path, c, style = Stroke(w * density, cap = StrokeCap.Round, join = StrokeJoin.Round, pathEffect = if (dash) PathEffect.dashPathEffect(floatArrayOf(5f, 5f)) else null)) }
