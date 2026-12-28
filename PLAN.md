@@ -161,4 +161,6 @@ A theme with corners of 14 or more is "soft" (`Theme.soft`): panels float (`Modi
 
 ## 14. From Android 1.16
 
-`Mine.kt` holds the day's one thing, own trackers and the experiments page; the maths is the phone's (`Own.kt`, `Lab.kt`, `Eta.kt`). Tracks of own trackers have keys like `O:<id>`. `Db.read` returns `Loaded`: entries that can't be read stay in the database and are copied to `damaged-entries.json`. Password backups only open here (`Vault.unlock`); writing them is still missing.
+`Mine.kt` holds the day's one thing, own trackers and the experiments page; the maths is the phone's (`Own.kt`, `Lab.kt`, `Eta.kt`). Tracks of own trackers have keys like `O:<id>`. `Db.read` returns `Loaded`: entries that can't be read stay in the database and are copied to `damaged-entries.json`. Password backups are written with `Vault.lock` and opened with `Vault.unlock`, the same as on the phone.
+
+After changing a library: `gradle createDistributable`, then `python tools/licences.py`. It stops when it meets a library whose licence it doesn't know.

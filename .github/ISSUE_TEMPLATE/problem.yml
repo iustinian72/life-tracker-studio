@@ -1,0 +1,22 @@
+name: Something doesn't work
+description: A problem in Life Tracker Studio
+body:
+  - type: markdown
+    attributes:
+      value: "This page is public. **Please don't post anything you logged**: no backups, no screenshots with your own numbers, no names. Sample data is fine for pictures."
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What did you do right before it?
+  - type: textarea
+    id: report
+    attributes:
+      label: The text from Settings, This app, Report a problem
+      description: It holds versions and the last errors, nothing you logged.
+      render: text

@@ -1,5 +1,11 @@
 # Noutăți
 
+## 3.3.0
+- Copii de rezervă cu parolă, care se deschid aici și pe telefon.
+- Raportează o problemă: un text cu versiunile și ultimele erori, fără nimic din ce ai notat. Îl vezi înainte să-l copiezi.
+- Caută o versiune nouă: îți deschide pagina de descărcare în browser. Aplicația tot nu intră singură pe internet.
+- Biblioteci: toți cei a căror muncă e înăuntru, cu licențele lor.
+
 ## 3.2.0
 - Împreună cu Android 1.16: actualizează-le pe amândouă. Versiunile mai vechi nu se sincronizează cu acestea.
 - Ce urmărești tu: cafele, dureri de cap sau orice altceva, ca număr, notă, timp sau da și nu. Stau pe pagina Notează și pot fi piste pe cronologie. Nu schimbă niciodată un scor.

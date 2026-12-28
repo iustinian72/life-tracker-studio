@@ -1,6 +1,6 @@
 # Privacy policy of Life Tracker Studio
 
-Last changed: 28 December 2026, for version 3.2.
+Last changed: 28 December 2026, for version 3.3.
 
 Life Tracker Studio is a free personal project. It has no account, no ads, no analytics and no server. Whatever you log stays on your PC.
 
@@ -18,9 +18,9 @@ Everything is in one folder of your Windows account, `%APPDATA%\Life Tracker Stu
 Nothing, unless you do it yourself:
 
 - **A phone you connect.** The app and Life Tracker for Android keep the same data over your home network, encrypted. You compare six digits on both screens first.
-- **Files you save**: backups, tables, pictures and themes.
+- **Files you save**: backups, tables, pictures and themes. A backup with a password is encrypted (AES-256-GCM, key from PBKDF2). All others can be read by anyone who has the file. A forgotten password can't be recovered.
 
-The app makes no other connection. It doesn't look for updates.
+The app makes no other connection. *Look for a new version* and *Report a problem* open a GitHub page in your browser; the report is shown to you first and only goes there if you paste it.
 
 ## Deleting your data
 

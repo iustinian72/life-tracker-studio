@@ -19,7 +19,7 @@ There is also a portable `.zip` that needs no installation. **To update,** insta
 
 | Studio | Works with Android |
 |---|---|
-| 3.2 | 1.16 |
+| 3.2, 3.3 | 1.16 |
 | 3.1 and older | 1.14, 1.15 |
 
 It needs 64-bit Windows 11. Windows 10 should work, but hasn't been tried.

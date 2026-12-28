@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.3.0
+- Backups with a password, which open here and on the phone.
+- Report a problem: a text with versions and the last errors, without anything you logged. You see it before you copy it.
+- Look for a new version: opens the download page in your browser. The app itself still never goes online.
+- Libraries: everyone whose work is inside, with their licences.
+
 ## 3.2.0
 Together with Android 1.16. Update both, older versions don't sync with these.
 - Your own trackers: coffee, headaches or anything else, as a number, a rating, a time or yes and no. They stand on the Log page and can be tracks on the timeline. They never change a score.
