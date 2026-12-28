@@ -12,3 +12,5 @@
 - Every value of a day can be typed in the side panel. Double-click a point on the timeline to change it. Undo and redo work everywhere.
 - Command bar on Ctrl+K: go to any page, date, stat or event, or just type "mood 8", "bed 23:30" or "35 lunch" to log it.
 - Sheet: the whole log as a spreadsheet. Type, move with the arrows, copy, paste and fill down.
+- Habits: a grid you tick by clicking, with streaks, strength and what each habit goes with.
+- Goals: every goal with its recent days, history and a hint when it has become easy.

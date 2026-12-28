@@ -18,7 +18,7 @@ import androidx.compose.ui.unit.*
 import com.lifetracker.app.engine.*
 import java.io.File
 
-enum class Page(val label: String, val icon: ImageVector) { TIMELINE("Timeline", Icons.Rounded.ViewTimeline), SHEET("Sheet", Icons.Rounded.TableChart) }
+enum class Page(val label: String, val icon: ImageVector) { TIMELINE("Timeline", Icons.Rounded.ViewTimeline), SHEET("Sheet", Icons.Rounded.TableChart), HABITS("Habits", Icons.Rounded.CheckBox), GOALS("Goals", Icons.Rounded.Flag) }
 
 @Composable fun Studio(st: Store, desk: Desk, choose: () -> File?) = Box(Modifier.fillMaxSize()) { Rooms(st, desk, choose); when (desk.sheet) { Sheet.KEYS -> KeySheet { desk.sheet = null }; Sheet.COMMAND -> CommandBar(st, desk) { desk.sheet = null }; null -> {} } }
 @Composable private fun Rooms(st: Store, desk: Desk, choose: () -> File?) { val t = th; st.density = LocalDensity.current.density
@@ -31,8 +31,8 @@ enum class Page(val label: String, val icon: ImageVector) { TIMELINE("Timeline",
             Box(Modifier.width(1.dp).fillMaxHeight().background(t.line))
             Box(Modifier.weight(1f).fillMaxHeight(), Alignment.Center) { val sn = st.snap
                 if (sn == null) Txt("Calculating…", c = t.dim)
-                else if (sn.data.days.isEmpty() && sn.data.txs.isEmpty()) Empty(st, choose)
-                else when (desk.page) { Page.TIMELINE -> TimelinePage(st, desk); Page.SHEET -> SheetPage(st, desk) } }
+                else if (sn.data.days.isEmpty() && sn.data.txs.isEmpty() && desk.page in listOf(Page.TIMELINE)) Empty(st, choose)
+                else when (desk.page) { Page.TIMELINE -> TimelinePage(st, desk); Page.SHEET -> SheetPage(st, desk); Page.HABITS -> HabitsPage(st, desk); Page.GOALS -> GoalsPage(st, desk) } }
         }
     } }
 @Composable private fun NavBtn(p: Page, on: Boolean, f: () -> Unit) { val t = th; Column(Modifier.width(54.dp).background(if (on) t.accent.copy(alpha = .16f) else Color.Transparent, corner()).press(p.label, f = f).padding(vertical = 7.dp), horizontalAlignment = Alignment.CenterHorizontally) { Ico(p.icon, if (on) t.accent else t.dim, 20.dp); Txt(p.label, ty.tiny, if (on) t.ink else t.dim, max = 1) } }

@@ -36,7 +36,7 @@ import com.lifetracker.app.engine.*
     Column(Modifier.verticalScroll(s)) { val hit = ALL_SPORTS.filter { q.isBlank() || it.contains(q.trim(), true) }; hit.take(60).forEach { Pick(it, null, it in on) { f(it) } }; if (hit.isEmpty() && q.isNotBlank()) Pick("Add \"${q.trim()}\"", Icons.Rounded.Add) { f(q.trim()) } } } }
 @Composable fun Chip(s: String, on: Boolean, c: androidx.compose.ui.graphics.Color = th.accent, f: () -> Unit) = Box(Modifier.background(if (on) c.copy(alpha = .24f) else th.sunk, corner()).border(1.dp, if (on) c else androidx.compose.ui.graphics.Color.Transparent, corner()).press(f = f).padding(9.dp, 4.dp)) { Txt(s, ty.small, if (on) th.ink else th.dim, max = 1) }
 /** The habits in use on a day, in the order you chose. */
-fun habitsOn(a: AppData, d: Int) = (0 until HABIT_SLOTS).filter { a.habitName(it, d).isNotBlank() }
+fun habitsOn(a: AppData, d: Int) = a.habitSlots(d)
 @Composable private fun HabitTicks(st: Store, d: Int, l: DayLog) { val h = habitsOn(st.data, d); if (h.isEmpty()) Txt("No habits yet. Add them on the Habits page.", ty.small, th.dim)
     Column { h.forEach { s -> val on = s in l.habits; Row(Modifier.fillMaxWidth().press(st.data.habitName(s, d)) { st.setDay(d) { it.copy(habits = if (on) it.habits - s else it.habits + s) } }.padding(4.dp, 5.dp), Arrangement.spacedBy(9.dp), Alignment.CenterVertically) { Tickbox(on, th.cat(Cat.HABITS)); Txt(st.data.habitName(s, d), max = 1) } } } }
 /** Saves a moment after you stop typing, and when you leave. */
