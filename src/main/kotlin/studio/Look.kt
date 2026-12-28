@@ -59,5 +59,5 @@ private val FONTS by lazy { val have = GraphicsEnvironment.getLocalGraphicsEnvir
 /** The system's own file window. */
 fun ask(title: String, mode: Int, file: String): File? = Outside.file(title, mode, file)
 /** Everything that opens a window of Windows itself, so tests can stand in for it. */
-object Outside { var file: (String, Int, String) -> File? = ::system; var folder: (File) -> Unit = { runCatching { java.awt.Desktop.getDesktop().open(it) } } }
+object Outside { var board: androidx.compose.ui.platform.Clipboard? = null; var file: (String, Int, String) -> File? = ::system; var folder: (File) -> Unit = { runCatching { java.awt.Desktop.getDesktop().open(it) } } }
 private fun system(title: String, mode: Int, file: String): File? = FileDialog(Frame.getFrames().firstOrNull { it.isVisible }, title, mode).apply { this.file = file; isVisible = true }.let { d -> d.file?.let { File(d.directory, it) } }

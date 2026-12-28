@@ -71,4 +71,9 @@ val LocalTheme = staticCompositionLocalOf { PRESETS[0] }
 val LocalType = staticCompositionLocalOf { Type(PRESETS[0]) }
 val th: Theme @Composable get() = LocalTheme.current
 val ty: Type @Composable get() = LocalType.current
-@Composable fun Themed(t: Theme, f: @Composable () -> Unit) = CompositionLocalProvider(LocalTheme provides t, LocalType provides remember(t.font, t.signs, t.text) { Type(t) }, content = f)
+/** Windows lets one program at a time hold the clipboard and refuses the others. Left alone, that error would close the window, so this tries for a moment and then gives up quietly. */
+class SafeClip(private val real: androidx.compose.ui.platform.Clipboard) : androidx.compose.ui.platform.Clipboard { override val nativeClipboard get() = real.nativeClipboard
+    private suspend fun <T> tries(f: suspend () -> T): T? { repeat(12) { try { return f() } catch (_: IllegalStateException) { kotlinx.coroutines.delay(40) } catch (_: java.io.IOException) { return null } }; return null }
+    override suspend fun getClipEntry() = tries { real.getClipEntry() }
+    override suspend fun setClipEntry(clipEntry: androidx.compose.ui.platform.ClipEntry?) { tries { real.setClipEntry(clipEntry) } } }
+@Composable fun Themed(t: Theme, f: @Composable () -> Unit) = CompositionLocalProvider(androidx.compose.ui.platform.LocalClipboard provides androidx.compose.ui.platform.LocalClipboard.current.let { b -> remember(b) { SafeClip(Outside.board ?: b) } }, LocalTheme provides t, LocalType provides remember(t.font, t.signs, t.text) { Type(t) }, content = f)

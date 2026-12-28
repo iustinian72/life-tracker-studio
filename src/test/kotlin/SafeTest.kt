@@ -19,4 +19,7 @@ class WelcomeTest {
     @Test fun selfTestPasses() { val d = File.createTempFile("self", "").apply { delete(); mkdirs() }; assertTrue(selfTest(d), File(d, "selftest.txt").takeIf { it.exists() }?.readText()) }
     @Test fun freshStartBeginsToday() = Rig(false).use { r -> r.st.fresh(); assertEquals(maxOf(r.st.today, LOCK), r.st.data.start) }
     @Test fun versionsAgree() { assertTrue(File("build.gradle.kts").readText().contains("packageVersion = \"$VERSION\"")); assertTrue(File("CHANGELOG.md").readText().contains("## $VERSION")) }
+    /** Pasting while another program holds the clipboard used to close the window. */
+    @Test fun aBusyClipboardBreaksNothing() = kotlinx.coroutines.runBlocking { val b = PretendClip(1); val c = SafeClip(b); assertNull(c.getClipEntry()); assertEquals(12, b.asked); val e = androidx.compose.ui.platform.ClipEntry(java.awt.datatransfer.StringSelection("x")); b.busy = 2; b.asked = 1; c.setClipEntry(e); assertSame(e, c.getClipEntry())
+        val old = Outside.board; Outside.board = PretendClip(1); try { Rig().use { r -> r.key(androidx.compose.ui.input.key.Key.K, ctrl = true); r.type("mood"); r.key(androidx.compose.ui.input.key.Key.V, ctrl = true); r.draw(20); Thread.sleep(700); r.draw(4); r.key(androidx.compose.ui.input.key.Key.Escape); assertNull(r.desk.sheet) } } finally { Outside.board = old } }
 }

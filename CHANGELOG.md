@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.3.0
+Matches Life Tracker 1.15 on the phone. Both now show the same links.
+- No more lucky patterns: every link has to pass a test first. It allows for how many pairs were compared, and for days in a row being alike. Most need two or three months, and some you saw before may be gone.
+- Patterns: the map shows only solid links. One click adds the ones that could still be luck.
+- Matrix: squares that could be luck are small.
+- Behind the ups and downs: how much of the change in your Life Score comes from each category, from 30 complete days.
+- Habits that go together: found from 60 days, under Patterns and on each habit.
+- Plans: a planned change now moves other stats only where the link is solid.
+- Fixed: pasting while another program was using the clipboard could close the window.
+
 ## 1.2.0
 Works with Life Tracker 1.14 on the phone, and only with that or newer.
 - Plan: give every leu of the month a job. The app suggests a plan from what you usually spend, and makes it fit when it's too much.
