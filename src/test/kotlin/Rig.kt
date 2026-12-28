@@ -11,7 +11,9 @@ import java.io.File
 
 /** The whole app on a hidden screen, with a mouse and a keyboard. */
 class Rig(sample: Boolean = true, val home: File = File.createTempFile("studio", "").apply { delete(); mkdirs() }, w: Int = 1440, h: Int = 900) : AutoCloseable {
-    val scope = CoroutineScope(Dispatchers.Unconfined + SupervisorJob()); val st = Store(home, scope); init { settle(); if (sample) { st.showSample(true); settle() } }
+    val scope = CoroutineScope(Dispatchers.Unconfined + SupervisorJob()); val st = Store(home, scope); init { settle(); if (sample) { st.showSample(true); settle(); award() } }
+    /** Sample data gets its achievements a moment later; tests start after that. */
+    private fun award() { val end = System.nanoTime() + 20_000_000_000; while (st.data.feats.isEmpty() && System.nanoTime() < end) Thread.sleep(10); settle() }
     val desk = Desk(st, scope); private val space = androidx.compose.runtime.mutableStateOf(false); private var t = 0L
     val scene = ImageComposeScene(w, h, Density(1f)) { Themed(st.theme) { Studio(st, desk) { null } } }
     init { draw(3) }

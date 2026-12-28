@@ -19,9 +19,9 @@ import androidx.compose.ui.unit.*
 import com.lifetracker.app.engine.*
 import java.io.File
 
-enum class Page(val label: String, val icon: ImageVector) { TIMELINE("Timeline", Icons.Rounded.ViewTimeline), SHEET("Sheet", Icons.Rounded.TableChart), HABITS("Habits", Icons.Rounded.CheckBox), GOALS("Goals", Icons.Rounded.Flag), MONEY("Money", Icons.Rounded.Payments), JOURNAL("Journal", Icons.Rounded.AutoStories), PATTERNS("Patterns", Icons.Rounded.Hub), CHARTS("Charts", Icons.Rounded.Insights), ALERTS("Alerts", Icons.Rounded.NotificationsActive) }
+enum class Page(val label: String, val icon: ImageVector) { TIMELINE("Timeline", Icons.Rounded.ViewTimeline), SHEET("Sheet", Icons.Rounded.TableChart), HABITS("Habits", Icons.Rounded.CheckBox), GOALS("Goals", Icons.Rounded.Flag), MONEY("Money", Icons.Rounded.Payments), JOURNAL("Journal", Icons.Rounded.AutoStories), PATTERNS("Patterns", Icons.Rounded.Hub), CHARTS("Charts", Icons.Rounded.Insights), ALERTS("Alerts", Icons.Rounded.NotificationsActive), AWARDS("Awards", Icons.Rounded.EmojiEvents) }
 
-@Composable fun Studio(st: Store, desk: Desk, choose: () -> File?) = Box(Modifier.fillMaxSize()) { Rooms(st, desk, choose); when (desk.sheet) { Sheet.KEYS -> KeySheet { desk.sheet = null }; Sheet.COMMAND -> CommandBar(st, desk) { desk.sheet = null }; null -> {} } }
+@Composable fun Studio(st: Store, desk: Desk, choose: () -> File?) = Box(Modifier.fillMaxSize()) { Rooms(st, desk, choose); FeatNote(st, desk); when (desk.sheet) { Sheet.KEYS -> KeySheet { desk.sheet = null }; Sheet.COMMAND -> CommandBar(st, desk) { desk.sheet = null }; null -> {} } }
 @Composable private fun Rooms(st: Store, desk: Desk, choose: () -> File?) { val t = th; st.density = LocalDensity.current.density; var demo by remember { mutableStateOf(st.demo) }
     LaunchedEffect(st.snap) { if (st.snap != null) desk.plans.refresh() }; LaunchedEffect(st.demo) { if (demo != st.demo) { demo = st.demo; desk.reload() } }
     LaunchedEffect(st.snap == null) { if (st.snap != null) desk.recent(120) }
@@ -34,7 +34,7 @@ enum class Page(val label: String, val icon: ImageVector) { TIMELINE("Timeline",
             Box(Modifier.weight(1f).fillMaxHeight(), Alignment.Center) { val sn = st.snap
                 if (sn == null) Txt("Calculating…", c = t.dim)
                 else if (sn.data.days.isEmpty() && sn.data.txs.isEmpty() && desk.page in listOf(Page.TIMELINE)) Empty(st, choose)
-                else when (desk.page) { Page.TIMELINE -> TimelinePage(st, desk); Page.SHEET -> SheetPage(st, desk); Page.HABITS -> HabitsPage(st, desk); Page.GOALS -> GoalsPage(st, desk); Page.MONEY -> MoneyPage(st, desk); Page.JOURNAL -> JournalPage(st, desk); Page.PATTERNS -> PatternsPage(st, desk); Page.CHARTS -> ChartsPage(st, desk); Page.ALERTS -> AlertsPage(st, desk) } }
+                else when (desk.page) { Page.TIMELINE -> TimelinePage(st, desk); Page.SHEET -> SheetPage(st, desk); Page.HABITS -> HabitsPage(st, desk); Page.GOALS -> GoalsPage(st, desk); Page.MONEY -> MoneyPage(st, desk); Page.JOURNAL -> JournalPage(st, desk); Page.PATTERNS -> PatternsPage(st, desk); Page.CHARTS -> ChartsPage(st, desk); Page.ALERTS -> AlertsPage(st, desk); Page.AWARDS -> AwardsPage(st, desk) } }
         }
     } }
 @Composable private fun NavBtn(p: Page, on: Boolean, n: Int, f: () -> Unit) { val t = th; Column(Modifier.width(54.dp).background(if (on) t.accent.copy(alpha = .16f) else Color.Transparent, corner()).press(p.label, f = f).padding(vertical = 7.dp), horizontalAlignment = Alignment.CenterHorizontally) { Box { Ico(p.icon, if (on) t.accent else t.dim, 20.dp); if (n > 0) Box(Modifier.align(Alignment.TopEnd).offset(9.dp, (-4).dp).background(t.levels[1], CircleShape).padding(horizontal = 4.dp)) { Txt("$n", ty.tiny, Color.White) } }; Txt(p.label, ty.tiny, if (on) t.ink else t.dim, max = 1) } }

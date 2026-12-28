@@ -23,6 +23,7 @@ import com.lifetracker.app.engine.*
         if (c == Cat.MOOD && a.partnerOn) Row(verticalAlignment = Alignment.CenterVertically) { Txt("Time with partner", c = t.dim, m = Modifier.weight(1f)); Tabs(listOf(null, true, false), l.partner, { if (it == null) "–" else if (it) "Yes" else "No" }) { v -> st.setDay(d) { it.copy(partner = v) } } } } } }
     if (a.on(Cat.HABITS)) { Group(Cat.HABITS, e, d); HabitTicks(st, d, l) }
     if (a.on(Cat.FIN)) { Group(Cat.FIN, e, d); val x = a.txs.filter { it.date == d }; if (x.isEmpty()) Txt("No money in or out.", ty.small, t.dim) else x.forEach { Fact(it.note.ifBlank { it.category.ifBlank { it.source.ifBlank { it.type } } }, (if (it.type == "Income") "+" else if (it.type == "Saving") "saved " else "") + Fmt.stat(S.SPENT, it.amount)) } }
+    a.feats.filter { it.value == d }.keys.mapNotNull { FEAT_OF[it] }.forEach { f -> Row(Modifier.fillMaxWidth().padding(top = 4.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) { Badge(f, true, 30.dp); Column { Txt(f.name, ty.label, max = 1); Txt("${f.rarity.label} achievement", ty.small, t.dim) } } }
     Txt("Note", ty.label, m = Modifier.padding(top = 6.dp)); NoteBox(st, d, l.note, Modifier.fillMaxWidth().heightIn(min = 70.dp))
     if (!l.blank) TextBtn("Clear this day", Icons.Rounded.DeleteOutline) { st.setDay(d) { DayLog() } } }
 
