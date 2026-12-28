@@ -24,7 +24,7 @@ dependencies {
 }
 /** SpeedTest and ShotTest run only by name: gradle test -Ponly=SpeedTest */
 val only = providers.gradleProperty("only").orNull
-tasks.test { timeout = Duration.ofMinutes(3); maxHeapSize = "700m"; maxParallelForks = if (only != null) 1 else 2; testLogging { showStandardStreams = true }
+tasks.test { timeout = Duration.ofMinutes(3); maxHeapSize = "700m"; maxParallelForks = if (only != null) 1 else 3; testLogging { showStandardStreams = true }
     filter { if (only != null) includeTestsMatching(only) else { excludeTestsMatching("SpeedTest"); excludeTestsMatching("ShotTest") } } }
 
 compose.desktop.application {

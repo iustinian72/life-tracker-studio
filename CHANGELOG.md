@@ -10,3 +10,4 @@
 - Side panel: select any stretch and see averages, change against the stretch before, goals met, weekdays and the patterns inside it. Hold one stretch to compare another with it.
 - Events: mark exams, trips or illness on their own strip, drag to move or stretch them, and see what they did to your scores. Experiments get a verdict after 14 days.
 - Every value of a day can be typed in the side panel. Double-click a point on the timeline to change it. Undo and redo work everywhere.
+- Command bar on Ctrl+K: go to any page, date, stat or event, or just type "mood 8", "bed 23:30" or "35 lunch" to log it.

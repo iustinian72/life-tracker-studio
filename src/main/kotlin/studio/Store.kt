@@ -44,6 +44,7 @@ class Store(private val home: File = HOME, private val scope: CoroutineScope) {
     fun undo() { back.removeLastOrNull()?.let { fore.addLast(data); set(it); marks() } }
     fun redo() { fore.removeLastOrNull()?.let { back.addLast(data); set(it); marks() } }
 
+    var themes by mutableStateOf(db.themes()); private set
     fun flag(k: String): String? = db.flag(k)
     fun flag(k: String, v: String) { scope.launch(disk) { db.flag(k, v) } }
     val shelf: Shelf? by derivedStateOf { snap?.let(::Shelf) }

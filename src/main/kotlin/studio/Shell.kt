@@ -20,7 +20,7 @@ import java.io.File
 
 enum class Page(val label: String, val icon: ImageVector) { TIMELINE("Timeline", Icons.Rounded.ViewTimeline) }
 
-@Composable fun Studio(st: Store, desk: Desk, choose: () -> File?) = Box(Modifier.fillMaxSize()) { Rooms(st, desk, choose); when (desk.sheet) { Sheet.KEYS -> KeySheet { desk.sheet = null }; null -> {} } }
+@Composable fun Studio(st: Store, desk: Desk, choose: () -> File?) = Box(Modifier.fillMaxSize()) { Rooms(st, desk, choose); when (desk.sheet) { Sheet.KEYS -> KeySheet { desk.sheet = null }; Sheet.COMMAND -> CommandBar(st, desk) { desk.sheet = null }; null -> {} } }
 @Composable private fun Rooms(st: Store, desk: Desk, choose: () -> File?) { val t = th; st.density = LocalDensity.current.density
     LaunchedEffect(st.snap == null) { if (st.snap != null) desk.recent(120) }
     Column(Modifier.fillMaxSize().ground()) {
@@ -39,6 +39,7 @@ enum class Page(val label: String, val icon: ImageVector) { TIMELINE("Timeline",
 @Composable private fun TopBar(st: Store, desk: Desk, choose: () -> File?) { val t = th; var menu by remember { mutableStateOf(false) }
     Row(Modifier.fillMaxWidth().height(46.dp).background(t.panel).padding(horizontal = 14.dp), Arrangement.spacedBy(4.dp), Alignment.CenterVertically) {
         Txt("Life Tracker Studio", ty.head); if (st.demo) { Spacer(Modifier.width(8.dp)); Row(Modifier.background(t.accent.copy(alpha = .16f), corner()).padding(start = 10.dp), verticalAlignment = Alignment.CenterVertically) { Txt("Sample data", ty.small, t.ink); TextBtn("Close") { st.showSample(false) } } }
+        Spacer(Modifier.weight(1f)); Row(Modifier.width(300.dp).background(t.sunk, corner()).border(1.dp, t.line, corner()).press("Command bar") { desk.sheet = Sheet.COMMAND }.padding(10.dp, 6.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) { Ico(Icons.Rounded.Search, size = 16.dp); Txt("Go anywhere, log anything", ty.small, t.dim, Modifier.weight(1f), 1); Txt("Ctrl K", ty.tiny, t.dim) }
         Spacer(Modifier.weight(1f)); IconBtn(Icons.AutoMirrored.Rounded.Undo, "Undo", st.canUndo, f = st::undo); IconBtn(Icons.AutoMirrored.Rounded.Redo, "Redo", st.canRedo, f = st::redo)
         Box { IconBtn(Icons.Rounded.Palette, "Themes") { menu = true }; if (menu) Pop({ menu = false }, end = true) { Column(Modifier.width(220.dp)) { PRESETS.forEach { p -> Row(Modifier.fillMaxWidth().press { st.pick(p) }.padding(8.dp, 6.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) { Swatch(p); Txt(p.name, if (p.name == t.name) ty.label else ty.body) } } } } }
         if (desk.page == Page.TIMELINE) IconBtn(Icons.Rounded.VerticalSplit, if (desk.sideOpen) "Hide the side panel (I)" else "Show the side panel (I)", tint = if (desk.sideOpen) t.accent else t.ink) { desk.sideOpen = !desk.sideOpen; desk.keep() }
@@ -52,7 +53,7 @@ enum class Page(val label: String, val icon: ImageVector) { TIMELINE("Timeline",
 
 /** Keys that work everywhere, unless you are typing. */
 fun keys(e: KeyEvent, st: Store, desk: Desk, space: MutableState<Boolean>): Boolean { if (e.key == Key.Spacebar) { space.value = e.type == KeyEventType.KeyDown; return false }; if (e.type != KeyEventType.KeyDown) return false
-    if (e.isCtrlPressed) return when (e.key) { Key.Z -> { if (e.isShiftPressed) st.redo() else st.undo(); true }; Key.Y -> { st.redo(); true }; else -> { val i = listOf(Key.One, Key.Two, Key.Three, Key.Four, Key.Five, Key.Six, Key.Seven, Key.Eight, Key.Nine, Key.Zero).indexOf(e.key); Page.entries.getOrNull(i)?.let { desk.page = it; desk.keep(); true } ?: false } }
+    if (e.isCtrlPressed) return when (e.key) { Key.K, Key.P -> { desk.sheet = if (desk.sheet == Sheet.COMMAND) null else Sheet.COMMAND; true }; Key.Z -> { if (e.isShiftPressed) st.redo() else st.undo(); true }; Key.Y -> { st.redo(); true }; else -> { val i = listOf(Key.One, Key.Two, Key.Three, Key.Four, Key.Five, Key.Six, Key.Seven, Key.Eight, Key.Nine, Key.Zero).indexOf(e.key); Page.entries.getOrNull(i)?.let { desk.page = it; desk.keep(); true } ?: false } }
     if (e.key == Key.F1 || e.key == Key.Slash && e.isShiftPressed) { desk.sheet = if (desk.sheet == Sheet.KEYS) null else Sheet.KEYS; return true }; if (e.key == Key.Escape && desk.sheet != null) { desk.sheet = null; return true }
     if (desk.page != Page.TIMELINE) return false; val p = desk.pick; val day = p?.last ?: st.today
     fun step(n: Int) { if (e.isShiftPressed && p != null) { desk.pick = if (p.last + n >= p.first) p.first..(p.last + n) else (p.last + n)..p.first } else desk.goTo(if (p == null) day else day + n) }
@@ -64,7 +65,7 @@ fun keys(e: KeyEvent, st: Store, desk: Desk, space: MutableState<Boolean>): Bool
 private val KEYS = listOf(
     "Moving in time" to listOf("Wheel" to "Zoom around the pointer", "Shift + wheel" to "Move earlier or later", "Ctrl + wheel" to "Scroll the tracks", "Right-drag, Space + drag" to "Move", "+  \u2212" to "Zoom in, zoom out", "Page Up, Page Down" to "Earlier, later", "1  2  3  4  0" to "Week, month, quarter, year, everything", "T" to "Today"),
     "Choosing days" to listOf("Click" to "One day", "Drag, or Shift + click" to "Several days", "\u2190  \u2192" to "Day before, day after", "\u2191  \u2193" to "Week before, week after", "Shift + arrows" to "Make the selection longer or shorter", "F" to "Zoom to the selection", "E" to "Make an event of it", "H" to "Hold it to compare with another", "I" to "Side panel", "Esc" to "Clear the selection"),
-    "Everywhere" to listOf("Ctrl + 1 to 0" to "Pages", "Ctrl + Z, Ctrl + Y" to "Undo, redo", "F1 or ?" to "This list"))
+    "Everywhere" to listOf("Ctrl + K" to "Go anywhere, log anything", "Ctrl + 1 to 0" to "Pages", "Ctrl + Z, Ctrl + Y" to "Undo, redo", "F1 or ?" to "This list"))
 /** A panel in the middle, over everything. A click beside it or Escape closes it. */
 @Composable fun Over(close: () -> Unit, m: Modifier = Modifier, f: @Composable ColumnScope.() -> Unit) { val t = th; Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = if (t.dark) .55f else .35f)).pointerInput(Unit) { detectTapGestures { close() } }, Alignment.Center) {
     Column(m.shadow(24.dp, corner()).background(t.panel, corner()).border(1.dp, t.line, corner()).pointerInput(Unit) { detectTapGestures { } }.padding(22.dp), content = f) } }
