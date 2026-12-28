@@ -7,6 +7,7 @@
 - Programul de instalare închide singur aplicația pornită, începând cu următoarea actualizare.
 - Numerele se scriu și se citesc la fel în orice limbă a Windows-ului. Cu cifre arabe, aplicația nu-și putea citi propriile ore.
 - Se pot scrie și cifre din alte alfabete.
+- Aplicația pornește și când numele de utilizator din Windows sau folderul are litere ca ș, ț sau 你. Înainte nu se deschidea nimic.
 
 ## 3.3.0
 - Copii de rezervă cu parolă, care se deschid aici și pe telefon.

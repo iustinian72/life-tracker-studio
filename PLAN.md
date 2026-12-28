@@ -168,3 +168,5 @@ After changing a library: `gradle createDistributable`, then `python tools/licen
 ## 15. Odd situations
 
 `Store.renew` waits (`jump`) when more than 60 days passed since the last use. `bringIn(ask = true)` shows a `Coming` first. `newer` compares versions; the third number only stands for repairs, so data may go back from 3.4.2 to 3.4.0 but not from 3.5 to 3.4. The installer writes a file `quit` into the data folder, and `Only.asked` makes the app save and leave. `Stage.render` throws when a page breaks, so every test that draws notices it. `gradle test -Pplace=ar-SA-u-nu-arab` runs everything as if Windows spoke another language.
+
+Java finds its own files through Windows' old letter table, so the app did not start from `C:\Users\Ștefan`. `tools/letters.py` adds `activeCodePage` UTF-8 to the manifest of the program and `-Dsun.jnu.encoding=UTF-8` to its settings; `release.py` runs it and installs into a folder with such letters to prove it. Without it, only English and most western letters work.

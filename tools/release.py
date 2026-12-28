@@ -9,8 +9,9 @@ def go(cmd, limit, log, **k):
     if c: print((BOX / log).read_text("utf8", "replace")[-1500:]); sys.exit(f"stopped: {log} said {c}")
 t = time.time(); go([r"C:\Users\iusti\Android\gradle-8.14.3\bin\gradle.bat", f"-Dorg.gradle.daemon.registry.base={BOX / 'daemon'}", "--console=plain", "createDistributable"], 420, "package.log", cwd=R, env=env)
 app = R / "build/compose/binaries/main/app" / NAME; assert (app / f"{NAME}.exe").exists(); print(f"packaged, {time.time() - t:.0f} s")
+go([sys.executable, str(R / "tools/letters.py"), str(app)], 60, "letters.log")  # starts from folders like C:\\Users\\Ștefan, too
 def test(d, what):
-    x = Path(tempfile.mkdtemp(prefix="lts-self-")); c = subprocess.run([str(d / f"{NAME}.exe"), "--selftest", str(x)], timeout=120).returncode; print(f"{what}:\n" + (x / "selftest.txt").read_text("utf8") if (x / "selftest.txt").exists() else "no answer"); shutil.copy(x / "screen.png", BOX / "self.png") if (x / "screen.png").exists() else None; shutil.rmtree(x, ignore_errors=True)
+    x = Path(tempfile.mkdtemp(prefix="lts-ăîș-")); c = subprocess.run([str(d / f"{NAME}.exe"), "--selftest", str(x)], timeout=120).returncode; print(f"{what}:\n" + (x / "selftest.txt").read_text("utf8") if (x / "selftest.txt").exists() else "no answer"); shutil.copy(x / "screen.png", BOX / "self.png") if (x / "screen.png").exists() else None; shutil.rmtree(x, ignore_errors=True)
     if c: sys.exit(what + " failed its self-test")
 test(app, "the packaged app")
 work = Path(tempfile.mkdtemp(prefix="lts-setup-")); src = work / "Setup.cs"; src.write_text((R / "tools/setup/Setup.cs").read_text("utf8").replace('"VERSION.0"', f'"{V}.0"').replace('"VERSION"', f'"{V}"'), "utf-8-sig")
@@ -25,7 +26,7 @@ with zipfile.ZipFile(z) as a, zipfile.ZipFile(port, "w", zipfile.ZIP_DEFLATED, c
     for i in a.infolist():
         if i.filename != "Uninstall.exe": b.writestr(f"{NAME}/{i.filename}", a.read(i))
 # install, test, install over it, remove: in a throwaway folder, without touching shortcuts or the registry
-d = work / "put here" / NAME; d.parent.mkdir(); q = [str(setup), "/quiet", f"/dir={d}", "/noshortcuts", "/noregistry"]
+d = work / "Ștefan & 你好 (1)" / NAME; d.parent.mkdir(); q = [str(setup), "/quiet", f"/dir={d}", "/noshortcuts", "/noregistry"]
 for k in range(2): assert subprocess.run(q, timeout=180).returncode == 0, "the installer failed"
 test(d, "the installed app"); (d.parent / "other").mkdir(); (d.parent / "other" / "mine.txt").write_text("x"); assert subprocess.run([str(setup), "/quiet", f"/dir={d.parent / 'other'}", "/noshortcuts", "/noregistry"], timeout=60).returncode == 1 and (d.parent / "other" / "mine.txt").exists(), "it would overwrite a stranger's folder"
 assert subprocess.run([str(d / "Uninstall.exe"), "/quiet", "/noshortcuts", "/noregistry"], timeout=60).returncode == 0

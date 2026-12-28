@@ -8,6 +8,7 @@ Harder to break.
 - The installer closes a running app by itself, from the next update on.
 - Numbers are written and read the same in every language of Windows. With Arabic digits the app could not read its own times.
 - Digits of other scripts can be typed.
+- The app starts when the Windows user name or the folder has letters like ș, ț or 你. Before, nothing opened.
 
 ## 3.3.0
 - Backups with a password, which open here and on the phone.
