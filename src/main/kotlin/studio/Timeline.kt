@@ -101,7 +101,7 @@ val LocalSpace = staticCompositionLocalOf<State<Boolean>> { mutableStateOf(false
         Canvas(Modifier.weight(1f).height((lanes.sumOf { it.h.toDouble() } * k).dp).clipToBounds().paint(desk, st, rows, room2, sh2).time(desk, st, scroll = scroll) { d, y -> var h = 0f; lanes.firstOrNull { h += it.h * k * st.density; y < h }?.let { l -> S.entries.firstOrNull { "S:${it.name}" == l.key }?.let { desk.edit(d, it) } } }) { val w = desk.win; val ppd = perDay(w); val today = st.today
             back(st, w, t, size.height); var y = 0f; val hot = desk.hover ?: desk.pick?.takeIf { it.first == it.last }?.first
             lanes.forEach { l -> val s = shelf[l.key]!!; val h = l.h * k * density; clipRect(top = y, bottom = y + h) { val o = l.over.takeIf { it.isNotEmpty() }?.let { shelf[it] }; if (o != null) series(o, w, y, h, if (o.trace == Trace.HEAT) Trace.DOTS else Trace.LINE, t.copy(glow = 0f), null, null, null, .6f, false, over(o, l, s, t))
-                series(s, w, y, h, l.shape(s, t), t, tm, ty, hot, tint = l.color(s, t)); val f = desk.ahead(shelf, s); fog(s, f, w, y, h, l.shape(s, t), t, today, tm, ty, l.color(s, t)); desk.plans.list.filter { it.shown }.forEach { b -> planned(s, b, desk.plans.led(b, s.key), w, y, h, t, b.id == desk.plans.active) } }; y += h; drawLine(t.line.copy(alpha = .6f), Offset(0f, y - .5f), Offset(size.width, y - .5f)) }
+                series(s, w, y, h, l.shape(s, t), t, tm, ty, hot, tint = l.color(s, t)); if (desk.marks && h > 40 * density) found(s, shelf, w, y, h, t); val f = desk.ahead(shelf, s); fog(s, f, w, y, h, l.shape(s, t), t, today, tm, ty, l.color(s, t)); desk.plans.list.filter { it.shown }.forEach { b -> planned(s, b, desk.plans.led(b, s.key), w, y, h, t, b.id == desk.plans.active) } }; y += h; drawLine(t.line.copy(alpha = .6f), Offset(0f, y - .5f), Offset(size.width, y - .5f)) }
             front(desk, w, t, today, size.height)
         }
     } }
@@ -134,6 +134,10 @@ fun DrawScope.front(desk: Desk, w: Win, t: Theme, today: Int, h: Float) { val pp
         Box(Modifier.align(Alignment.CenterEnd).width(4.dp).fillMaxHeight().pointerHoverIcon(PointerIcon(Cursor(Cursor.E_RESIZE_CURSOR))).pointerInput(Unit) { detectDragGestures(onDragEnd = { desk.keep() }) { ch, o -> ch.consume(); desk.headers = (desk.headers + o.x / density).coerceIn(120f, 360f) } })
     } }
 
+/** A level line where a stat settled somewhere new, a ring around days far out of line. */
+private fun DrawScope.found(s: Series, sh: Shelf, w: Win, top: Float, h: Float, t: Theme) { val st = S.entries.firstOrNull { "S:${it.name}" == s.key } ?: return; val pad = min(h * .12f, 8.dp.toPx()); val ih = h - 2 * pad; fun y(v: Double) = top + pad + (1 - s.part(v).toFloat()) * ih
+    val l = sh.finds.shift[st].orEmpty(); l.forEachIndexed { i, x -> val a = x(w, x.day.toDouble()); val b = x(w, min(x.last, sh.e.today) + 1.0); val z = if (i == 0) x(w, x.day - 30.0) else x(w, l[i - 1].day.toDouble()); if (b > 0 && z < size.width) { val c = t.ink.copy(alpha = .75f); if (i == 0) drawLine(c, Offset(z, y(x.before)), Offset(a, y(x.before)), 1.2f * density); drawLine(c, Offset(a, y(x.before)), Offset(a, y(x.after)), 1.2f * density); drawLine(c, Offset(a, y(x.after)), Offset(b, y(x.after)), 1.2f * density) } }
+    sh.finds.odd[st].orEmpty().forEach { o -> val xx = x(w, o.day + .5); if (xx in 0f..size.width) drawCircle(t.ink, 6 * density, Offset(xx, y(o.value)), style = Stroke(1.3f * density)) } }
 /** The colour of a track laid over another: its own, or ink when both would look the same. */
 private fun over(o: Series, l: Lane, s: Series, t: Theme) = t.cat(o.cat).let { if (it == l.color(s, t)) t.ink else it }
 @Composable private fun LaneMenu(st: Store, desk: Desk, l: Lane, s: Series, close: () -> Unit) = Pop(close) { var more by remember { mutableStateOf(false) }; val shelf = st.shelf; if (more && shelf != null) Chooser(shelf, "Lay a track over ${s.label}", { it == l.over }, l.over.isNotEmpty()) { k -> desk.lane(l.key) { it.copy(over = if (it.over == k) "" else k) }; close() } else Column(Modifier.width(210.dp)) {
@@ -153,7 +157,7 @@ private fun over(o: Series, l: Lane, s: Series, t: Theme) = t.cat(o.cat).let { i
                 Row(Modifier.fillMaxWidth().press { f(s.key) }.padding(10.dp, 5.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) { Tickbox(on(s.key), th.cat(s.cat)); Txt(s.label, max = 1) } } }
             VerticalScrollbar(rememberScrollbarAdapter(scroll), Modifier.align(Alignment.CenterEnd).fillMaxHeight(), style = bar()) }
         foot() } }
-@Composable private fun TrackChooser(st: Store, desk: Desk, shelf: Shelf, close: () -> Unit) = Pop(close) { Chooser(shelf, "Find a track", { k -> desk.lanes.any { it.key == k } }, foot = { Rule(); TextBtn("Back to the usual tracks", Icons.Rounded.RestartAlt) { desk.arrange(LANES); close() } }) { desk.toggle(it) } }
+@Composable private fun TrackChooser(st: Store, desk: Desk, shelf: Shelf, close: () -> Unit) = Pop(close) { Chooser(shelf, "Find a track", { k -> desk.lanes.any { it.key == k } }, foot = { Rule(); Pick("Mark unusual days and lasting changes", Icons.Rounded.Flare, desk.marks) { desk.marks = !desk.marks; desk.keep() }; TextBtn("Back to the usual tracks", Icons.Rounded.RestartAlt) { desk.arrange(LANES); close() } }) { desk.toggle(it) } }
 
 /** Everything there is, with the visible part marked. Drag the window, its edges, or click anywhere. */
 @Composable private fun Overview(st: Store, desk: Desk, shelf: Shelf) { val t = th; val ty = ty; val tm = rememberTextMeasurer(64); val s = shelf.of(S.LIFE)
