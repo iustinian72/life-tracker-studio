@@ -74,7 +74,7 @@ class Ground(a: AppData, val made: Int) {
             for ((s, v) in plan.entries.sortedBy { LEVERS.keys.indexOf(it.key) }) if (s in LEVERS) put(s, v)
             val share = plan[S.HABITN] ?: habits.mean(d); if (share.ok && slots.isNotEmpty()) l = l.copy(habits = slots.take((share * slots.size).roundToInt().coerceIn(0, slots.size)).toSet()); days[d] = l
             val out = plan[S.SPENT] ?: spent.mean(d); if (out.ok && out >= 1) tx += Tx("p$d", d, amount = out, category = "Other", kind = "Need")
-            val back = d.date().minusMonths(1).ep(); if (back <= made && ChronoMonths(mark, d) <= 1) data.txs.filter { it.type != "Expense" && it.date == back }.forEach { tx += it.copy(id = "${it.id}+$d", date = d) } }
+            val back = d.date().minusMonths(1).ep(); if (back <= made && ChronoMonths(mark, d) <= 1) data.txs.filter { it.type in listOf("Income", "Saving") && it.date == back }.forEach { tx += it.copy(id = "${it.id}+$d", date = d) } }
         return data.copy(days = days, txs = tx) }
     private fun ChronoMonths(m: java.time.LocalDate, d: Int) = java.time.temporal.ChronoUnit.MONTHS.between(m, d.date())
     private val roads = HashMap<String, Ahead>()

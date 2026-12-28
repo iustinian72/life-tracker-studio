@@ -32,6 +32,8 @@ class Desk(private val st: Store, private val scope: CoroutineScope) {
     var chart by mutableStateOf(ChartTab.MATRIX); var span by mutableStateOf(Span.ALL); var spread by mutableStateOf("S:SLEEP"); var calendars by mutableStateOf(listOf("S:LIFE", "S:SLEEP", "S:MOOD"))
     var money by mutableStateOf(MoneyTab.OVERVIEW)
     /** The purchase being added or changed. */ var tx by mutableStateOf<Tx?>(null)
+    /** The wish that purchase fulfils. */ var wish: String? = null
+    /** The subscription, bill or income being added or changed. */ var sub by mutableStateOf<Sub?>(null)
     var event by mutableStateOf<Event?>(null)
     /** The panel lying over everything, if any. */ var sheet by mutableStateOf<Sheet?>(null)
     var headers by mutableStateOf(196f)

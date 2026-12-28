@@ -9,7 +9,7 @@ def two(x, a, b): return None if a not in x and b not in x else (x.get(a, 0) + x
 spent = {}; impulse = {}
 for t in tx:
     if t["t"] == "Expense" and t["d"] <= T: spent[t["d"]] = spent.get(t["d"], 0) + t["a"]; impulse[t["d"]] = impulse.get(t["d"], 0) + (t["a"] if t["k"] == "Impulse" else 0)
-active = {d for d in days} | {t["d"] for t in tx}
+active = {d for d in days} | {t["d"] for t in tx if t["t"] != "Adjust" and not t["id"].startswith(("sub-", "bnk-"))}
 get = dict(STEPS=lambda d: days.get(d, {}).get("steps"), SLEEP=lambda d: slp(days.get(d, {})), MOOD=lambda d: days.get(d, {}).get("mood"), PROD=lambda d: days.get(d, {}).get("prod"), FOCUS=lambda d: days.get(d, {}).get("focus"), WATER=lambda d: days.get(d, {}).get("water"), SOCIAL=lambda d: days.get(d, {}).get("soc"), KCAL=lambda d: days.get(d, {}).get("kcal"), PROTEIN=lambda d: days.get(d, {}).get("prot"),
     SCREEN=lambda d: two(days.get(d, {}), "pc", "phone"), STUDY=lambda d: two(days.get(d, {}), "ss", "os"), BED=lambda d: (lambda b: None if b is None else b / 60 + (24 if b < 720 else 0))(days.get(d, {}).get("bed")), SPENT=lambda d: spent.get(d, 0.0) if d in active else None, IMPULSE=lambda d: impulse.get(d, 0.0) if d in active else None)
 mine = {}
@@ -28,19 +28,64 @@ for h in range(6):
     mine[f"habit {h} strength"] = x * 100; mine[f"habit {h} monday"] = st.mean([done(d) for d in on if wd(d) == 1])
 m0 = T - date(T).day + 1; dim = ((date(T).replace(day=28) + datetime.timedelta(4)).replace(day=1) - datetime.timedelta(1)).day; mon = [t for t in tx if m0 <= t["d"] <= T]; tot = lambda l: sum(t["a"] for t in l); ex = [t for t in mon if t["t"] == "Expense"]
 mine["money spent"] = tot(ex); mine["money income"] = tot([t for t in mon if t["t"] == "Income"]); mine["money saved"] = tot([t for t in mon if t["t"] == "Saving"]); mine["money impulse"] = tot([t for t in ex if t["k"] == "Impulse"]) / tot(ex); mine["money rate"] = mine["money saved"] / mine["money income"] if mine["money income"] else None
-bal = docs["meta"]["bal"]
-def wallet(p): 
-    l = [t for t in tx if t["p"] == p and bal <= t["d"] <= T]; return docs["nums"].get("start" + p, 0) + sum(t["a"] * (1 if t["t"] == "Income" else -1) for t in l)
-mine["money cash"] = wallet("Cash"); mine["money card"] = wallet("Card"); left = dim - date(T).day; usual = tot([t for t in tx if t["t"] == "Expense" and T - 29 <= t["d"] <= T]) / 30; mine["money end"] = mine["money spent"] + usual * left
-bud = {}
-for c, l in docs["budgets"].items():
-    q = [x for x in l if x["d"] <= m0]
-    if q: bud[c] = max(q, key=lambda x: x["d"])["v"]
-mine["money safe"] = max(0, min(sum(v for v in bud.values() if v), 1e18) - mine["money spent"]) ; mine["money safe"] = max(0, min(sum(v for v in bud.values() if v) - mine["money spent"], wallet("Cash") + wallet("Card"))) / (left + 1)
+bal = docs["meta"]["bal"]; subs = docs["subs"]["l"]; owes = docs["owes"]["l"]; nums = docs["nums"]
+SIGN = {"Income": 1, "Expense": -1, "Saving": -1, "Withdraw": 1, "Adjust": 1, "Transfer": -1}
+def wallet(p):
+    x = nums.get("start" + p, 0)
+    for t in tx:
+        if bal <= t["d"] <= T:
+            if t["p"] == p: x += SIGN[t["t"]] * t["a"]
+            elif t["t"] == "Transfer": x += t["a"]
+    for o in owes:
+        if o["p"] == p:
+            k = o["a"] if o["m"] else -o["a"]
+            if bal <= o["d"] <= T: x += k
+            if o.get("x") is not None and bal <= o["x"] <= T: x -= k
+    return x
+def due(s, a, b):
+    """Every payment day of a subscription, found by trying each day in turn."""
+    f = s.get("f"); out = []
+    if f is None: return out
+    for d in range(max(a, f), b + 1):
+        x, y = date(f), date(d); months = (y.year - x.year) * 12 + y.month - x.month; end = (y + datetime.timedelta(1)).day == 1
+        if s["e"] == "Weekly": ok = (d - f) % 7 == 0
+        else: ok = months % {"Yearly": 12, "Every 3 months": 3}.get(s["e"], 1) == 0 and (y.day == x.day or end and x.day > y.day)
+        if ok: out.append(d)
+    return out
+monthly = lambda s: s["a"] / 12 if s["e"] == "Yearly" else s["a"] / 3 if s["e"] == "Every 3 months" else s["a"] * 52 / 12 if s["e"] == "Weekly" else s["a"]
+income = lambda s: s.get("t") == "Income"; live = [s for s in subs if s.get("on", True)]; filed = lambda s: s.get("c") or "Subscriptions"
+names = {s["n"].strip().lower() for s in subs if not income(s)}; bill = lambda t: t["id"].startswith("sub-") or t.get("n", "").strip().lower() in names
+coming = []
+for s in live:
+    for d in due(s, T, T + 62):
+        if s.get("au") and d <= s.get("pd", -1): continue
+        if d == T and any(t["d"] == T and (t["id"] == f"sub-{s['id']}-{d}" or t.get("n", "").lower() == s["n"].lower()) for t in tx): continue
+        coming.append((d, s))
+mine["money cash"] = wallet("Cash"); mine["money card"] = wallet("Card"); left = dim - date(T).day; mine["money bills"] = sum(s["a"] for d, s in coming if d < m0 + dim and not income(s)); usual = tot([t for t in tx if t["t"] == "Expense" and T - 29 <= t["d"] <= T and not bill(t)]) / 30; mine["money end"] = mine["money spent"] + usual * left + mine["money bills"]
+def plan(c, m):
+    q = [x for x in docs["budgets"].get(c, []) if x["d"] <= m]; return max(q, key=lambda x: x["d"])["v"] if q else None
+def moved(c, m): return sum(x["v"] for x in docs["budgets"].get("+" + c, []) if x["d"] == m)
+def limit(c):
+    b = plan(c, m0)
+    if b is None: return moved(c, m0) or None
+    x = b + moved(c, m0); since = nums.get("roll:" + c)
+    if since:
+        m = date(int(since)).replace(day=1)
+        while m < date(m0): n = (m.replace(day=28) + datetime.timedelta(4)).replace(day=1); a, b2 = (m - date(0)).days, (n - date(0)).days; x += (plan(c, a) or 0) + moved(c, a) - tot([t for t in tx if t["t"] == "Expense" and t["c"] == c and max(a, since) <= t["d"] < b2]); m = n
+    return x
+cats = docs["lists"]["cat"]; lim = {c: limit(c) for c in cats}; loose = sum(monthly(s) for s in live if not income(s) and s.get("f") is not None and s["f"] < m0 + dim and lim[filed(s)] is None); total = sum(v for v in lim.values() if v is not None) + loose
+owed = sum(o["a"] * (-1 if o["m"] else 1) for o in owes if o.get("x") is None and o["d"] <= T); mine["money pots"] = tot([t for t in tx if t["t"] == "Saving"]) - tot([t for t in tx if t["t"] == "Withdraw"]); mine["money net"] = mine["money cash"] + mine["money card"] + mine["money pots"] + owed
+put = plan("*save", m0) or 0; hold = max(0, put - mine["money saved"]); mine["money pool"] = min(total - mine["money spent"], mine["money cash"] + mine["money card"] - hold) - mine["money bills"]; mine["money safe"] = max(0, mine["money pool"]) / (left + 1)
+mine["plan given"] = sum(plan(c, m0) or 0 for c in cats if lim[c] is not None) + loose; mine["plan left"] = plan("*income", m0) - put - mine["plan given"]
+daily = mine["plan daily"] = usual; v = mine["money cash"] + mine["money card"]
+for k in range(36): v += sum(s["a"] * (1 if income(s) else -1) for d, s in coming if d == T + k) - (daily if k else 0); mine[f"ahead {k}"] = v
+for c in cats:
+    if lim[c] is not None: mine["limit " + c] = lim[c]; mine["room " + c] = max(0, lim[c] - tot([t for t in ex if t["c"] == c]) - sum(s["a"] for d, s in coming if d < m0 + dim and not income(s) and filed(s) == c)) / (left + 1)
+r = nums["round"]; mine["money change"] = sum((lambda u: 0 if u < .005 else u)(math.ceil(t["a"] / r - 1e-9) * r - t["a"]) for t in tx if t["t"] == "Expense" and t["p"] == "Card" and not t["id"].startswith("sub-") and nums["round_from"] <= t["d"] <= T)
 for k in S:
     if k.startswith("budget "): mine[k] = tot([t for t in ex if t["c"] == k[7:]])
-mine["money subs"] = sum(s["a"] / 12 if s["e"] == "Yearly" else s["a"] * 52 / 12 if s["e"] == "Weekly" else s["a"] for s in docs["subs"]["l"] if s.get("on", True))
-R = [t for t in tx if A <= t["d"] <= B]; inc = tot([t for t in R if t["t"] == "Income"]); out = tot([t for t in R if t["t"] != "Income"]); mine["flow in"] = max(inc, out)
+mine["money subs"] = sum(monthly(s) for s in live if not income(s))
+R = [t for t in tx if A <= t["d"] <= B]; inc = tot([t for t in R if t["t"] in ("Income", "Withdraw")]); out = tot([t for t in R if t["t"] in ("Expense", "Saving")]); mine["flow in"] = max(inc, out)
 for k in S:
     if k.startswith("flow ") and k != "flow in": n = k[5:]; mine[k] = inc - out if n == "Left over" else tot([t for t in R if (t["t"] == "Expense" and t["c"] == n) or (t["t"] == "Saving" and t["pot"] == n)])
 # weekday-adjusted correlations. Days in events that are left out don't count
