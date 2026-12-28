@@ -24,7 +24,7 @@ enum class Page(val label: String, val icon: ImageVector) { TIMELINE("Timeline",
 @Composable fun Studio(st: Store, desk: Desk, choose: () -> File?) = Box(Modifier.fillMaxSize()) { LaunchedEffect(Unit) { if (st.updated) { st.updated = false; desk.sheet = Sheet.NEWS } }; if (!st.welcomed) { Welcome(st, desk, choose); return@Box }; Rooms(st, desk, choose); FeatNote(st, desk); when (desk.sheet) { Sheet.KEYS -> KeySheet { desk.sheet = null }; Sheet.COMMAND -> CommandBar(st, desk) { desk.sheet = null }; Sheet.NEWS -> NewsSheet { desk.sheet = null }; null -> {} } }
 @Composable private fun Rooms(st: Store, desk: Desk, choose: () -> File?) { val t = th; st.density = LocalDensity.current.density; var demo by remember { mutableStateOf(st.demo) }
     LaunchedEffect(st.snap) { if (st.snap != null) desk.plans.refresh() }; LaunchedEffect(st.demo) { if (demo != st.demo) { demo = st.demo; desk.reload() } }
-    LaunchedEffect(st.snap == null) { if (st.snap != null) desk.recent(120) }
+    LaunchedEffect(st.snap == null) { if (st.snap != null) { desk.recent(if (st.data.days.size < 20) 30 else 120); if (st.data.days.isEmpty() && st.canLog(st.today)) { desk.pick = st.today..st.today; desk.sideOpen = true } } }
     Column(Modifier.fillMaxSize().ground()) {
         TopBar(st, desk, choose)
         st.error?.let { Row(Modifier.fillMaxWidth().background(t.levels[1]).padding(12.dp, 4.dp), verticalAlignment = Alignment.CenterVertically) { Txt(it, c = Color.White, m = Modifier.weight(1f)); Box(Modifier.size(32.dp).press("Close message") { st.error = null }, Alignment.Center) { Ico(Icons.Rounded.Close, Color.White) } } }
@@ -33,7 +33,7 @@ enum class Page(val label: String, val icon: ImageVector) { TIMELINE("Timeline",
             Box(Modifier.width(1.dp).fillMaxHeight().background(t.line))
             Box(Modifier.weight(1f).fillMaxHeight(), Alignment.Center) { val sn = st.snap
                 if (sn == null) Txt("Calculating…", c = t.dim)
-                else if (sn.data.days.isEmpty() && sn.data.txs.isEmpty() && desk.page in listOf(Page.TIMELINE)) Empty(st, desk, choose)
+                else if (sn.data.days.isEmpty() && sn.data.txs.isEmpty() && desk.page == Page.TIMELINE && !st.canLog(st.today)) Empty(st, desk, choose)
                 else when (desk.page) { Page.TIMELINE -> TimelinePage(st, desk); Page.SHEET -> SheetPage(st, desk); Page.HABITS -> HabitsPage(st, desk); Page.GOALS -> GoalsPage(st, desk); Page.MONEY -> MoneyPage(st, desk); Page.JOURNAL -> JournalPage(st, desk); Page.PATTERNS -> PatternsPage(st, desk); Page.CHARTS -> ChartsPage(st, desk); Page.ALERTS -> AlertsPage(st, desk); Page.AWARDS -> AwardsPage(st, desk); Page.SETTINGS -> SettingsPage(st, desk) } }
         }
     } }
@@ -51,8 +51,11 @@ enum class Page(val label: String, val icon: ImageVector) { TIMELINE("Timeline",
     }
     Box(Modifier.fillMaxWidth().height(1.dp).background(t.line)) }
 @Composable fun Swatch(p: Theme) = Row(Modifier.size(44.dp, 22.dp).background(p.bg, corner()).border(1.dp, th.line, corner()).padding(5.dp), Arrangement.spacedBy(2.dp), Alignment.CenterVertically) { listOf(p.accent, p.cats[0], p.cats[1], p.cats[3]).forEach { Box(Modifier.weight(1f).fillMaxHeight().background(it)) } }
-@Composable private fun Empty(st: Store, desk: Desk, choose: () -> File?) = Column(Modifier.width(520.dp), Arrangement.spacedBy(6.dp)) { Txt("Nothing here yet", ty.big); Txt("Bring in a backup from your phone, or look around with a made-up year first. Sample data never mixes with yours.", c = th.dim)
-    Row(Modifier.padding(top = 10.dp), Arrangement.spacedBy(8.dp)) { MainBtn("Import a phone backup", Icons.Rounded.FileOpen) { choose()?.let(st::bringIn) }; TextBtn("Connect my phone", Icons.Rounded.Smartphone) { desk.settings = SetTab.PHONE; desk.page = Page.SETTINGS }; TextBtn("Sample data", Icons.Rounded.Science) { st.showSample(true) } } }
+@Composable private fun Empty(st: Store, desk: Desk, choose: () -> File?) = Column(Modifier.width(520.dp), Arrangement.spacedBy(6.dp)) { val left = st.data.start - st.today; Txt(if (left == 1) "It starts tomorrow" else "It starts in $left days", ty.big); Txt("Logging opens on ${st.data.start.date().dayOfMonth} ${Fmt.month(st.data.start)}, the same day as on the phone. What you set up now counts from the first day.", c = th.dim)
+    Column(Modifier.padding(vertical = 8.dp), Arrangement.spacedBy(6.dp)) { Todo("Set your goals", "What a good day looks like", st.data.goals.isNotEmpty()) { desk.page = Page.GOALS }; Todo("Pick a few habits", "Small ones work best", st.data.habitNames.any { it.name.isNotBlank() }) { desk.page = Page.HABITS }; Todo("Connect your phone", "Log on the go, look at it here", st.linked) { desk.settings = SetTab.PHONE; desk.page = Page.SETTINGS } }
+    Row(Modifier.padding(top = 4.dp), Arrangement.spacedBy(8.dp)) { TextBtn("Open a backup", Icons.Rounded.FileOpen) { choose()?.let(st::bringIn) }; TextBtn("Look around with sample data", Icons.Rounded.Science) { st.showSample(true) } } }
+
+@Composable private fun Todo(a: String, b: String, done: Boolean, f: () -> Unit) = Row(Modifier.fillMaxWidth().background(th.panel, corner()).border(1.dp, th.line, corner()).press(a, f = f).padding(14.dp, 10.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) { Tickbox(done); Column(Modifier.weight(1f)) { Txt(a, ty.label, if (done) th.dim else th.ink); Txt(b, ty.small, th.dim) }; Ico(Icons.AutoMirrored.Rounded.ArrowForward, size = 16.dp) }
 
 /** Keys that work everywhere, unless you are typing. */
 fun keys(e: KeyEvent, st: Store, desk: Desk, space: MutableState<Boolean>): Boolean { if (e.key == Key.Spacebar) { space.value = e.type == KeyEventType.KeyDown; return false }; if (e.type != KeyEventType.KeyDown) return false
