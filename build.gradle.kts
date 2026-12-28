@@ -32,7 +32,7 @@ compose.desktop.application {
     mainClass = "com.lifetracker.studio.MainKt"; jvmArgs("-Xmx1g")
     // While developing, data stays in the project folder. The installed app uses %APPDATA%.
     if (gradle.startParameter.taskNames.any { it.endsWith("run") }) jvmArgs("-Dlt.home=${file(".data")}")
-    nativeDistributions { packageName = "Life Tracker Studio"; packageVersion = "0.4.0"; copyright = "© 2026 Iustinian Stefanescu"; modules("java.sql", "jdk.unsupported"); windows { iconFile.set(project.file("icon.ico")) } }
+    nativeDistributions { packageName = "Life Tracker Studio"; packageVersion = "1.0.0"; copyright = "© 2026 Iustinian Stefanescu"; modules("java.sql", "java.naming", "java.management", "jdk.unsupported", "jdk.crypto.ec", "jdk.accessibility"); vendor = "Iustinian Stefanescu"; description = "Life Tracker Studio"; windows { iconFile.set(project.file("icon.ico")) } }
 }
 
 /** Writes the class path for tools/ and probes that run without Gradle: gradle paths */

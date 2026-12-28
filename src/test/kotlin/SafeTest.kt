@@ -14,3 +14,9 @@ class SafeTest {
     @Test fun tablesHaveEveryRow() { val a = Demo.make(20800, 30); assertEquals(a.days.size + 1, csvDays(a, 20800).trim().lines().size); assertEquals(a.txs.size + 1, csvMoney(a.copy(txs = a.txs.map { it.copy(note = "a \"b\", c") })).trim().lines().size) }
     @Test fun settingsDraw() = Rig().use { r -> r.desk.page = Page.SETTINGS; SetTab.entries.forEach { r.desk.settings = it; r.draw(4) }; r.desk.sheet = Sheet.NEWS; r.draw(3) }
 }
+
+class WelcomeTest {
+    @Test fun selfTestPasses() { val d = File.createTempFile("self", "").apply { delete(); mkdirs() }; assertTrue(selfTest(d), File(d, "selftest.txt").takeIf { it.exists() }?.readText()) }
+    @Test fun freshStartBeginsToday() = Rig(false).use { r -> r.st.fresh(); assertEquals(maxOf(r.st.today, LOCK), r.st.data.start) }
+    @Test fun versionsAgree() { assertTrue(File("build.gradle.kts").readText().contains("packageVersion = \"$VERSION\"")); assertTrue(File("CHANGELOG.md").readText().contains("## $VERSION")) }
+}

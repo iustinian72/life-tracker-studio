@@ -21,7 +21,7 @@ import java.io.File
 
 enum class Page(val label: String, val icon: ImageVector) { TIMELINE("Timeline", Icons.Rounded.ViewTimeline), SHEET("Sheet", Icons.Rounded.TableChart), HABITS("Habits", Icons.Rounded.CheckBox), GOALS("Goals", Icons.Rounded.Flag), MONEY("Money", Icons.Rounded.Payments), JOURNAL("Journal", Icons.Rounded.AutoStories), PATTERNS("Patterns", Icons.Rounded.Hub), CHARTS("Charts", Icons.Rounded.Insights), ALERTS("Alerts", Icons.Rounded.NotificationsActive), AWARDS("Awards", Icons.Rounded.EmojiEvents), SETTINGS("Settings", Icons.Rounded.Settings) }
 
-@Composable fun Studio(st: Store, desk: Desk, choose: () -> File?) = Box(Modifier.fillMaxSize()) { Rooms(st, desk, choose); FeatNote(st, desk); when (desk.sheet) { Sheet.KEYS -> KeySheet { desk.sheet = null }; Sheet.COMMAND -> CommandBar(st, desk) { desk.sheet = null }; Sheet.NEWS -> NewsSheet { desk.sheet = null }; null -> {} } }
+@Composable fun Studio(st: Store, desk: Desk, choose: () -> File?) = Box(Modifier.fillMaxSize()) { LaunchedEffect(Unit) { if (st.updated) { st.updated = false; desk.sheet = Sheet.NEWS } }; if (!st.welcomed) { Welcome(st, desk, choose); return@Box }; Rooms(st, desk, choose); FeatNote(st, desk); when (desk.sheet) { Sheet.KEYS -> KeySheet { desk.sheet = null }; Sheet.COMMAND -> CommandBar(st, desk) { desk.sheet = null }; Sheet.NEWS -> NewsSheet { desk.sheet = null }; null -> {} } }
 @Composable private fun Rooms(st: Store, desk: Desk, choose: () -> File?) { val t = th; st.density = LocalDensity.current.density; var demo by remember { mutableStateOf(st.demo) }
     LaunchedEffect(st.snap) { if (st.snap != null) desk.plans.refresh() }; LaunchedEffect(st.demo) { if (demo != st.demo) { demo = st.demo; desk.reload() } }
     LaunchedEffect(st.snap == null) { if (st.snap != null) desk.recent(120) }
@@ -33,7 +33,7 @@ enum class Page(val label: String, val icon: ImageVector) { TIMELINE("Timeline",
             Box(Modifier.width(1.dp).fillMaxHeight().background(t.line))
             Box(Modifier.weight(1f).fillMaxHeight(), Alignment.Center) { val sn = st.snap
                 if (sn == null) Txt("Calculating…", c = t.dim)
-                else if (sn.data.days.isEmpty() && sn.data.txs.isEmpty() && desk.page in listOf(Page.TIMELINE)) Empty(st, choose)
+                else if (sn.data.days.isEmpty() && sn.data.txs.isEmpty() && desk.page in listOf(Page.TIMELINE)) Empty(st, desk, choose)
                 else when (desk.page) { Page.TIMELINE -> TimelinePage(st, desk); Page.SHEET -> SheetPage(st, desk); Page.HABITS -> HabitsPage(st, desk); Page.GOALS -> GoalsPage(st, desk); Page.MONEY -> MoneyPage(st, desk); Page.JOURNAL -> JournalPage(st, desk); Page.PATTERNS -> PatternsPage(st, desk); Page.CHARTS -> ChartsPage(st, desk); Page.ALERTS -> AlertsPage(st, desk); Page.AWARDS -> AwardsPage(st, desk); Page.SETTINGS -> SettingsPage(st, desk) } }
         }
     } }
@@ -51,8 +51,8 @@ enum class Page(val label: String, val icon: ImageVector) { TIMELINE("Timeline",
     }
     Box(Modifier.fillMaxWidth().height(1.dp).background(t.line)) }
 @Composable fun Swatch(p: Theme) = Row(Modifier.size(44.dp, 22.dp).background(p.bg, corner()).border(1.dp, th.line, corner()).padding(5.dp), Arrangement.spacedBy(2.dp), Alignment.CenterVertically) { listOf(p.accent, p.cats[0], p.cats[1], p.cats[3]).forEach { Box(Modifier.weight(1f).fillMaxHeight().background(it)) } }
-@Composable private fun Empty(st: Store, choose: () -> File?) = Column(Modifier.width(420.dp), Arrangement.spacedBy(6.dp)) { Txt("Nothing here yet", ty.big); Txt("Bring in a backup from your phone, or look around with a made-up year first. Sample data never mixes with yours.", c = th.dim)
-    Row(Modifier.padding(top = 10.dp), Arrangement.spacedBy(8.dp)) { MainBtn("Import a phone backup", Icons.Rounded.FileOpen) { choose()?.let(st::bringIn) }; TextBtn("Look around with sample data", Icons.Rounded.Science) { st.showSample(true) } } }
+@Composable private fun Empty(st: Store, desk: Desk, choose: () -> File?) = Column(Modifier.width(520.dp), Arrangement.spacedBy(6.dp)) { Txt("Nothing here yet", ty.big); Txt("Bring in a backup from your phone, or look around with a made-up year first. Sample data never mixes with yours.", c = th.dim)
+    Row(Modifier.padding(top = 10.dp), Arrangement.spacedBy(8.dp)) { MainBtn("Import a phone backup", Icons.Rounded.FileOpen) { choose()?.let(st::bringIn) }; TextBtn("Connect my phone", Icons.Rounded.Smartphone) { desk.settings = SetTab.PHONE; desk.page = Page.SETTINGS }; TextBtn("Sample data", Icons.Rounded.Science) { st.showSample(true) } } }
 
 /** Keys that work everywhere, unless you are typing. */
 fun keys(e: KeyEvent, st: Store, desk: Desk, space: MutableState<Boolean>): Boolean { if (e.key == Key.Spacebar) { space.value = e.type == KeyEventType.KeyDown; return false }; if (e.type != KeyEventType.KeyDown) return false

@@ -10,7 +10,7 @@ import java.util.Base64
 import java.time.*
 import java.time.format.DateTimeFormatter
 
-val HOME: File = File(System.getProperty("lt.home") ?: "${System.getenv("APPDATA")}/Life Tracker Studio")
+val HOME: File = File(System.getProperty("lt.home") ?: System.getenv("LT_HOME") ?: "${System.getenv("APPDATA")}/Life Tracker Studio")
 
 /** Everything the windows show. Data is never changed in place, so undo is just the version before. */
 class Store(val home: File = HOME, private val scope: CoroutineScope) {
@@ -124,11 +124,16 @@ class Store(val home: File = HOME, private val scope: CoroutineScope) {
     fun reset() { unlink(); showSample(false); keepCopy(why = "before-reset"); edit { AppData() } }
     /** Waits until everything is on disk, with a last copy of the day. */
     suspend fun settle() { daily(true); keeping?.join(); yield(); withContext(disk) { }; yield(); withContext(disk) { } }
+    /** The welcome page shows until it was answered once, unless there is data already. */ var welcomed by mutableStateOf(db.flag("welcomed") != null || own.days.isNotEmpty() || demo); private set
+    /** True once after an update. */ var updated by mutableStateOf(db.flag("version").let { it != null && it != VERSION })
+    fun welcome() { welcomed = true; flag("welcomed", "1") }
+    /** Someone new without a phone: the first day is today, or 1 January 2027 for those who are early. */
+    fun fresh() { if (own.days.isEmpty() && today > own.start) edit { it.copy(start = today, balanceDate = today) } }
     /** After [settle]. Nothing works on this store any more. */
     fun close() { runCatching { db.close() } }
     private val waiting = HashMap<String, Job>()
     /** Runs [f] once things have been quiet for a moment, for sliders. */
     fun later(k: String, f: () -> Unit) { waiting[k]?.cancel(); waiting[k] = scope.launch { delay(250); f() } }
 
-    init { recompute(); due(); daily(); mended?.let { error = it } } // last, once everything above exists
+    init { flag("version", VERSION); recompute(); due(); daily(); mended?.let { error = it } } // last, once everything above exists
 }
