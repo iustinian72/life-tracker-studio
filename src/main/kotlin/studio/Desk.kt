@@ -33,6 +33,7 @@ class Desk(private val st: Store, private val scope: CoroutineScope) {
     var event by mutableStateOf<Event?>(null)
     /** The panel lying over everything, if any. */ var sheet by mutableStateOf<Sheet?>(null)
     var headers by mutableStateOf(196f)
+    /** Marks for unusual days and lasting changes on the tracks. */ var marks by mutableStateOf(true)
     var wheelZooms by mutableStateOf(true)
     var plans by mutableStateOf(Plans(st, scope)); private set
     private var ghosts: Pair<Shelf, HashMap<String, Ahead>>? = null
@@ -46,8 +47,8 @@ class Desk(private val st: Store, private val scope: CoroutineScope) {
     val low get() = (st.snap?.e?.first ?: st.today).toDouble() - 14
     val high get() = st.today + 1 + 366.0
 
-    init { runCatching { st.flag("desk")?.let { val o = JSONObject(it); o.optJSONArray("lanes")?.let { a -> lanes = (0 until a.length()).map { i -> Lane.of(a.getJSONObject(i)) }.distinctBy { l -> l.key } }; headers = o.optDouble("headers", 196.0).toFloat().coerceIn(120f, 360f); wheelZooms = o.optBoolean("wheel", true); side = o.optDouble("side", 320.0).toFloat().coerceIn(260f, 560f); sideOpen = o.optBoolean("open", true); o.optJSONArray("cals")?.let { a -> calendars = (0 until a.length()).map { i -> a.getString(i) } }; page = Page.entries.firstOrNull { p -> p.name == o.optString("page") } ?: Page.TIMELINE } }; recent(120) }
-    fun keep() { st.flag("desk", JSONObject().put("lanes", JSONArray(lanes.map { it.json() })).put("headers", headers.toDouble()).put("wheel", wheelZooms).put("side", side.toDouble()).put("open", sideOpen).put("cals", JSONArray(calendars)).put("page", page.name).toString()) }
+    init { runCatching { st.flag("desk")?.let { val o = JSONObject(it); o.optJSONArray("lanes")?.let { a -> lanes = (0 until a.length()).map { i -> Lane.of(a.getJSONObject(i)) }.distinctBy { l -> l.key } }; headers = o.optDouble("headers", 196.0).toFloat().coerceIn(120f, 360f); wheelZooms = o.optBoolean("wheel", true); marks = o.optBoolean("marks", true); side = o.optDouble("side", 320.0).toFloat().coerceIn(260f, 560f); sideOpen = o.optBoolean("open", true); o.optJSONArray("cals")?.let { a -> calendars = (0 until a.length()).map { i -> a.getString(i) } }; page = Page.entries.firstOrNull { p -> p.name == o.optString("page") } ?: Page.TIMELINE } }; recent(120) }
+    fun keep() { st.flag("desk", JSONObject().put("lanes", JSONArray(lanes.map { it.json() })).put("headers", headers.toDouble()).put("wheel", wheelZooms).put("marks", marks).put("side", side.toDouble()).put("open", sideOpen).put("cals", JSONArray(calendars)).put("page", page.name).toString()) }
 
     fun look(w: Win) { glide?.cancel(); aim = null; win = w.fit(low, high) }
     /** Moves there smoothly. Several quick steps add up instead of fighting each other. */
