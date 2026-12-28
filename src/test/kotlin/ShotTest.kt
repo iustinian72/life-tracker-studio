@@ -17,6 +17,7 @@ class ShotTest {
         shot("empty"); st.showSample(true); wait(); val d = st.today
         shot("timeline-120"); shot("stretch") { desk.pick = d - 75..d - 20; desk.sideOpen = true }
         shot("command") { desk.sheet = Sheet.COMMAND }; desk.sheet = null
+        desk.page = Page.SHEET; shot("sheet"); desk.page = Page.TIMELINE
         shot("event") { desk.recent(366); desk.openEvent(st.data.events[2]); desk.pick = null }; desk.event = null
         shot("timeline-10") { desk.recent(10); desk.pick = d - 3..d - 3 }
         theme("Paper"); shot("timeline-all") { desk.all(); desk.pick = d - 200..d - 150 }
