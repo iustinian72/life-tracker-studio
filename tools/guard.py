@@ -26,6 +26,7 @@ ROUNDS, TASKS = 60, 60                 # a night
 FAILS, SAME, MINUTES = 6, 3, 90        # one task: failed checks, the same error, time
 EMPTY, PARKED = 3, 3                   # in a row: rounds that saved nothing, tasks given up
 FREE_GB = 3
+REST = 6                               # hours before a new night can start by itself
 
 LENSES = ["First minute: a new user with no data. Is every step obvious?", "Daily use: log a whole day with the keyboard only. Count the keys.", "Five years of data: scroll, zoom, select. Anything slow?",
           "Small window 900x600 and text at 160 percent. Anything cut or overlapping?", "Every theme, light and dark. Anything hard to read?", "Mistakes: wrong input, undo, broken backup file, closing in the middle of a save.",
@@ -77,6 +78,7 @@ def tests(repo):
 
 def start(a):
     if STATE.exists() and load().get("open"): print("Continuing the night already started."); return status()
+    if STATE.exists() and time.time() - load().get("ended", 0) < REST * 3600 and "--again" not in a: print("STOP the night is over. A new one needs the user: start --again"); return
     for r in repos():
         if dirty(r): sys.exit(f"Unsaved changes in {r}. Save or park them first.")
     hours = float(a[a.index("--hours") + 1]) if "--hours" in a else 8
@@ -84,7 +86,7 @@ def start(a):
     s = dict(open=True, began=time.time(), until=time.time() + hours * 3600, rounds=0, empty=0, parked=0, tests=0, lens=0, good="", tasks=[dict(name=x, state="todo", fails=0, seen={}) for x in lines], log=[])
     (ROOT / "STOP").unlink(missing_ok=True); say(s, f"Night started: {len(lines)} tasks, until {time.strftime('%H:%M', time.localtime(s['until']))}.")
 
-def halt(s, why): s["open"] = False; quiet(); say(s, "STOP " + why); sys.exit(0)
+def halt(s, why): s["open"] = False; s["ended"] = time.time(); quiet(); say(s, "STOP " + why); sys.exit(0)
 def nxt(a):
     s = load()
     if not s["open"]: print("STOP the night is over"); return

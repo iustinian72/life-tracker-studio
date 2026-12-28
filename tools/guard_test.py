@@ -26,6 +26,8 @@ def hang():
     n = Night(); n("next"); n.steps([PY, "-c", "import subprocess,sys; subprocess.run([sys.executable,'-c','import time; time.sleep(300)'])"], 3); t = time.time(); o = n("check"); assert "hung" in o and time.time() - t < 20, o
 def idle_rounds():
     n = Night(); o = [n("next") for _ in range(4)]; assert "GO" in o[2] and "STOP" in o[3], o; assert "STOP" in n("next")
+def no_second_night():
+    n = Night(); n.state(until=0); assert "STOP" in n("next"); assert "STOP" in n("start") and "STOP" in n("next"); assert "started" in n("start", "--again") and "GO" in n("next")
 def cheating():
     n = Night(); n("next"); assert "have not passed" in n("done", "x"); n("check"); assert "Nothing changed" in n("done", "x"); n.work("a"); assert "have not passed" in n("done", "x"); n("check"); n.work("b"); assert "have not passed" in n("done", "x"); n("check"); assert "DONE" in n("done", "Alpha built"); assert n.git("log", "-1", "--format=%s") == "Alpha built"
 def same_idea():
@@ -42,7 +44,7 @@ def polishing_ends():
 
 if __name__ == "__main__":
     from concurrent.futures import ThreadPoolExecutor
-    L = [same_error, new_errors_forever, hang, idle_rounds, cheating, same_idea, three_given_up, clock_file_and_task_time, polishing_ends]; bad = 0
+    L = [same_error, new_errors_forever, hang, idle_rounds, no_second_night, cheating, same_idea, three_given_up, clock_file_and_task_time, polishing_ends]; bad = 0
     with ThreadPoolExecutor(4) as x:
         for f, r in [(f, x.submit(f)) for f in L]:
             try: r.result(); print("ok  ", f.__name__)
