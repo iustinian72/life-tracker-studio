@@ -10,7 +10,7 @@ import com.lifetracker.app.engine.*
 import org.json.*
 import kotlin.math.*
 
-enum class Backdrop { PLAIN, GRADIENT, GRID, DOTS, PICTURE }
+enum class Backdrop { PLAIN, GRADIENT, AURORA, GRID, DOTS, PICTURE }
 enum class Trace { LINE, AREA, BARS, DOTS, HEAT }
 
 /** Everything a theme can change. Drawing reads colours and shapes only from here, so a new theme is only data. */
@@ -19,12 +19,15 @@ data class Theme(
     /** Health, nutrition, productivity, mood, screen, habits, finances. */ val cats: List<Color>,
     /** Not scored, then far from goal to beyond goal. */ val levels: List<Color> = SCALE,
     val backdrop: Backdrop = Backdrop.PLAIN, val picture: String = "", val font: String = "Segoe UI", val signs: String = "Bahnschrift", val text: Float = 1f, val dense: Float = 1f, val corner: Float = 6f,
-    val trace: Trace = Trace.LINE, val stroke: Float = 1.6f, val glow: Float = 0f, val fog: Float = .5f, val motion: Float = 1f,
+    val trace: Trace = Trace.LINE, val stroke: Float = 1.6f, val glow: Float = 0f, val fog: Float = .5f, val motion: Float = 1f, /** Where the accent runs to on buttons and other bright things. */ val accent2: Color = accent,
 ) {
+    /** Round themes float their panels, colour their buttons and draw curves. The square ones stay flat and calm. */ val soft get() = corner >= 14f
+    val shine: Brush get() = Brush.linearGradient(listOf(accent, accent2))
+    /** Letters on [shine]. */ val onShine: Color get() { val c = lerp(accent, accent2, .5f); return if (contrast(c, Color.White) >= 4.2f) Color.White else if (dark) lerp(bg, Color.Black, .3f) else ink }
     fun cat(c: Cat?) = if (c == null) ink else cats[c.ordinal]
     fun json() = JSONObject().put("name", name).put("dark", dark).put("backdrop", backdrop.name).put("picture", picture).put("font", font).put("signs", signs).put("trace", trace.name).apply {
         colours().forEach { (k, v) -> put(k, v.hex()) }; put("cats", JSONArray(cats.map { it.hex() })); put("levels", JSONArray(levels.map { it.hex() })); sizes().forEach { (k, v) -> put(k, v.toDouble()) } }
-    fun colours() = mapOf("bg" to bg, "bg2" to bg2, "panel" to panel, "sunk" to sunk, "ink" to ink, "dim" to dim, "line" to line, "accent" to accent)
+    fun colours() = mapOf("bg" to bg, "bg2" to bg2, "panel" to panel, "sunk" to sunk, "ink" to ink, "dim" to dim, "line" to line, "accent" to accent, "accent2" to accent2)
     fun sizes() = mapOf("text" to text, "dense" to dense, "corner" to corner, "stroke" to stroke, "glow" to glow, "fog" to fog, "motion" to motion)
     companion object {
         fun of(o: JSONObject): Theme {
@@ -32,7 +35,7 @@ data class Theme(
             fun f(k: String, lo: Float, hi: Float) = o.getDouble(k).toFloat().coerceIn(lo, hi)
             fun l(k: String, n: Int) = o.getJSONArray(k).let { a -> List(n) { a.getString(it).colour() } }
             return Theme(o.getString("name").take(60), o.getBoolean("dark"), c("bg"), c("bg2"), c("panel"), c("sunk"), c("ink"), c("dim"), c("line"), c("accent"), l("cats", Cat.entries.size), l("levels", 7), Backdrop.valueOf(o.getString("backdrop")), o.optString("picture"),
-                o.getString("font"), o.getString("signs"), f("text", .8f, 1.6f), f("dense", .7f, 1.5f), f("corner", 0f, 24f), Trace.valueOf(o.getString("trace")), f("stroke", .5f, 5f), f("glow", 0f, 1f), f("fog", 0f, 1f), f("motion", 0f, 1f)) }
+                o.getString("font"), o.getString("signs"), f("text", .8f, 1.6f), f("dense", .7f, 1.5f), f("corner", 0f, 24f), Trace.valueOf(o.getString("trace")), f("stroke", .5f, 5f), f("glow", 0f, 1f), f("fog", 0f, 1f), f("motion", 0f, 1f), if (o.has("accent2")) c("accent2") else c("accent")) }
     }
 }
 fun Color.hex() = "#%08X".format(toArgb())
@@ -49,7 +52,13 @@ val SAFE = cols(0xFF8F77BC, 0xFF368648, 0xFF3870DF, 0xFF8A2E3B, 0xFFBB7D45, 0xFF
 private val DEEP = Cat.entries.map { Color(it.color) }
 private fun t(name: String, dark: Boolean, bg: Long, bg2: Long, panel: Long, sunk: Long, ink: Long, dim: Long, line: Long, accent: Long, cats: List<Color>) = Theme(name, dark, Color(bg), Color(bg2), Color(panel), Color(sunk), Color(ink), Color(dim), Color(line), Color(accent), cats)
 
+/** Round shapes, soft lights and glow. The accent runs to [to]. */
+fun Theme.lively(to: Color) = copy(accent2 = to, backdrop = Backdrop.AURORA, corner = 22f, glow = .6f, stroke = 2.2f, trace = Trace.AREA, font = "Segoe UI Variable Text", signs = "Segoe UI Variable Display")
 val PRESETS = listOf(
+    t("Afterglow", true, 0xFF0E0B1F, 0xFF1B1238, 0xFF1D1940, 0xFF120F2A, 0xFFF6F3FF, 0xFFB3ABD6, 0xFF352E62, 0xFFFF6B7A, BRIGHT).lively(Color(0xFFFFA94D)),
+    t("Lagoon", true, 0xFF061A22, 0xFF0A2A33, 0xFF0E2C38, 0xFF08202A, 0xFFEAFBFF, 0xFF9CC3CC, 0xFF1E4A58, 0xFF35E0C2, BRIGHT).lively(Color(0xFF4DA3FF)),
+    t("Ember", true, 0xFF1A0C11, 0xFF2C1118, 0xFF2B161C, 0xFF180A0F, 0xFFFFF2EC, 0xFFD3ACA6, 0xFF56303A, 0xFFFF9A3D, BRIGHT).lively(Color(0xFFFF4D6D)),
+    t("Sorbet", false, 0xFFF7F2FF, 0xFFFFEAF0, 0xFFFFFFFF, 0xFFF0E9FA, 0xFF241B3A, 0xFF655C80, 0xFFDDD2EF, 0xFF7B3FF2, DEEP).lively(Color(0xFFE0357B)),
     t("Graphite", true, 0xFF15171A, 0xFF1A1D21, 0xFF1F2227, 0xFF101214, 0xFFE9EBEE, 0xFF9BA2AC, 0xFF30353C, 0xFFE8B04A, BRIGHT),
     t("Paper", false, 0xFFF3F2EE, 0xFFECEAE4, 0xFFFFFFFF, 0xFFE9E7E1, 0xFF1D1F22, 0xFF5D626A, 0xFFD3D1CA, 0xFFB4441F, DEEP),
     t("Blueprint", true, 0xFF0E2A47, 0xFF0B2239, 0xFF143454, 0xFF0A1F35, 0xFFE6F0FA, 0xFF9DB8D2, 0xFF2B5078, 0xFFFFD166, BRIGHT).copy(backdrop = Backdrop.GRID, corner = 0f),

@@ -17,17 +17,17 @@ class PretendClip(var busy: Int = 3) : androidx.compose.ui.platform.Clipboard { 
     override suspend fun setClipEntry(clipEntry: androidx.compose.ui.platform.ClipEntry?) { maybe(); held = clipEntry } }
 
 /** The whole app on a hidden screen, with a mouse and a keyboard. */
-class Rig(sample: Boolean = true, val home: File = File.createTempFile("studio", "").apply { delete(); mkdirs() }, w: Int = 1440, h: Int = 900) : AutoCloseable {
+class Rig(sample: Boolean = true, val home: File = File.createTempFile("studio", "").apply { delete(); mkdirs() }, w: Int = 1440, h: Int = 900, /** Tests that click on fixed spots were written for the flat frame. */ look: String = "Graphite") : AutoCloseable {
     init { if (Outside.board == null) Outside.board = PretendClip() }
     val scope = CoroutineScope(Dispatchers.Unconfined + SupervisorJob()); val st = Store(home, scope); init { settle(); if (sample) { st.showSample(true); settle(); award() } }
     /** Sample data gets its achievements a moment later; tests start after that. */
     private fun award() { val end = System.nanoTime() + 60_000_000_000; while (st.data.feats.isEmpty() && System.nanoTime() < end) Thread.sleep(10); settle() }
-    init { st.welcome() }
-    val desk = Desk(st, scope); private val space = androidx.compose.runtime.mutableStateOf(false); private var t = 0L
-    val scene = ImageComposeScene(w, h, Density(1f)) { Themed(st.theme) { Studio(st, desk) { null } } }
+    init { st.welcome(); if (st.flag("theme") == null) st.pick(PRESETS.first { it.name == look }) }
+    val desk = Desk(st, scope).also { it.page = Page.TIMELINE }; private val space = androidx.compose.runtime.mutableStateOf(false); private var t = 0L
+    val stage = Stage(w, h) { Themed(st.theme) { Studio(st, desk) { null } } }; val scene get() = stage.scene
     init { draw(3) }
     fun settle() { val end = System.nanoTime() + 60_000_000_000; Thread.sleep(30); while (System.nanoTime() < end) { if (st.snap?.data === st.data) return; Thread.sleep(10) }; error("never calculated") }
-    fun draw(n: Int = 2) = repeat(n) { t += 60_000_000; scene.render(t) }
+    fun draw(n: Int = 2) = repeat(n) { t += 60_000_000; stage.render(t) }
     fun at(x: Float, y: Float, e: PointerEventType, b: PointerButtons? = null, s: Offset = Offset.Zero, mod: PointerKeyboardModifiers? = null) { scene.sendPointerEvent(e, Offset(x, y), s, System.nanoTime() / 1_000_000, buttons = b, keyboardModifiers = mod, button = if (e == PointerEventType.Press || e == PointerEventType.Release) (if (b?.isSecondaryPressed == true) PointerButton.Secondary else PointerButton.Primary) else null); draw(1) }
     fun click(x: Float, y: Float) { at(x, y, PointerEventType.Move, PointerButtons()); at(x, y, PointerEventType.Press, PointerButtons(isPrimaryPressed = true)); at(x, y, PointerEventType.Release, PointerButtons()); draw(3) }
     fun drag(x0: Float, y0: Float, x1: Float, y1: Float) { at(x0, y0, PointerEventType.Move, PointerButtons()); at(x0, y0, PointerEventType.Press, PointerButtons(isPrimaryPressed = true)); for (i in 1..8) at(x0 + (x1 - x0) * i / 8, y0 + (y1 - y0) * i / 8, PointerEventType.Move, PointerButtons(isPrimaryPressed = true)); at(x1, y1, PointerEventType.Release, PointerButtons()); draw() }
@@ -35,5 +35,5 @@ class Rig(sample: Boolean = true, val home: File = File.createTempFile("studio",
     fun key(k: Key, ctrl: Boolean = false, shift: Boolean = false) { val e = KeyEvent(k, KeyEventType.KeyDown, isCtrlPressed = ctrl, isShiftPressed = shift); if (!scene.sendKeyEvent(e)) keys(e, st, desk, space); draw(8) }
     private val pane = javax.swing.JPanel()
     fun type(s: String) { s.forEach { scene.sendKeyEvent(KeyEvent(Key.Unknown, KeyEventType.Unknown, codePoint = it.code, nativeEvent = java.awt.event.KeyEvent(pane, java.awt.event.KeyEvent.KEY_TYPED, System.currentTimeMillis(), 0, java.awt.event.KeyEvent.VK_UNDEFINED, it))); draw(1) } }
-    override fun close() { scene.close(); runBlocking { withTimeoutOrNull(5000) { st.settle() } }; scope.cancel(); st.close() }
+    override fun close() { stage.close(); runBlocking { withTimeoutOrNull(5000) { st.settle() } }; scope.cancel(); st.close() }
 }
