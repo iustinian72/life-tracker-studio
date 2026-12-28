@@ -51,7 +51,7 @@ data class At(val r: Int, val c: Int)
         val x = lefts[cur.c]; val w = size.width - dateW; if (x < left) sx = x else if (x + ws[cur.c] > left + w) sx = x + ws[cur.c] - w; desk.hover = null }
     fun put(changes: List<Triple<Int, Int, String>>) { var miss = 0; val by = changes.mapNotNull { (r, c, s) -> if (r !in 0 until n || c !in cols.indices) null else { val f = cols[c].read(s); if (f == null) { miss++; null } else day(r) to f } }.groupBy({ it.first }, { it.second })
         st.edit { a -> a.copy(days = a.days.toMutableMap().also { m -> by.forEach { (d, fs) -> val old = m[d] ?: DayLog(); val l = fs.fold(old) { l, f -> f(l) }.owned(old); if (l.blank) m.remove(d) else m[d] = l } }) }
-        bad = if (miss == 0) "" else if (changes.size == 1) cols[changes[0].second].ask else "$miss cells could not be read and were left as they were." }
+        bad = if (miss == 0) "" else if (changes.size == 1) cols[changes[0].second].ask else many(miss, "cell") + " could not be read. Nothing was changed there." }
     fun commit(): Boolean { val x = typing ?: return true; if (cols[cur.c].read(x.text) == null) { bad = cols[cur.c].ask; return false }; typing = null; put(listOf(Triple(cur.r, cur.c, x.text))); fr.requestFocus(); return true }
     fun cells() = (box.top.toInt()..box.bottom.toInt()).flatMap { r -> (box.left.toInt()..box.right.toInt()).map { At(r, it) } }
     fun copy() = Clip.set((box.top.toInt()..box.bottom.toInt()).joinToString("\n") { r -> (box.left.toInt()..box.right.toInt()).joinToString("\t") { c -> cols[c].text(st.day(day(r))) } })
