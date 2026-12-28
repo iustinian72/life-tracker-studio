@@ -16,3 +16,5 @@
 - Goals: every goal with its recent days, history and a hint when it has become easy.
 - Money: what is safe to spend today, where the month is heading, a searchable log, budgets, pots, subscriptions and net worth.
 - Journal: a calm page to write on, with search, tags and their mood, the days around it, and letters to yourself.
+- The future: every track shows where it is heading, as fog that thins where things are less certain.
+- Plans: paint the coming weeks right on the timeline and see where they lead. Keep several, compare them, and later see what really happened.

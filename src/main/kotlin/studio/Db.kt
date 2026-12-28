@@ -35,6 +35,9 @@ class Db(file: File) : AutoCloseable {
     fun flag(k: String): String? = tx { c.prepareStatement("SELECT v FROM flags WHERE k=?").use { s -> s.setString(1, k); s.executeQuery().use { if (it.next()) it.getString(1) else null } } }
     fun flag(k: String, v: String) { tx { run("INSERT OR REPLACE INTO flags VALUES(?,?)", k, v) } }
     fun themes(): List<Theme> = tx { rows("SELECT json FROM themes ORDER BY name") { it.getString(1) } }.mapNotNull { runCatching { Theme.of(JSONObject(it)) }.getOrNull() }
+    fun branches(): List<Branch> = tx { rows("SELECT json FROM branches") { it.getString(1) } }.mapNotNull { runCatching { Branch.of(JSONObject(it)) }.getOrNull() }.sortedBy { it.made }
+    fun keep(b: Branch) { tx { run("INSERT OR REPLACE INTO branches VALUES(?,?)", b.id, b.json().toString()) } }
+    fun dropBranch(id: String) { tx { run("DELETE FROM branches WHERE id=?", id) } }
     fun keep(t: Theme) { tx { run("INSERT OR REPLACE INTO themes VALUES(?,?)", t.name, t.json().toString()) } }
     override fun close() = c.close()
 }

@@ -33,6 +33,13 @@ class Desk(private val st: Store, private val scope: CoroutineScope) {
     /** The panel lying over everything, if any. */ var sheet by mutableStateOf<Sheet?>(null)
     var headers by mutableStateOf(196f)
     var wheelZooms by mutableStateOf(true)
+    var plans by mutableStateOf(Plans(st, scope)); private set
+    private var ghosts: Pair<Shelf, HashMap<String, Ahead>>? = null
+    /** Where a track is heading, worked out once per calculation. */
+    fun ahead(sh: Shelf, s: Series): Ahead { val g = ghosts?.takeIf { it.first === sh } ?: (sh to HashMap<String, Ahead>()).also { ghosts = it }; return g.second.getOrPut(s.key) { ahead(s, sh.sn) } }
+    fun reload() { plans = Plans(st, scope); pick = null; held = null; event = null; tx = null }
+    fun openPlan(id: String?) { plans.open(id); event = null; if (id != null) { sideOpen = true; pick = null; if (win.to < st.today + 15) glide(Win(st.today - 30.0, st.today + 40.0)) } }
+    fun newPlan() { page = Page.TIMELINE; openPlan(plans.new().id) }
     private var glide: Job? = null; private var aim: Win? = null
 
     val low get() = (st.snap?.e?.first ?: st.today).toDouble() - 14

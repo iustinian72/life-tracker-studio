@@ -34,7 +34,7 @@ fun Lane.shape(s: Series, t: Theme) = trace ?: if (s.trace == Trace.LINE) t.trac
     Row(Modifier.fillMaxSize()) { Column(Modifier.weight(1f).fillMaxHeight()) {
         Row(Modifier.fillMaxWidth().height(RULER)) {
             Row(Modifier.width(desk.headers.dp).fillMaxHeight().padding(start = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box { TextBtn("Tracks", Icons.Rounded.Tune) { chooser = true }; if (chooser) TrackChooser(st, desk, shelf) { chooser = false } } }
+                Box { TextBtn("Tracks", Icons.Rounded.Tune) { chooser = true }; if (chooser) TrackChooser(st, desk, shelf) { chooser = false } }; var plan by remember { mutableStateOf(false) }; Box { TextBtn("Plan", Icons.Rounded.Route) { plan = true }; if (plan) PlanMenu(desk) { plan = false } } }
             Ruler(st, desk, Modifier.weight(1f).fillMaxHeight())
         }
         Row(Modifier.fillMaxWidth()) { Box(Modifier.width(desk.headers.dp).padding(start = 12.dp, top = 5.dp)) { Txt("Events", ty.small, th.dim) }; EventStrip(st, desk, Modifier.weight(1f)) }
@@ -71,7 +71,7 @@ fun Lane.shape(s: Series, t: Theme) = trace ?: if (s.trace == Trace.LINE) t.trac
 /** Zoom, pan and select, the same on every strip of time. */
 @Composable fun Modifier.time(desk: Desk, st: Store, select: Boolean = true, scroll: ScrollState? = null, open: ((Int, Float) -> Unit)? = null): Modifier { val lane = rememberUpdatedState(open); val space = LocalSpace.current
     return pointerHoverIcon(if (select) PointerIcon(Cursor(Cursor.CROSSHAIR_CURSOR)) else PointerIcon(Cursor(Cursor.E_RESIZE_CURSOR))).pointerInput(select, scroll) { awaitPointerEventScope { var from: Double? = null; var pan: Offset? = null; var lastTap = 0L; var tapDay = -1
-        while (true) { val ev = awaitPointerEvent(); val c = ev.changes.first(); val w = desk.win; val d = dayAt(w, c.position.x, size.width.toFloat()); val day = floor(d).toInt()
+        while (true) { val ev = awaitPointerEvent(); val c = ev.changes.first(); val w = desk.win; val d = dayAt(w, c.position.x, size.width.toFloat()); val day = floor(d).toInt(); if (c.isConsumed && ev.type != PointerEventType.Exit) { from = null; pan = null; continue }
             when (ev.type) {
                 PointerEventType.Scroll -> { val s = c.scrollDelta; val k = ev.keyboardModifiers; val y = s.y
                     if (k.isShiftPressed || abs(s.x) > abs(y)) desk.look(w.pan((if (abs(s.x) > abs(y)) s.x else y) * w.days * .06))
@@ -97,10 +97,11 @@ val LocalSpace = staticCompositionLocalOf<State<Boolean>> { mutableStateOf(false
             Header(st, desk, l, s, k, Modifier.fillMaxWidth().height((l.h * k).dp).zIndex(if (drag == l.key) 1f else 0f).graphicsLayer { translationY = if (drag == l.key) off else 0f; alpha = if (drag == l.key) .85f else 1f },
                 grab = { dy, end -> val now = desk.lanes.filter { it.pin == l.pin }; val at = now.indexOfFirst { it.key == l.key }; if (end) { drag = null; off = 0f; desk.keep() } else { drag = l.key; off += dy
                     val next = now.getOrNull(at + if (off > 0) 1 else -1); if (next != null && abs(off) > next.h * k * st.density * .6f) { val all = desk.lanes.toMutableList(); val a = all.indexOfFirst { it.key == l.key }; val b = all.indexOfFirst { it.key == next.key }; all[a] = next; all[b] = desk.lanes[a]; off -= sign(off) * next.h * k * st.density; desk.arrange(all) } } }) } } }
-        Canvas(Modifier.weight(1f).height((lanes.sumOf { it.h.toDouble() } * k).dp).clipToBounds().time(desk, st, scroll = scroll) { d, y -> var h = 0f; lanes.firstOrNull { h += it.h * k * st.density; y < h }?.let { l -> S.entries.firstOrNull { "S:${it.name}" == l.key }?.let { desk.edit(d, it) } } }) { val w = desk.win; val ppd = perDay(w); val today = st.today
+        val rows = rememberUpdatedState(lanes); val room2 = rememberUpdatedState(k); val sh2 = rememberUpdatedState(shelf)
+        Canvas(Modifier.weight(1f).height((lanes.sumOf { it.h.toDouble() } * k).dp).clipToBounds().paint(desk, st, rows, room2, sh2).time(desk, st, scroll = scroll) { d, y -> var h = 0f; lanes.firstOrNull { h += it.h * k * st.density; y < h }?.let { l -> S.entries.firstOrNull { "S:${it.name}" == l.key }?.let { desk.edit(d, it) } } }) { val w = desk.win; val ppd = perDay(w); val today = st.today
             back(st, w, t, size.height); var y = 0f; val hot = desk.hover ?: desk.pick?.takeIf { it.first == it.last }?.first
             lanes.forEach { l -> val s = shelf[l.key]!!; val h = l.h * k * density; clipRect(top = y, bottom = y + h) { val o = l.over.takeIf { it.isNotEmpty() }?.let { shelf[it] }; if (o != null) series(o, w, y, h, if (o.trace == Trace.HEAT) Trace.DOTS else Trace.LINE, t.copy(glow = 0f), null, null, null, .6f, false, over(o, l, s, t))
-                series(s, w, y, h, l.shape(s, t), t, tm, ty, hot, tint = l.color(s, t)) }; y += h; drawLine(t.line.copy(alpha = .6f), Offset(0f, y - .5f), Offset(size.width, y - .5f)) }
+                series(s, w, y, h, l.shape(s, t), t, tm, ty, hot, tint = l.color(s, t)); val f = desk.ahead(shelf, s); fog(s, f, w, y, h, l.shape(s, t), t, today, tm, ty, l.color(s, t)); desk.plans.list.filter { it.shown }.forEach { b -> planned(s, b, desk.plans.led(b, s.key), w, y, h, t, b.id == desk.plans.active) } }; y += h; drawLine(t.line.copy(alpha = .6f), Offset(0f, y - .5f), Offset(size.width, y - .5f)) }
             front(desk, w, t, today, size.height)
         }
     } }
@@ -120,9 +121,9 @@ fun DrawScope.front(desk: Desk, w: Win, t: Theme, today: Int, h: Float) { val pp
 
 @Composable private fun Header(st: Store, desk: Desk, l: Lane, s: Series, k: Float, m: Modifier, grab: (Float, Boolean) -> Unit) { val t = th; val i = remember { MutableInteractionSource() }; val hot by i.collectIsHoveredAsState(); var menu by remember { mutableStateOf(false) }; val g = rememberUpdatedState(grab)
     Box(m.background(if (hot || menu) t.panel else t.panel.copy(alpha = .75f)).hoverable(i).pointerInput(Unit) { awaitPointerEventScope { while (true) { val e = awaitPointerEvent(); if (e.type == PointerEventType.Press && e.buttons.isSecondaryPressed) menu = true } } }) {
-        val d = desk.hover ?: desk.pick?.takeIf { it.first == it.last }?.first; val c = l.color(s, t); val last = s.v.indexOfLast { it.ok }; val v = if (d != null) s.at(d) else if (last >= 0) s.v[last] else Double.NaN
+        val d = desk.hover ?: desk.pick?.takeIf { it.first == it.last }?.first; val c = l.color(s, t); val last = s.v.indexOfLast { it.ok }; val soon = d != null && d > st.today; val v = if (soon) desk.plans.now?.let { desk.plans.led(it, s.key)?.invoke(d!!) }?.takeIf { it.ok } ?: st.shelf?.let { desk.ahead(it, s).mean(d!!) } ?: Double.NaN else if (d != null) s.at(d) else if (last >= 0) s.v[last] else Double.NaN
         Box(Modifier.width(3.dp).fillMaxHeight().background(c))
-        val value = s.show(v) + if (d != null) when (s.met(d)) { true -> "  \u2713"; else -> "" } else ""
+        val value = (if (soon && v.ok) "~ " else "") + s.show(v) + if (d != null) when (s.met(d)) { true -> "  \u2713"; else -> "" } else ""
         if (l.h * k < 42) Row(Modifier.fillMaxSize().padding(start = 12.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) { Txt(s.label, ty.label, max = 1, m = Modifier.weight(1f)); if (!hot) Txt(value, ty.label, c, max = 1) }
         else Column(Modifier.fillMaxSize().padding(start = 12.dp, end = 8.dp), Arrangement.Center) { Txt(s.label, ty.label, t.dim, max = 1); Txt(value, if (l.h * k >= 88) ty.big else ty.head, c, max = 1) }
         if (hot || menu) Row(Modifier.align(Alignment.CenterEnd).padding(end = 4.dp).background(t.panel), verticalAlignment = Alignment.CenterVertically) {
@@ -171,3 +172,13 @@ private fun over(o: Series, l: Lane, s: Series, t: Theme) = t.cat(o.cat).let { i
             drawRoundRect(t.accent, Offset(a, .5f), Size(max(3f, b - a), size.height - 1), CornerRadius(min(t.corner, 8f)), Stroke(1.5f)); listOf(a, b).forEach { drawRoundRect(t.accent, Offset(it - 2, size.height * .3f), Size(4f, size.height * .4f), CornerRadius(2f)) }
         }
     } }
+
+/** Painting the future: while a plan is open, dragging to the right of now sets values instead of selecting days. */
+private fun Modifier.paint(desk: Desk, st: Store, lanes: State<List<Lane>>, k: State<Float>, shelf: State<Shelf>) = pointerInput(Unit) { awaitPointerEventScope { var lane: Lane? = null; var top = 0f; var last: Pair<Int, Double>? = null
+    while (true) { val ev = awaitPointerEvent(PointerEventPass.Initial); val c = ev.changes.first(); val b = desk.plans.now; val d = floor(dayAt(desk.win, c.position.x, size.width.toFloat())).toInt(); val from = max(b?.made ?: 0, st.today)
+        if (ev.type == PointerEventType.Press && b != null && ev.buttons.isPrimaryPressed && !ev.keyboardModifiers.isShiftPressed && d > from) { var y = 0f; lane = lanes.value.firstOrNull { l -> val hh = l.h * k.value * density; if (c.position.y < y + hh) { top = y; true } else { y += hh; false } }?.takeIf { l -> PLANNABLE.any { "S:${it.name}" == l.key } }; last = null }
+        val l = lane; val s = l?.let { shelf.value[it.key] }
+        if (l != null && s != null && b != null && c.pressed && (ev.type == PointerEventType.Press || ev.type == PointerEventType.Move)) { val h = l.h * k.value * density; val pad = min(h * .12f, 8 * density); val key = S.entries.first { "S:${it.name}" == l.key }; val raw = s.lo + (1 - (c.position.y - top - pad) / (h - 2 * pad)).coerceIn(0f, 1f) * (s.hi - s.lo); val step = stepOf(key); val v = ((raw / step).roundToLong() * step).coerceIn(s.lo, s.hi); val day = d.coerceIn(from + 1, b.made + 170); val was = last
+            var n: Branch = b; if (ev.keyboardModifiers.isAltPressed) for (q in min(was?.first ?: day, day)..max(was?.first ?: day, day)) n = n.put(q, key, null) else if (was == null || was.first == day) n = n.put(day, key, v) else for (q in min(was.first, day)..max(was.first, day)) n = n.put(q, key, was.second + (v - was.second) * (q - was.first) / (day - was.first))
+            if (n != b) desk.plans.put(n); last = day to v; desk.hover = day; c.consume() }
+        if (ev.type == PointerEventType.Release && lane != null) { lane = null; last = null; c.consume() } } } }
