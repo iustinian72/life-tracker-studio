@@ -44,7 +44,7 @@ fun Lane.shape(s: Series, t: Theme) = trace ?: if (s.trace == Trace.LINE) t.trac
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) { val need = rest.sumOf { it.h.toDouble() }.toFloat() * th.dense; val room = if (need > 0) (maxHeight.value / need).coerceIn(1f, 1.9f) else 1f
             if (lanes.isEmpty()) Box(Modifier.fillMaxSize(), Alignment.Center) { Column(horizontalAlignment = Alignment.CenterHorizontally) { Txt("No tracks", ty.head); Txt("Choose what to see on the timeline.", c = th.dim); TextBtn("Choose tracks", Icons.Rounded.Tune) { chooser = true } } }
             Box(Modifier.fillMaxSize().verticalScroll(scroll)) { Lanes(st, desk, shelf, rest, Modifier, scroll, room) }
-            if (scroll.maxValue > 0) VerticalScrollbar(rememberScrollbarAdapter(scroll), Modifier.align(Alignment.CenterEnd).fillMaxHeight(), style = bar())
+            if (scroll.maxValue > 4) VerticalScrollbar(rememberScrollbarAdapter(scroll), Modifier.align(Alignment.CenterEnd).fillMaxHeight(), style = bar())
         }
         Overview(st, desk, shelf)
     }
