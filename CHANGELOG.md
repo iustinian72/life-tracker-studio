@@ -22,5 +22,6 @@
 - Charts: a matrix of every pair of stats, calendars of whole years, a sleep clock with social jetlag, and how values spread.
 - Terrain: your year as land you can turn, and money flow: where it came from and where it went.
 - Themes: 8 for the desktop, 40 from your phone, and an editor for every colour, font, shape and effect. Use your own picture, grow a theme from one colour, share it as a file, or let it change with the hour or the season.
+- Layouts: six ready-made sets of tracks and as many of your own as you like, with their theme.
 - Achievements: all 524, shared with your phone, with progress, search and a mark on the day you earned them.
 - Alerts: all 24 rules, each leading to the days it is about. New: lasting changes, unusual days, and a warning when gaps in the log make averages look too good.

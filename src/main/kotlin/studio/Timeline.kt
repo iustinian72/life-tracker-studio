@@ -34,7 +34,7 @@ fun Lane.shape(s: Series, t: Theme) = trace ?: if (s.trace == Trace.LINE) t.trac
     Row(Modifier.fillMaxSize()) { Column(Modifier.weight(1f).fillMaxHeight()) {
         Row(Modifier.fillMaxWidth().height(RULER)) {
             Row(Modifier.width(desk.headers.dp).fillMaxHeight().padding(start = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box { TextBtn("Tracks", Icons.Rounded.Tune) { chooser = true }; if (chooser) TrackChooser(st, desk, shelf) { chooser = false } }; var plan by remember { mutableStateOf(false) }; Box { TextBtn("Plan", Icons.Rounded.Route) { plan = true }; if (plan) PlanMenu(desk) { plan = false } } }
+                Box { TextBtn("Tracks", Icons.Rounded.Tune) { chooser = true }; if (chooser) TrackChooser(st, desk, shelf) { chooser = false } }; var plan by remember { mutableStateOf(false) }; Box { TextBtn("Plan", Icons.Rounded.Route) { plan = true }; if (plan) PlanMenu(desk) { plan = false } }; var more by remember { mutableStateOf(false) }; if (desk.headers > 185) Box { IconBtn(Icons.Rounded.Bookmarks, "Layouts", size = 28.dp) { more = true }; if (more) LayoutMenu(st, desk) { more = false } } }
             Ruler(st, desk, Modifier.weight(1f).fillMaxHeight())
         }
         Row(Modifier.fillMaxWidth()) { Box(Modifier.width(desk.headers.dp).padding(start = 12.dp, top = 5.dp)) { Txt("Events", ty.small, th.dim) }; EventStrip(st, desk, Modifier.weight(1f)) }

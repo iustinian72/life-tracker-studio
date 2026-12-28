@@ -47,6 +47,7 @@ fun commands(q0: String, st: Store, desk: Desk): List<Cmd> { val a = st.data; va
     listOf(Cmd("New plan", "Paint the coming weeks", Icons.Rounded.Route) { desk.newPlan() }, Cmd("New event", "From the selected days", Icons.Rounded.EventNote) { desk.page = Page.TIMELINE; desk.newEvent(desk.pick ?: st.today..st.today) }, Cmd("Show everything", "Timeline", Icons.Rounded.ZoomOutMap) { desk.page = Page.TIMELINE; desk.all() }, Cmd("Last 30 days", "Timeline", Icons.Rounded.DateRange) { desk.page = Page.TIMELINE; desk.recent(30) },
         Cmd("Keys and mouse", "F1", Icons.Rounded.Keyboard) { desk.sheet = Sheet.KEYS }, Cmd(if (st.demo) "Close sample data" else "Show sample data", "Never mixes with yours", Icons.Rounded.Science) { st.showSample(!st.demo) }, Cmd("Undo", "Ctrl + Z", Icons.AutoMirrored.Rounded.Undo) { st.undo() }, Cmd("Redo", "Ctrl + Y", Icons.AutoMirrored.Rounded.Redo) { st.redo() }).forEach { add(2, it) }
     st.snap?.w?.open?.forEach { a -> add(1, Cmd(a.detail!!, "Alert, ${a.name}", Icons.Rounded.NotificationsActive) { see(a, st, desk) }) }
+    (READY + desk.layouts).forEach { l -> add(2, Cmd("Layout ${l.name}", "Timeline", Icons.Rounded.Bookmarks) { desk.use(l) }) }
     desk.plans.list.forEach { b -> add(3, Cmd(b.name, "Plan", Icons.Rounded.Route) { desk.page = Page.TIMELINE; desk.openPlan(b.id) }) }
     return out.sortedByDescending { it.first }.map { it.second }.distinctBy { it.text to it.note }.take(9) }
 private fun f(x: DayField, v: String) = x.wrong(v) == null && x.read(v) != null
