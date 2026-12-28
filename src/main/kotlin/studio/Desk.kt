@@ -15,12 +15,14 @@ data class Lane(val key: String, val h: Float = 54f, val trace: Trace? = null, v
 }
 val LANES = listOf(Lane("S:LIFE", 104f, pin = true), Lane("S:SLEEP"), Lane("S:STEPS"), Lane("S:STUDY"), Lane("S:PROD"), Lane("S:MOOD"), Lane("S:SCREEN"), Lane("S:HABITN"), Lane("S:SPENT"))
 
+enum class Wheel(val label: String) { ZOOM("Zooms"), SIDE("Moves sideways"), TRACKS("Scrolls the tracks") }
 enum class Sheet { KEYS, COMMAND, NEWS, REVIEW }
 
 /** What you are looking at: the page, the stretch of time, the selection. Shared by every page, kept between starts. */
 class Desk(private val st: Store, private val scope: CoroutineScope) {
     var page by mutableStateOf(Page.TODAY)
     /** Counts up when there is something to celebrate. */ var party by mutableStateOf(0)
+    /** The achievement whose details are open. */ var feat by mutableStateOf<Feat?>(null)
     /** The big picture on Today draws itself once each time the app opens. */ var greeted = false
     var lanes by mutableStateOf(LANES); private set
     var win by mutableStateOf(Win(0.0, 1.0)); private set
@@ -44,7 +46,7 @@ class Desk(private val st: Store, private val scope: CoroutineScope) {
     /** The side panel, the same way. */ val panel get() = minOf(side * st.theme.tall.coerceAtMost(1.25f), space * .4f)
     /** Marks for unusual days and lasting changes on the tracks. */ var marks by mutableStateOf(true)
     /** The calculation whose unusual days are ready to draw. */ var found by mutableStateOf<Shelf?>(null)
-    var wheelZooms by mutableStateOf(true)
+    /** What the mouse wheel does over the timeline. */ var wheel by mutableStateOf(Wheel.ZOOM)
     var plans by mutableStateOf(Plans(st, scope)); private set
     private var ghosts: Pair<Shelf, HashMap<String, Ahead>>? = null
     /** Where a track is heading, worked out once per calculation. */
@@ -57,8 +59,8 @@ class Desk(private val st: Store, private val scope: CoroutineScope) {
     val low get() = (st.snap?.e?.first ?: st.today).toDouble() - 14
     val high get() = st.today + 1 + 366.0
 
-    init { runCatching { st.flag("desk")?.let { val o = JSONObject(it); o.optJSONArray("lanes")?.let { a -> lanes = (0 until a.length()).map { i -> Lane.of(a.getJSONObject(i)) }.distinctBy { l -> l.key } }; headers = o.optDouble("headers", 196.0).toFloat().coerceIn(120f, 360f); wheelZooms = o.optBoolean("wheel", true); marks = o.optBoolean("marks", true); side = o.optDouble("side", 320.0).toFloat().coerceIn(260f, 560f); sideOpen = o.optBoolean("open", true); o.optJSONArray("cals")?.let { a -> calendars = (0 until a.length()).map { i -> a.getString(i) } }; page = Page.entries.firstOrNull { p -> p.name == o.optString("page") } ?: Page.TODAY } }; recent(120) }
-    fun keep() { st.flag("desk", JSONObject().put("lanes", JSONArray(lanes.map { it.json() })).put("headers", headers.toDouble()).put("wheel", wheelZooms).put("marks", marks).put("side", side.toDouble()).put("open", sideOpen).put("cals", JSONArray(calendars)).put("page", page.name).toString()) }
+    init { runCatching { st.flag("desk")?.let { val o = JSONObject(it); o.optJSONArray("lanes")?.let { a -> lanes = (0 until a.length()).map { i -> Lane.of(a.getJSONObject(i)) }.distinctBy { l -> l.key } }; headers = o.optDouble("headers", 196.0).toFloat().coerceIn(120f, 360f); wheel = Wheel.entries.firstOrNull { it.name == o.optString("wheel") } ?: if (o.opt("wheel") == false) Wheel.TRACKS else Wheel.ZOOM; marks = o.optBoolean("marks", true); side = o.optDouble("side", 320.0).toFloat().coerceIn(260f, 560f); sideOpen = o.optBoolean("open", true); o.optJSONArray("cals")?.let { a -> calendars = (0 until a.length()).map { i -> a.getString(i) } }; page = Page.entries.firstOrNull { p -> p.name == o.optString("page") } ?: Page.TODAY } }; recent(120) }
+    fun keep() { st.flag("desk", JSONObject().put("lanes", JSONArray(lanes.map { it.json() })).put("headers", headers.toDouble()).put("wheel", wheel.name).put("marks", marks).put("side", side.toDouble()).put("open", sideOpen).put("cals", JSONArray(calendars)).put("page", page.name).toString()) }
 
     fun look(w: Win) { glide?.cancel(); aim = null; win = w.fit(low, high) }
     /** Moves there smoothly. Several quick steps add up instead of fighting each other. */

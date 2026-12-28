@@ -73,8 +73,8 @@ class Type(t: Theme) {
     private fun family(n: String) = FontFamily(listOf(FontWeight.Normal, FontWeight.SemiBold, FontWeight.Bold).map { SystemFont(n, it) })
     private val read = family(t.font); private val sign = family(t.signs); private val k = t.text
     private fun st(f: FontFamily, s: Float, w: FontWeight, h: Float) = TextStyle(fontFamily = f, fontSize = (s * k).sp, lineHeight = (s * h * k).sp, fontWeight = w, fontFeatureSettings = "tnum")
-    val big = st(sign, 34f, FontWeight.Bold, 1.1f); val head = st(sign, 18f, FontWeight.Bold, 1.25f); val label = st(sign, 13.5f, FontWeight.SemiBold, 1.3f); val num = st(sign, 14f, FontWeight.Bold, 1.3f)
-    val body = st(read, 14f, FontWeight.Normal, 1.45f); val small = st(read, 12f, FontWeight.Normal, 1.35f); val tiny = st(read, 10f, FontWeight.Normal, 1.4f)
+    val big = st(sign, 34f, FontWeight.Bold, 1.1f); val head = st(sign, 20f, FontWeight.Bold, 1.25f); /** Names of cards. */ val title = st(sign, 17f, FontWeight.Bold, 1.25f); val label = st(sign, 14.5f, FontWeight.SemiBold, 1.3f); val num = st(sign, 15f, FontWeight.Bold, 1.3f)
+    val body = st(read, 15f, FontWeight.Normal, 1.45f); val small = st(read, 13.5f, FontWeight.Normal, 1.35f); /** Only for the edges of charts. */ val tiny = st(read, 12f, FontWeight.Normal, 1.3f)
 }
 val LocalTheme = staticCompositionLocalOf { PRESETS[0] }
 val LocalType = staticCompositionLocalOf { Type(PRESETS[0]) }

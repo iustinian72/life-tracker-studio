@@ -77,7 +77,7 @@ fun Lane.shape(s: Series, t: Theme) = trace ?: if (s.trace == Trace.LINE) t.trac
             when (ev.type) {
                 PointerEventType.Scroll -> { val s = c.scrollDelta; val k = ev.keyboardModifiers; val y = s.y
                     if (k.isShiftPressed || abs(s.x) > abs(y)) desk.look(w.pan((if (abs(s.x) > abs(y)) s.x else y) * w.days * .06))
-                    else if (desk.wheelZooms != k.isCtrlPressed) desk.zoomBy(1.18.pow(y.toDouble()), d, smooth = abs(y) >= 1)
+                    else if (desk.wheel == Wheel.SIDE && !k.isCtrlPressed) desk.look(w.pan(y * w.days * .06)) else if ((desk.wheel == Wheel.TRACKS) == k.isCtrlPressed) desk.zoomBy(1.18.pow(y.toDouble()), d, smooth = abs(y) >= 1)
                     else scroll?.dispatchRawDelta(y * 48.dp.toPx()); c.consume() }
                 PointerEventType.Press -> if (ev.buttons.isPrimaryPressed && select && !space.value) { from = d
                         if (ev.keyboardModifiers.isShiftPressed && desk.pick != null) { val p = desk.pick!!; desk.pick = min(p.first, day)..max(p.last, day) }
@@ -170,13 +170,15 @@ private fun over(o: Series, l: Lane, s: Series, t: Theme) = t.cat(o.cat).let { i
                 when (ev.type) { PointerEventType.Press -> { mode = if (abs(d - w.from) < edge) 1 else if (abs(d - w.to) < edge) 2 else 3; if (mode == 3 && (d < w.from || d > w.to)) desk.glide(w.pan(d - (w.from + w.to) / 2)); c.consume() }
                     PointerEventType.Move -> if (c.pressed && mode > 0) { val dx = (c.position.x - c.previousPosition.x) * all.days / size.width; desk.look(when (mode) { 1 -> Win(min(w.from + dx, w.to - 1), w.to); 2 -> Win(w.from, max(w.to + dx, w.from + 1)); else -> w.pan(dx) }); c.consume() }
                     PointerEventType.Release -> mode = 0
-                    PointerEventType.Scroll -> desk.zoomBy(1.18.pow(c.scrollDelta.y.toDouble()), smooth = true) } } } }) {
+                    PointerEventType.Scroll -> { val q = c.scrollDelta; if (abs(q.x) > abs(q.y) || desk.wheel == Wheel.SIDE) desk.look(w.pan((if (abs(q.x) > abs(q.y)) q.x else q.y) * w.days * .06)) else desk.zoomBy(1.18.pow(q.y.toDouble()), smooth = true) } } } } }) {
             val all = Win(desk.low, max(st.today + 1.0, desk.win.to)); val w = desk.win
             series(s, all, 0f, size.height, Trace.AREA, t.copy(glow = 0f, stroke = 1f), null, null, goal = false, alpha = .7f)
             ticks(all, perDay(all), density * t.text).second.forEach { drawLine(t.line, Offset(x(all, it.day.toDouble()), 0f), Offset(x(all, it.day.toDouble()), size.height)); word(tm, it.text, ty.small, t.dim, x(all, it.day.toDouble()) + 5, 1f) }
             val a = x(all, w.from); val b = x(all, w.to); drawRect(t.panel.copy(alpha = .62f), Offset.Zero, Size(max(0f, a), size.height)); drawRect(t.panel.copy(alpha = .62f), Offset(b, 0f), Size(max(0f, size.width - b), size.height))
             drawRoundRect(t.accent, Offset(a, .5f), Size(max(3f, b - a), size.height - 1), CornerRadius(min(t.corner, 8f)), Stroke(1.5f)); listOf(a, b).forEach { drawRoundRect(t.accent, Offset(it - 2, size.height * .3f), Size(4f, size.height * .4f), CornerRadius(2f)) }
         }
+        Row(Modifier.fillMaxHeight().padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) { IconBtn(Icons.Rounded.ChevronLeft, "Earlier (Page Up)", size = 34.dp) { desk.panBy(-.6) }; IconBtn(Icons.Rounded.ChevronRight, "Later (Page Down)", size = 34.dp) { desk.panBy(.6) }
+            IconBtn(when (desk.wheel) { Wheel.ZOOM -> Icons.Rounded.ZoomIn; Wheel.SIDE -> Icons.Rounded.SwapHoriz; Wheel.TRACKS -> Icons.Rounded.SwapVert }, "The mouse wheel ${desk.wheel.label.lowercase()}. Click to change", size = 34.dp, tint = t.accent) { desk.wheel = Wheel.entries[(desk.wheel.ordinal + 1) % 3]; desk.keep() } }
     } }
 
 /** Painting the future: while a plan is open, dragging to the right of now sets values instead of selecting days. */
