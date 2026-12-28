@@ -46,6 +46,7 @@ class Shelf(val sn: Snap) {
         (if (sn.data.on(Cat.HABITS)) (0 until HABIT_SLOTS).filter { e.habitNames[it].lastOrNull()?.isNotBlank() == true }.map { "H:$it" } else emptyList()) +
         (if (sn.data.on(Cat.FIN)) sn.money.exp.map { it.category }.filter { it.isNotBlank() }.distinct().sorted().map { "C:$it" } else emptyList()) }
     operator fun get(k: String): Series? = synchronized(made) { made.getOrPut(k) { runCatching { make(k) }.getOrNull() } }
+    val finds by lazy { Finds(e) }
     fun of(s: S) = get("S:${s.name}")!!
     private fun make(k: String): Series? { val id = k.drop(2)
         return when (k.take(2)) {

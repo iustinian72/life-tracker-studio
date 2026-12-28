@@ -21,3 +21,4 @@
 - Patterns: a living map of which stats move together, on the same day or the day after. It says which links are solid and which may be luck, and shows the days behind each one.
 - Charts: a matrix of every pair of stats, calendars of whole years, a sleep clock with social jetlag, and how values spread.
 - Terrain: your year as land you can turn, and money flow: where it came from and where it went.
+- Alerts: all 24 rules, each leading to the days it is about. New: lasting changes, unusual days, and a warning when gaps in the log make averages look too good.
