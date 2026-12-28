@@ -96,7 +96,8 @@ val LocalSpace = staticCompositionLocalOf<State<Boolean>> { mutableStateOf(false
                     val next = now.getOrNull(at + if (off > 0) 1 else -1); if (next != null && abs(off) > next.h * k * st.density * .6f) { val all = desk.lanes.toMutableList(); val a = all.indexOfFirst { it.key == l.key }; val b = all.indexOfFirst { it.key == next.key }; all[a] = next; all[b] = desk.lanes[a]; off -= sign(off) * next.h * k * st.density; desk.arrange(all) } } }) } } }
         Canvas(Modifier.weight(1f).height((lanes.sumOf { it.h.toDouble() } * k).dp).clipToBounds().time(desk, st, scroll = scroll)) { val w = desk.win; val ppd = perDay(w); val today = st.today
             back(st, w, t, size.height); var y = 0f; val hot = desk.hover ?: desk.pick?.takeIf { it.first == it.last }?.first
-            lanes.forEach { l -> val s = shelf[l.key]!!; val h = l.h * k * density; clipRect(top = y, bottom = y + h) { series(s, w, y, h, l.shape(s, t), t, tm, ty, hot) }; y += h; drawLine(t.line.copy(alpha = .6f), Offset(0f, y - .5f), Offset(size.width, y - .5f)) }
+            lanes.forEach { l -> val s = shelf[l.key]!!; val h = l.h * k * density; clipRect(top = y, bottom = y + h) { val o = l.over.takeIf { it.isNotEmpty() }?.let { shelf[it] }; if (o != null) series(o, w, y, h, if (o.trace == Trace.HEAT) Trace.DOTS else Trace.LINE, t.copy(glow = 0f), null, null, null, .6f, false, over(o, l, s, t))
+                series(s, w, y, h, l.shape(s, t), t, tm, ty, hot, tint = l.color(s, t)) }; y += h; drawLine(t.line.copy(alpha = .6f), Offset(0f, y - .5f), Offset(size.width, y - .5f)) }
             front(desk, w, t, today, size.height)
         }
     } }
@@ -115,32 +116,39 @@ fun DrawScope.front(desk: Desk, w: Win, t: Theme, today: Int, h: Float) { val pp
 
 @Composable private fun Header(st: Store, desk: Desk, l: Lane, s: Series, k: Float, m: Modifier, grab: (Float, Boolean) -> Unit) { val t = th; val i = remember { MutableInteractionSource() }; val hot by i.collectIsHoveredAsState(); var menu by remember { mutableStateOf(false) }; val g = rememberUpdatedState(grab)
     Box(m.background(if (hot || menu) t.panel else t.panel.copy(alpha = .75f)).hoverable(i).pointerInput(Unit) { awaitPointerEventScope { while (true) { val e = awaitPointerEvent(); if (e.type == PointerEventType.Press && e.buttons.isSecondaryPressed) menu = true } } }) {
-        val d = desk.hover ?: desk.pick?.takeIf { it.first == it.last }?.first; val c = t.cat(s.cat); val last = s.v.indexOfLast { it.ok }; val v = if (d != null) s.at(d) else if (last >= 0) s.v[last] else Double.NaN
+        val d = desk.hover ?: desk.pick?.takeIf { it.first == it.last }?.first; val c = l.color(s, t); val last = s.v.indexOfLast { it.ok }; val v = if (d != null) s.at(d) else if (last >= 0) s.v[last] else Double.NaN
         Box(Modifier.width(3.dp).fillMaxHeight().background(c))
         val value = s.show(v) + if (d != null) when (s.met(d)) { true -> "  \u2713"; else -> "" } else ""
         if (l.h * k < 42) Row(Modifier.fillMaxSize().padding(start = 12.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) { Txt(s.label, ty.label, max = 1, m = Modifier.weight(1f)); if (!hot) Txt(value, ty.label, c, max = 1) }
         else Column(Modifier.fillMaxSize().padding(start = 12.dp, end = 8.dp), Arrangement.Center) { Txt(s.label, ty.label, t.dim, max = 1); Txt(value, if (l.h * k >= 88) ty.big else ty.head, c, max = 1) }
         if (hot || menu) Row(Modifier.align(Alignment.CenterEnd).padding(end = 4.dp).background(t.panel), verticalAlignment = Alignment.CenterVertically) {
-            Box { IconBtn(TRACE_ICON.getValue(l.shape(s, t)), "Track options for ${s.label}", size = 26.dp) { menu = true }; if (menu) LaneMenu(desk, l, s) { menu = false } }
+            Box { IconBtn(TRACE_ICON.getValue(l.shape(s, t)), "Track options for ${s.label}", size = 26.dp) { menu = true }; if (menu) LaneMenu(st, desk, l, s) { menu = false } }
             Box(Modifier.size(22.dp, 26.dp).pointerHoverIcon(PointerIcon(Cursor(Cursor.MOVE_CURSOR))).pointerInput(Unit) { detectDragGestures(onDragEnd = { g.value(0f, true) }, onDragCancel = { g.value(0f, true) }) { ch, o -> ch.consume(); g.value(o.y, false) } }, Alignment.Center) { Ico(Icons.Rounded.DragIndicator) } }
         Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(5.dp).pointerHoverIcon(PointerIcon(Cursor(Cursor.S_RESIZE_CURSOR))).pointerInput(l.key) { detectDragGestures(onDragEnd = { desk.keep() }) { ch, o -> ch.consume(); desk.lane(l.key) { it.copy(h = (it.h + o.y / density / k).coerceIn(24f, 400f)) } } })
         Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(1.dp).background(t.line.copy(alpha = .6f)))
         Box(Modifier.align(Alignment.CenterEnd).width(4.dp).fillMaxHeight().pointerHoverIcon(PointerIcon(Cursor(Cursor.E_RESIZE_CURSOR))).pointerInput(Unit) { detectDragGestures(onDragEnd = { desk.keep() }) { ch, o -> ch.consume(); desk.headers = (desk.headers + o.x / density).coerceIn(120f, 360f) } })
     } }
 
-@Composable private fun LaneMenu(desk: Desk, l: Lane, s: Series, close: () -> Unit) = Pop(close) { Column(Modifier.width(190.dp)) {
+/** The colour of a track laid over another: its own, or ink when both would look the same. */
+private fun over(o: Series, l: Lane, s: Series, t: Theme) = t.cat(o.cat).let { if (it == l.color(s, t)) t.ink else it }
+@Composable private fun LaneMenu(st: Store, desk: Desk, l: Lane, s: Series, close: () -> Unit) = Pop(close) { var more by remember { mutableStateOf(false) }; val shelf = st.shelf; if (more && shelf != null) Chooser(shelf, "Lay a track over ${s.label}", { it == l.over }, l.over.isNotEmpty()) { k -> desk.lane(l.key) { it.copy(over = if (it.over == k) "" else k) }; close() } else Column(Modifier.width(210.dp)) {
     Txt(s.label, ty.label, m = Modifier.padding(10.dp, 6.dp)); Trace.entries.forEach { r -> Pick(TRACE_NAME.getValue(r), TRACE_ICON.getValue(r), l.shape(s, th) == r) { desk.lane(l.key) { it.copy(trace = r) }; close() } }
     Rule(); Row(Modifier.padding(horizontal = 6.dp), Arrangement.spacedBy(2.dp)) { listOf("Small" to 34f, "Medium" to 54f, "Large" to 104f).forEach { (n, h) -> TextBtn(n) { desk.lane(l.key) { it.copy(h = h) }; close() } } }
-    Rule(); Pick(if (l.pin) "Unpin" else "Pin to the top", Icons.Rounded.PushPin, l.pin) { desk.lane(l.key) { it.copy(pin = !it.pin) }; close() }; Pick("Hide track", Icons.Rounded.VisibilityOff) { desk.toggle(l.key); close() } } }
+    Row(Modifier.padding(10.dp, 6.dp), Arrangement.spacedBy(6.dp)) { th.cats.forEachIndexed { i, c -> Box(Modifier.size(20.dp).background(c, CircleShape).border(2.dp, if (l.tint == i) th.ink else Color.Transparent, CircleShape).press("${Cat.entries[i].label} colour", shape = CircleShape) { desk.lane(l.key) { it.copy(tint = if (it.tint == i) -1 else i) } }) } }
+    Rule(); Pick(if (l.over.isEmpty()) "Lay another track over it" else "Over it: ${shelf?.get(l.over)?.label ?: ""}", Icons.Rounded.Layers, l.over.isNotEmpty()) { more = true }
+    Pick("Move up", Icons.Rounded.KeyboardArrowUp) { desk.move(l.key, -1) }; Pick("Move down", Icons.Rounded.KeyboardArrowDown) { desk.move(l.key, 1) }
+    Pick(if (l.pin) "Unpin" else "Pin to the top", Icons.Rounded.PushPin, l.pin) { desk.lane(l.key) { it.copy(pin = !it.pin) }; close() }; Pick("Hide track", Icons.Rounded.VisibilityOff) { desk.toggle(l.key); close() } } }
 
-@Composable private fun TrackChooser(st: Store, desk: Desk, shelf: Shelf, close: () -> Unit) = Pop(close) { var q by remember { mutableStateOf("") }; val scroll = rememberScrollState()
-    Column(Modifier.width(290.dp).heightIn(max = 520.dp)) { Search(q, "Find a track", Modifier.padding(6.dp)) { q = it }
-        Box(Modifier.weight(1f, false)) { Column(Modifier.verticalScroll(scroll).padding(end = 8.dp)) { var head: String? = null
-            shelf.keys.mapNotNull { shelf[it] }.filter { q.isBlank() || it.label.contains(q.trim(), true) || it.cat?.label?.contains(q.trim(), true) == true }.sortedBy { it.cat?.ordinal ?: -1 }.forEach { s ->
-                val h = s.cat?.label ?: "Everything together"; if (h != head) { head = h; Txt(h, ty.small, th.dim, Modifier.padding(start = 10.dp, top = 10.dp, bottom = 2.dp)) }
-                val on = desk.lanes.any { it.key == s.key }; Row(Modifier.fillMaxWidth().press { desk.toggle(s.key) }.padding(10.dp, 5.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) { Tickbox(on, th.cat(s.cat)); Txt(s.label, max = 1) } } }
+/** The list of everything that can be a track, with a search. */
+@Composable fun Chooser(shelf: Shelf, hint: String, on: (String) -> Boolean, clear: Boolean = false, foot: @Composable () -> Unit = {}, f: (String) -> Unit) { var q by remember { mutableStateOf("") }; val scroll = rememberScrollState()
+    Column(Modifier.width(290.dp).heightIn(max = 520.dp)) { Search(q, hint, Modifier.padding(6.dp)) { q = it }; if (clear) Txt("Choose it again to take it off.", ty.small, th.dim, Modifier.padding(horizontal = 10.dp))
+        Box(Modifier.weight(1f, false)) { Column(Modifier.verticalScroll(scroll).padding(end = 8.dp)) { var head: String? = null; val l = shelf.keys.mapNotNull { shelf[it] }.filter { q.isBlank() || it.label.contains(q.trim(), true) || it.cat?.label?.contains(q.trim(), true) == true }.sortedBy { it.cat?.ordinal ?: -1 }
+            if (l.isEmpty()) Txt("Nothing is called that.", c = th.dim, m = Modifier.padding(10.dp))
+            l.forEach { s -> val h = s.cat?.label ?: "Everything together"; if (h != head) { head = h; Txt(h, ty.small, th.dim, Modifier.padding(start = 10.dp, top = 10.dp, bottom = 2.dp)) }
+                Row(Modifier.fillMaxWidth().press { f(s.key) }.padding(10.dp, 5.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) { Tickbox(on(s.key), th.cat(s.cat)); Txt(s.label, max = 1) } } }
             VerticalScrollbar(rememberScrollbarAdapter(scroll), Modifier.align(Alignment.CenterEnd).fillMaxHeight(), style = bar()) }
-        Rule(); TextBtn("Back to the usual tracks", Icons.Rounded.RestartAlt) { desk.arrange(LANES); close() } } }
+        foot() } }
+@Composable private fun TrackChooser(st: Store, desk: Desk, shelf: Shelf, close: () -> Unit) = Pop(close) { Chooser(shelf, "Find a track", { k -> desk.lanes.any { it.key == k } }, foot = { Rule(); TextBtn("Back to the usual tracks", Icons.Rounded.RestartAlt) { desk.arrange(LANES); close() } }) { desk.toggle(it) } }
 
 /** Everything there is, with the visible part marked. Drag the window, its edges, or click anywhere. */
 @Composable private fun Overview(st: Store, desk: Desk, shelf: Shelf) { val t = th; val ty = ty; val tm = rememberTextMeasurer(64); val s = shelf.of(S.LIFE)
