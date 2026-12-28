@@ -137,4 +137,6 @@ The timeline comes before the phone link so there is something to use early; unt
 
 ## 10. Building beside the phone app
 
-`.phone` holds a frozen copy of the phone's engine, sync and tests (commit c050739, Android 1.13). While it exists, the desktop is built from it. Delete it to build from `../Life Tracker App` again. Android 1.14 raises the sync version to 2 and adds pieces `wish/` and `owe/`, transaction types Transfer, Withdraw and Adjust, and new fields for subscriptions.
+`.phone` holds a frozen copy of the phone's engine, sync and tests (commit 1e2794b, Android 1.14.1, sync version 2). While it exists, the desktop is built from it. Delete it to build from `../Life Tracker App` again. To move to a newer phone version: replace it with `git archive`, compile, then look for places that treat money entries by type (`Tx.signed` and `Tx.place` in `MoneyPlan.kt` say what each means).
+
+Only one side writes payments that log themselves: the phone when one is connected, else the PC (`Store.renew`).
