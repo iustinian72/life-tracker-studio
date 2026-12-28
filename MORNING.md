@@ -1,12 +1,21 @@
-# Life Tracker Studio 2.2.0
+# Life Tracker Studio 3.0.0
 
-28 December 2026. Built from the code of **Android 1.15**. 212 tests pass. The phone app's folder was only read.
+28 December 2026. Built from the code of **Android 1.15**. 220 tests pass. The phone app's folder was only read.
 
 ## What you have
-- `release/Life-Tracker-Studio-Setup-2.2.0.exe`: the installer. For your user only, no administrator needed. It updates older versions.
-- `release/Life-Tracker-Studio-2.2.0-portable.zip`: the same without installing.
+- `release/Life-Tracker-Studio-Setup-3.0.0.exe`: the installer. For your user only, no administrator needed. It updates older versions.
+- `release/Life-Tracker-Studio-3.0.0-portable.zip`: the same without installing.
 
 It syncs with **Android 1.14 or newer**.
+
+## New in 3.0.0
+- **Today's conclusion**: one simple link from your own days, as a dot chart. A new one each day.
+- **Log** has its own page: big values, quick buttons, and the score following along.
+- **Money log**: a month at a time, by day, next to a ring of where it went. Type `35 lunch` and press Enter.
+- **Money charts**: rings for categories, needs and wants, cards and income, months, weekdays, a year in squares, small purchases, the biggest ones and what brought joy.
+- **PC time**: the hours and programs of this PC, once you switch it on. Program names stay in one file here and are never synced.
+- **Focus timer**: its minutes are added to your study time.
+- **The icon by the clock**: left click for a small panel (mood, water, habits, purchases, focus), right click for a menu with Start with Windows, an evening question and more. The panel can stay on the desktop.
 
 ## New since 1.2.0
 - **Today**, a new first page: your year as a wheel of 365 rays, story cards about you, habits to tick, tomorrow's forecast, every category against last week, streaks, money and achievements.
@@ -27,7 +36,7 @@ It syncs with **Android 1.14 or newer**.
 - Sync with the real 1.15 app in an Android emulator, both ways.
 - 185 numbers worked out again by a separate script, none different.
 - All 52 themes looked at on Today or the timeline, and every page in a small window with large letters.
-- The packaged app on Today: 21 percent of one processor core while things move, about 1 percent at rest, 330 to 380 MB of memory. The flat themes use less.
+- Memory: about 275 MB with the window open behind others. An earlier build used up to 940 MB while maximised and in front; that case was not measured again.
 
 ## Not tested
 - A real phone on real Wi-Fi, and the phone finding the PC by itself.

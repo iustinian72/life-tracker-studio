@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.0.0
+Made for a PC.
+- Today's conclusion: one simple thing your days say about you, with every day as a dot. A new one each day.
+- Log: a day on its own screen, with large values, quick buttons, and the score following along. Enter still goes from one value to the next.
+- Money log: by day, with icons and colours, a month at a time next to a ring of where it went. Type "35 lunch" and press Enter.
+- Money charts: rings for categories, needs and wants, cards and income, months as towers, your week, a year of spending in squares, how often against how much, small purchases, the biggest ones and what brought joy.
+- PC time: this PC can keep count by itself. See the hours, the programs, and what helps or distracts. Off until you switch it on, and it stays on this PC.
+- Focus: a timer for undisturbed work. Its minutes are added to your study time.
+- By the clock: a left click opens a small panel for mood, water, habits, purchases and focus. A right click opens a menu with Start with Windows, an evening question and more.
+- On the desktop: the small panel can stay on top of other windows.
+
 ## 2.2.0
 From your notes.
 - Bigger text: every size went up, names of cards stand out, and nothing is written in tiny letters any more.

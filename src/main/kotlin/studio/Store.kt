@@ -65,6 +65,8 @@ class Store(val home: File = HOME, private val scope: CoroutineScope) {
     /** Days that can be filled in: from the first day until today. Sample data has no limits. */
     fun canLog(d: Int) = d <= today && (demo || d >= data.start)
     fun setDay(d: Int, f: (DayLog) -> DayLog) = edit { a -> val old = a.days[d] ?: DayLog(); val l = f(old).owned(old); if (l == old) a else a.copy(days = if (l.blank) a.days - d else a.days + (d to l)) }
+    /** A value that comes in by itself, such as measured PC time. Undo leaves it alone. */
+    fun fill(d: Int, f: (DayLog) -> DayLog) { if (canLog(d)) quiet { a -> val l = f(a.days[d] ?: DayLog()); a.copy(days = if (l.blank) a.days - d else a.days + (d to l)) } }
     fun undo() = step(back, fore)
     fun redo() = step(fore, back)
 
