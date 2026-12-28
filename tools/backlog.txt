@@ -1,27 +1,8 @@
-# One task per line, done from top to bottom. Small enough to finish and check in one go. Edit freely before the night starts.
-Timeline canvas: zoom around the pointer, pan, ruler, now line, month/week/day detail, one drawing kit for all charts
-Tracks: every stat, habit and money line; choose, reorder, resize, pin, hide; line, area, bars, dots, heat
-Overview strip with every year and the visible window, plus keyboard control of the timeline
-Selecting a stretch and the inspector: averages, trend, laws, best and worst days, compare with the stretch before
-Events as regions on the timeline: make, move, resize, edit, delete
-Editing values on the timeline and the day card, with undo
-Command bar on Ctrl+K: go to a date, stat, view or action
-Sheet view: the daily log as a fast grid with arrows, paste and fill
-Habits grid with streaks, and goals with their history on the track
-Money view: log, budgets, pots, subscriptions, net worth
-Journal view: writing, search, tags, beside that day's tracks
-Forecast fog on the right of now, with 80 percent ranges
-Dragging the future and saving branches, compared later with what happened
-Constellation: the living map of laws
-Charts view: correlation matrix with scatter plots, calendar heatmaps, sleep spiral, distributions
-Year terrain in 3D and the money flow chart
-Alerts view, each alert linked to the days that set it off
-Unusual-day and lasting-shift detectors, social jetlag, habit strength
-Achievements: gallery, search, still to get, markers on the timeline, quiet notice
-Theme editor with live preview, contrast warnings, save and share; the phone's themes
-Workspaces: save and switch track sets and layouts
-Sync rules in the shared sync folder: edit times, merging, deletions, tested with random edits on both sides
-Desktop side of the phone link: pairing window, listener, history with restore
-Phone app 1.13: edit times, Wi-Fi sender, Connect a computer page, news and Romanian texts
-Settings, automatic backups, tray icon and start with Windows
-Installer build, first-run welcome and a What's new page
+# Second run, 28 December: the review rounds that were left. Desktop only, the phone folder is not touched.
+Small window 900x600 and text at 160 percent: nothing cut or overlapping
+Every theme, light and dark: nothing hard to read; spacing, alignment, hover and focus across all pages
+Mistakes: wrong input, undo everywhere, broken files, closing in the middle of a save
+Words: every label, tooltip and message plain and consistent
+Numbers: values on each page recalculated independently from sample data
+Welcome page and Patterns map use little processor while nothing happens
+The single most useful thing still missing
