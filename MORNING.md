@@ -1,39 +1,27 @@
-# The night of 28 December 2026
+# Life Tracker Studio 1.1.0
 
-29 tasks done, none given up. 153 tests pass on the desktop, 140 in the phone app. The time limit ended the night, 3 of 10 review rounds were done.
+28 December 2026. All ten review rounds are done. 165 tests pass. The phone folder was not touched in the second run.
 
 ## What you have
-- `release/Life-Tracker-Studio-Setup-1.0.0.exe`: the installer. For your user only, no administrator needed.
-- `release/Life-Tracker-Studio-1.0.0-portable.zip`: the same without installing.
-- `../Life Tracker App/LifeTracker-1.13.apk`: the phone app that can connect. Installs over 1.12.4.
+- `release/Life-Tracker-Studio-Setup-1.1.0.exe`: the installer. For your user only, no administrator needed. It updates 1.0.0.
+- `release/Life-Tracker-Studio-1.1.0-portable.zip`: the same without installing.
 
-Everything in it is listed in `CHANGELOG.md`.
+## Which phone app it works with
+**Android 1.13.** Android 1.14, finished today in another session, uses a newer way of syncing (version 2). Studio 1.1.0 and Android 1.14 refuse to sync and ask for an update, on purpose, so no new money data gets lost. Studio was built from a frozen copy of the 1.13 code in `.phone`. To match 1.14: delete `.phone`, teach the money pages the new kinds of entries, raise the version, rebuild.
 
-## For you
-1. **Connect your real phone.** Install the APK. On the PC: Settings, Phone, Connect a phone. On the phone: More, Settings, Connect a computer. Windows may ask once whether to let the app through the firewall.
-2. **Before publishing:** the installer isn't signed, so Windows will warn people that the publisher is unknown. A signing certificate has to be bought in your name.
-3. **The phone README on GitHub** said "no internet permission". 1.13 needs it, so I changed three lines. They are committed on this PC, not pushed.
-
-## Tested
-- Packaged app and installed copy: storage, encryption, network, drawing. Installing over itself, refusing a folder with other files, clean removal.
-- The phone app on an Android 16 emulator: update from 1.12.4 with data kept, pairing, changes in both directions, a phone clock that is a week off.
-- 60 random histories of edits on both sides, with lost connections, always ended the same on both.
+## What the second run changed
+- Every page works in a 900 by 600 window with letters at 160 percent. Before, half the top bar was missing there.
+- All 48 themes were looked at. The dark phone themes are brighter.
+- Four robot users clicked, dragged and typed about 750 times across all pages without a crash. Undo leads all the way back.
+- 110 numbers from the pages were worked out again by a separate script (`tools/recount.py`). None was different. Life and category scores were not part of that; they are covered by the phone app's own tests.
+- New: press R for a review of your week or month.
+- At rest the app uses about 0 percent of the processor and 200 MB of memory, down from 600 to 700. The welcome page takes about 660 MB while it is open.
 
 ## Not tested
-- A real phone, real Wi-Fi, and the phone finding the PC by itself.
+- A real phone on real Wi-Fi, and the phone finding the PC by itself.
 - Another PC, Windows 10, several screens.
 - The installer's own window and its shortcuts. Only the silent way was run, so nothing was installed on your PC.
 
-## Known
-- The welcome page uses about two thirds of one processor core while it is open, because of its moving lines. The timeline uses next to nothing at rest.
-- The app takes 600 to 700 MB of memory.
-- English only. Romanian was planned and isn't done.
-- With five years of data an edit takes about a quarter of a second to show in the scores.
-
-## Bugs the tests found, now fixed
-- The first edit after opening the app was never saved.
-- Letters typed into a field could also trigger shortcuts.
-- Resetting the phone app could have deleted everything on the PC at the next pairing.
-
-## Review rounds not done
-Small window and large text, every theme, mistakes and bad input, wording, five numbers per page by hand, overall looks, and the one feature still missing.
+## Before publishing
+- The installer isn't signed, so Windows will warn about an unknown publisher. A certificate has to be bought in your name.
+- English only.
