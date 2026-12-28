@@ -38,8 +38,9 @@ fun Series.sense(d: Double, sd: Double) = if (!d.ok || dir == 0 || sd.ok && abs(
 fun lawsIn(a: AppData, r: IntRange): List<Law> { val e = Engine(a.copy(days = a.days.filterKeys { it in r }, txs = a.txs.filter { it.date in r }, start = r.first), r.last); val i = Insights(e); val min = a.num("a_lawr"); return (i.sameDay + i.nextDay).filter { it.strength >= min }.sortedByDescending { it.strength }.take(6) }
 
 @Composable fun Inspector(st: Store, desk: Desk, shelf: Shelf) { val t = th; val scroll = rememberScrollState()
-    Box(Modifier.width(desk.side.dp).fillMaxHeight().background(t.panel)) { Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(16.dp, 12.dp), Arrangement.spacedBy(10.dp)) { val p = desk.pick
-            if (p == null) { Txt("Look closer", ty.head); Txt("Drag across the timeline to look at a stretch of days, or click one day. Everything here is worked out again for just those days.", c = t.dim)
+    Box(Modifier.width(desk.side.dp).fillMaxHeight().background(t.panel)) { Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(16.dp, 12.dp), Arrangement.spacedBy(10.dp)) { val p = desk.pick; val ev = desk.event
+            if (ev != null) EventEditor(st, desk, ev)
+            else if (p == null) { Txt("Look closer", ty.head); Txt("Drag across the timeline to look at a stretch of days, or click one day. Everything here is worked out again for just those days.", c = t.dim)
                 Txt("Good places to start", ty.label, m = Modifier.padding(top = 8.dp)); Jumps(st, desk, shelf) }
             else if (p.first == p.last) DayCard(st, desk, shelf, p.first) else Stretch(st, desk, shelf, p) }
         VerticalScrollbar(rememberScrollbarAdapter(scroll), Modifier.align(Alignment.CenterEnd).fillMaxHeight(), style = bar()) } }

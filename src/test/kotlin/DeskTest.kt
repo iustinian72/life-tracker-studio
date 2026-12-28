@@ -1,4 +1,5 @@
 import androidx.compose.ui.input.key.*
+import com.lifetracker.app.engine.*
 import com.lifetracker.studio.*
 import kotlin.math.*
 import kotlin.test.*
@@ -21,4 +22,12 @@ class DeskTest {
         assertEquals(t - 19..t - 10, (t - 9..t).before()); val s = Series("S:STEPS", "x", null, 0, DoubleArray(10) { it * 2.0 }, 1, { "$it" }, Trace.LINE); assertEquals(18.0, Part(s, 0..9).drift, 1e-9); assertEquals("same", sh["S:STEPS"]!!.change(0.1)); assertEquals("+1,200", sh["S:STEPS"]!!.change(1200.0)); assertEquals("\u221245 min", sh["S:SLEEP"]!!.change(-.75))
         assertTrue(lawsIn(r.st.data, t - 200..t).all { it.strength >= .3 }) }
     @Test fun inspectorShowsStretchDayAndNothing() = Rig().use { r -> listOf(null, r.st.today - 3..r.st.today - 3, r.st.today - 90..r.st.today, r.st.today + 5..r.st.today + 5, r.st.today - 5000..r.st.today - 5000).forEach { r.desk.pick = it; r.draw(3) }; r.desk.held = r.st.today - 60..r.st.today - 40; r.desk.pick = r.st.today - 20..r.st.today; r.draw(3) }
+    @Test fun datesAreReadGenerously() { val t = day(2027, 1, 5); mapOf("today" to t, "+7" to t + 7, "-3" to t - 3, "12/3" to day(2027, 3, 12), "28 dec" to day(2026, 12, 28), "28 December 2025" to day(2025, 12, 28), "1.2.27" to day(2027, 2, 1), "2027-02-03" to day(2027, 2, 3), "9" to day(2027, 1, 9), "29/2/2028" to day(2028, 2, 29)).forEach { (s, d) -> assertEquals(d, Parse.date(s, t), s) }
+        listOf("", "soon", "31/2", "40", "12 foo", "0/0").forEach { assertNull(Parse.date(it, t), it) } }
+    @Test fun eventsMoveResizeAndUndo() = Rig().use { r -> r.desk.sideOpen = false; r.st.edit { it.copy(events = listOf(Event("a", "Exams", "Finals", start = r.st.today - 60, end = r.st.today - 41))) }; r.settle(); r.draw(); val x0 = 61 + r.desk.headers; val cw = 1440 - x0; fun px(d: Double) = (x0 + (d - r.desk.win.from) * cw / r.desk.win.days).toFloat()
+        val day = px(1.0) - px(0.0); val y = 46f + 46 + 1 + 12; r.drag(px(r.st.today - 50.0), y, px(r.st.today - 50.0) + day * 10, y); var e = r.st.data.events.single(); assertEquals(r.st.today - 50 to r.st.today - 31, e.start to e.end)
+        r.drag(px(e.end!! + 1.0) - 2, y, px(e.end!! + 1.0) - 2 + day * 5, y); e = r.st.data.events.single(); assertEquals(r.st.today - 50 to r.st.today - 26, e.start to e.end)
+        r.click(px(r.st.today - 40.0), y); assertEquals("a", r.desk.event?.id); r.key(Key.Escape); assertNull(r.desk.event); r.key(Key.Z, ctrl = true); assertEquals(r.st.today - 31, r.st.data.events.single().end)
+        assertEquals(listOf(0, 1, 0), rows(listOf(Event(start = 1, end = 5), Event(start = 3, end = 9), Event(start = 6, end = 7)), 10).map { it.second }) }
+    @Test fun newEventFromASelection() = Rig().use { r -> val n = r.st.data.events.size; r.desk.pick = r.st.today - 9..r.st.today - 5; r.key(Key.E); assertEquals(r.st.today - 9, r.desk.event!!.start); r.draw(3); assertEquals(n, r.st.data.events.size) }
 }

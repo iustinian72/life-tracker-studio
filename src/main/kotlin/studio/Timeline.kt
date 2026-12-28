@@ -37,6 +37,7 @@ fun Lane.shape(s: Series, t: Theme) = trace ?: if (s.trace == Trace.LINE) t.trac
                 Box { TextBtn("Tracks", Icons.Rounded.Tune) { chooser = true }; if (chooser) TrackChooser(st, desk, shelf) { chooser = false } } }
             Ruler(st, desk, Modifier.weight(1f).fillMaxHeight())
         }
+        Row(Modifier.fillMaxWidth()) { Box(Modifier.width(desk.headers.dp).padding(start = 12.dp, top = 5.dp)) { Txt("Events", ty.small, th.dim) }; EventStrip(st, desk, Modifier.weight(1f)) }
         val lanes = desk.lanes.filter { shelf[it.key] != null }; val pinned = lanes.filter { it.pin }; val rest = lanes.filter { !it.pin }
         if (pinned.isNotEmpty()) { Lanes(st, desk, shelf, pinned, Modifier); Box(Modifier.fillMaxWidth().height(1.dp).background(th.line)) }
         val scroll = rememberScrollState()
@@ -78,7 +79,7 @@ fun Lane.shape(s: Series, t: Theme) = trace ?: if (s.trace == Trace.LINE) t.trac
                     else scroll?.dispatchRawDelta(y * 48.dp.toPx()); c.consume() }
                 PointerEventType.Press -> if (ev.buttons.isPrimaryPressed && select && !space.value) { from = d
                         if (ev.keyboardModifiers.isShiftPressed && desk.pick != null) { val p = desk.pick!!; desk.pick = min(p.first, day)..max(p.last, day) }
-                        else { val now = c.uptimeMillis; if (day == tapDay && now - lastTap < 350) lane.value?.invoke(day); tapDay = day; lastTap = now; desk.pick = if (desk.pick == day..day && lane.value == null) null else day..day }; c.consume() }
+                        else { val now = c.uptimeMillis; if (day == tapDay && now - lastTap < 350) lane.value?.invoke(day); tapDay = day; lastTap = now; desk.pick = if (desk.pick == day..day && lane.value == null) null else day..day }; desk.event = null; c.consume() }
                     else pan = c.position
                 PointerEventType.Move -> { desk.hover = day; val f = from; val p = pan
                     if (f != null && c.pressed) { val a = floor(f).toInt(); if (day != a || desk.pick?.let { it.first != it.last } == true) desk.pick = min(a, day)..max(a, day); c.consume() }
