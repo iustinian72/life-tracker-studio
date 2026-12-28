@@ -15,7 +15,7 @@ data class Lane(val key: String, val h: Float = 54f, val trace: Trace? = null, v
 }
 val LANES = listOf(Lane("S:LIFE", 104f, pin = true), Lane("S:SLEEP"), Lane("S:STEPS"), Lane("S:STUDY"), Lane("S:PROD"), Lane("S:MOOD"), Lane("S:SCREEN"), Lane("S:HABITN"), Lane("S:SPENT"))
 
-enum class Sheet { KEYS, COMMAND, NEWS }
+enum class Sheet { KEYS, COMMAND, NEWS, REVIEW }
 
 /** What you are looking at: the page, the stretch of time, the selection. Shared by every page, kept between starts. */
 class Desk(private val st: Store, private val scope: CoroutineScope) {
@@ -74,6 +74,8 @@ class Desk(private val st: Store, private val scope: CoroutineScope) {
     /** Opens a day with the cursor on its first empty value. */
     fun log(d: Int = st.today) { page = Page.TIMELINE; sheet = null; if (!st.canLog(d)) { goTo(d); return }; val l = st.day(d); sideOpen = true; event = null; if (plans.active != null) openPlan(null); goTo(d); typeIn = (fields(st.data).firstOrNull { it.get(l) == null && it.kind != Kind.RUN && it.stat != S.RUN && it.stat != S.WEIGHT } ?: fields(st.data).first()).stat }
     fun openEvent(e: Event) { sideOpen = true; event = e }
+    /** Shows one stat over one stretch. */
+    fun look2(k: String, r: IntRange) { page = Page.TIMELINE; sheet = null; event = null; if (lanes.none { it.key == k }) toggle(k); pick = r; show(r.first - r.size()..r.last) }
     /** Puts two linked stats on the timeline, the second laid over the first. */
     fun together(l: List<S>) { val a = l.firstOrNull() ?: return; val b = l.getOrNull(1); val k = "S:${a.name}"; if (lanes.none { it.key == k }) toggle(k); if (b != null) lane(k) { it.copy(over = "S:${b.name}", h = max(it.h, 80f)) }; page = Page.TIMELINE }
 

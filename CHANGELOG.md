@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0
+- Review: press R to see your week or month in one look: what went better, what slipped, two days to remember, and what is worth trying next, one click from a plan.
+- Any size: every page works in small windows and with letters up to 160 percent.
+- Calmer: moving pictures rest after half a minute, and the marks for lasting changes are quieter.
+- Lighter: long histories scroll and select faster, and the app takes less memory.
+- Clearer: better words in many places, and changes in percentages are now given in points.
+
 ## 1.0.0
 - Timeline: every stat, habit and lei on one canvas. The wheel zooms around the pointer, from ten years down to a single day.
 - Tracks: choose, reorder, resize, pin and recolour them, change their shape, or lay one over another.
