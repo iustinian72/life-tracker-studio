@@ -14,3 +14,4 @@
 - Sheet: the whole log as a spreadsheet. Type, move with the arrows, copy, paste and fill down.
 - Habits: a grid you tick by clicking, with streaks, strength and what each habit goes with.
 - Goals: every goal with its recent days, history and a hint when it has become easy.
+- Money: what is safe to spend today, where the month is heading, a searchable log, budgets, pots, subscriptions and net worth.

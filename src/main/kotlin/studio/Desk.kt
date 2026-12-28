@@ -27,6 +27,8 @@ class Desk(private val st: Store, private val scope: CoroutineScope) {
     /** A stretch kept to compare others with. */ var held by mutableStateOf<IntRange?>(null)
     var side by mutableStateOf(320f); var sideOpen by mutableStateOf(true)
     /** The value to put the cursor in, after a double-click on the timeline. */ var typeIn by mutableStateOf<S?>(null)
+    var money by mutableStateOf(MoneyTab.OVERVIEW)
+    /** The purchase being added or changed. */ var tx by mutableStateOf<Tx?>(null)
     var event by mutableStateOf<Event?>(null)
     /** The panel lying over everything, if any. */ var sheet by mutableStateOf<Sheet?>(null)
     var headers by mutableStateOf(196f)
