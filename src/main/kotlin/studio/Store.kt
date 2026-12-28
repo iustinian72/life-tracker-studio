@@ -63,6 +63,7 @@ class Store(private val home: File = HOME, private val scope: CoroutineScope) {
     var dayTheme by mutableStateOf(db.flag("day") ?: "Paper"); private set
     var nightTheme by mutableStateOf(db.flag("night") ?: "Graphite"); private set
     private fun named(n: String) = (PRESETS + themes + PHONE_THEMES).firstOrNull { it.name == n }
+    fun pickNamed(n: String) { named(n)?.let(::pick) }
     /** The theme that is due now, when it changes by itself. */
     private fun due() { val n = when (follow) { Follow.ONE -> return; Follow.DAY -> if (LocalTime.now().hour in 7..19) dayTheme else nightTheme; Follow.SEASON -> seasonOf(today).let { if (LocalTime.now().hour in 7..19) it else "$it, dark" } }; named(n)?.let { if (it != theme) theme = it } }
     fun followWith(f: Follow) { follow = f; flag("follow", f.name); due() }

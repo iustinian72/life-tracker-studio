@@ -70,6 +70,12 @@ class Desk(private val st: Store, private val scope: CoroutineScope) {
     /** Puts two linked stats on the timeline, the second laid over the first. */
     fun together(l: List<S>) { val a = l.firstOrNull() ?: return; val b = l.getOrNull(1); val k = "S:${a.name}"; if (lanes.none { it.key == k }) toggle(k); if (b != null) lane(k) { it.copy(over = "S:${b.name}", h = max(it.h, 80f)) }; page = Page.TIMELINE }
 
+    var layouts by mutableStateOf(runCatching { JSONArray(st.flag("layouts") ?: "[]").let { a -> (0 until a.length()).map { Layout.of(a.getJSONObject(it)) } } }.getOrDefault(emptyList())); private set
+    private fun keepLayouts() = st.flag("layouts", JSONArray(layouts.map { it.json() }).toString())
+    fun saveLayout(l: Layout) { layouts = (layouts.filter { it.name != l.name } + l).sortedBy { it.name.lowercase() }; keepLayouts() }
+    fun dropLayout(n: String) { layouts = layouts.filter { it.name != n }; keepLayouts() }
+    fun use(l: Layout) { page = Page.TIMELINE; arrange(l.lanes); sideOpen = l.side; recent(l.days.toInt().coerceIn(3, 4000)); if (l.theme.isNotEmpty()) st.pickNamed(l.theme); keep() }
+
     fun arrange(l: List<Lane>) { lanes = l.sortedByDescending { it.pin }; keep() }
     fun lane(k: String, f: (Lane) -> Lane) = arrange(lanes.map { if (it.key == k) f(it) else it })
     fun move(k: String, by: Int) { val a = lanes.indexOfFirst { it.key == k }; val b = a + by; if (b in lanes.indices && lanes[a].pin == lanes[b].pin) arrange(lanes.toMutableList().also { val x = it[a]; it[a] = it[b]; it[b] = x }) }
