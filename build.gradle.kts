@@ -26,7 +26,7 @@ dependencies {
 val only = providers.gradleProperty("only").orNull
 /** The app shows its own changelog. */
 tasks.processResources { from("CHANGELOG.md", "CHANGELOG-ro.md") }
-tasks.test { providers.gradleProperty("place").orNull?.split("-")?.let { systemProperty("user.language", it[0]); systemProperty("user.country", it[1]); if (it.size > 2) systemProperty("user.extensions", it.drop(2).joinToString("-")) }; timeout = Duration.ofMinutes(20); maxHeapSize = "700m"; maxParallelForks = if (only != null) 1 else 4; testLogging { showStandardStreams = true }
+tasks.test { providers.gradleProperty("place").orNull?.split("-")?.let { systemProperty("user.language", it[0]); systemProperty("user.country", it[1]); if (it.size > 2) systemProperty("user.extensions", it.drop(2).joinToString("-")) }; timeout = Duration.ofMinutes(30); maxHeapSize = "700m"; maxParallelForks = if (only != null) 1 else if (System.getenv("CI") != null) 2 else 4; testLogging { showStandardStreams = true }
     filter { if (only != null) includeTestsMatching(only) else { excludeTestsMatching("SpeedTest"); excludeTestsMatching("*groupsSpeakRomanian"); excludeTestsMatching("ShotTest") } } }
 
 compose.desktop.application {
