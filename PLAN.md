@@ -164,3 +164,7 @@ A theme with corners of 14 or more is "soft" (`Theme.soft`): panels float (`Modi
 `Mine.kt` holds the day's one thing, own trackers and the experiments page; the maths is the phone's (`Own.kt`, `Lab.kt`, `Eta.kt`). Tracks of own trackers have keys like `O:<id>`. `Db.read` returns `Loaded`: entries that can't be read stay in the database and are copied to `damaged-entries.json`. Password backups are written with `Vault.lock` and opened with `Vault.unlock`, the same as on the phone.
 
 After changing a library: `gradle createDistributable`, then `python tools/licences.py`. It stops when it meets a library whose licence it doesn't know.
+
+## 15. Odd situations
+
+`Store.renew` waits (`jump`) when more than 60 days passed since the last use. `bringIn(ask = true)` shows a `Coming` first. `newer` compares versions; the third number only stands for repairs, so data may go back from 3.4.2 to 3.4.0 but not from 3.5 to 3.4. The installer writes a file `quit` into the data folder, and `Only.asked` makes the app save and leave. `Stage.render` throws when a page breaks, so every test that draws notices it. `gradle test -Pplace=ar-SA-u-nu-arab` runs everything as if Windows spoke another language.

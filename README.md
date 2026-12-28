@@ -1,5 +1,13 @@
 <p align="center"><img src="docs/today.png" alt="The Today page: a year as a wheel of days, a story card, today's conclusion as a dot chart, and the seven categories"></p>
 
+<p align="center">
+<a href="https://github.com/iustinian72/life-tracker-studio/releases/latest"><img src="https://img.shields.io/github/v/release/iustinian72/life-tracker-studio?label=download&color=0B8A4D" alt="Latest release"></a>
+<img src="https://img.shields.io/badge/price-100%25%20free-276DF9" alt="100% free">
+<img src="https://img.shields.io/badge/Windows-11-12883D" alt="Windows 11">
+<img src="https://img.shields.io/badge/languages-English%20%7C%20Rom%C3%A2n%C4%83-8B4DF0" alt="English and Romanian">
+<img src="https://img.shields.io/badge/network-your%20own%20phone%20only-CC1F42" alt="Network: your own phone only">
+</p>
+
 # Life Tracker Studio
 
 The Windows companion of [Life Tracker for Android](https://github.com/iustinian72/life-tracker). It shows your days on one timeline: sleep, food, study, mood, screen time, habits and money. It looks for patterns, lets you plan ahead and keeps in step with your phone over your own Wi-Fi. You can also use it without a phone.
@@ -7,7 +15,7 @@ The Windows companion of [Life Tracker for Android](https://github.com/iustinian
 **It is 100% free:** no ads, no subscription, no account and no server. It's a personal project by a student, made with [Claude](https://claude.com/claude-code).
 
 > [!IMPORTANT]
-> **Logging opens on 1 January 2027.** Until then you can set goals, choose a theme and explore the app with sample data.
+> **Days count from 1 January 2027.** If you install it earlier, you can set goals, choose a theme and explore the app with sample data.
 
 ## Install
 
@@ -19,7 +27,7 @@ There is also a portable `.zip` that needs no installation. **To update,** insta
 
 | Studio | Works with Android |
 |---|---|
-| 3.2, 3.3 | 1.16 |
+| 3.2 to 3.4 | 1.16 |
 | 3.1 and older | 1.14, 1.15 |
 
 It needs 64-bit Windows 11. Windows 10 should work, but hasn't been tried.
@@ -53,13 +61,17 @@ Everything stays on your PC. The app opens no connection except to the phone you
 > [!NOTE]
 > Life Tracker is for self-reflection. It isn't a medical, psychological or financial tool. Patterns are things that went together, not proof that one causes the other. If tracking makes you feel worse, take a break from it.
 
+## How it is tested
+
+By itself, before every version: about 290 tests. Some of them behave badly on purpose: random clicks and typing on every page, sudden kills while saving, locked and damaged files, a clock that jumps nine years, names in any script, Windows set to Arabic or Turkish, bank statements that aren't any, and ten years of data. Syncing was tried with the real Android app in an emulator.
+
 ## Not tested yet
 
-- Real phones on real Wi-Fi. Syncing was tested with the real Android app in an emulator.
+- Real phones on real Wi-Fi.
 - Statements from real banks. The import was tested with made-up ones.
 - Windows 10, and PCs other than the author's.
 
-If something doesn't work, please [open an issue](https://github.com/iustinian72/life-tracker-studio/issues), without personal data.
+**Something doesn't work?** *Settings, This app, Report a problem* shows a text without anything you logged. Paste it into a [new issue](https://github.com/iustinian72/life-tracker-studio/issues/new/choose).
 
 ## Build and test
 

@@ -28,6 +28,8 @@ jobs:
           gradle-version: 8.14.3
       - name: Get the phone app's engine
         run: python tools/phone.py
+      - name: Unpack the graphics library once, before four tests want it at the same time
+        run: gradle test -Ponly=HelpTest --console=plain
       - name: Tests
         run: gradle test --console=plain
       - name: Keep the test report when something fails

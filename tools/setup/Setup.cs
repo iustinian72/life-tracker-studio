@@ -37,9 +37,12 @@ static class Setup {
     static Stream Payload() { return Assembly.GetExecutingAssembly().GetManifestResourceStream("app.zip"); }
     /// Only this program from this folder, never something else with a similar name.
     static bool Running(string d) { return Process.GetProcessesByName(Name).Any(delegate(Process p) { try { return p.MainModule.FileName.StartsWith(d, StringComparison.OrdinalIgnoreCase); } catch { return false; } }); }
+    /// Asks the running app to save and close, as its own Quit does. Versions before 3.4 don't listen.
+    static void Ask(string d) { try { string home = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), Name); if (!Directory.Exists(home)) return; string f = Path.Combine(home, "quit"); File.WriteAllText(f, ""); for (int i = 0; i < 60 && Running(d); i++) Thread.Sleep(200); if (File.Exists(f)) File.Delete(f); } catch { } }
     static void Drop(string d) { for (int i = 0; Directory.Exists(d); i++) try { Directory.Delete(d, true); } catch { if (i > 20) throw; Thread.Sleep(150); } }
 
     public static void Install(Action<int> step) {
+        if (Running(dir)) Ask(dir);
         if (Running(dir)) throw new Exception("Life Tracker Studio is open. Close it, also next to the clock, and try again.");
         // never empties a folder that is not ours
         if (Directory.Exists(dir) && Directory.EnumerateFileSystemEntries(dir).Any() && !File.Exists(Path.Combine(dir, Exe))) throw new Exception("That folder already has other files in it.");

@@ -4,7 +4,7 @@ import java.io.*
 import java.nio.channels.FileLock
 import java.util.concurrent.TimeUnit
 
-const val VERSION = "3.3.0"
+const val VERSION = "3.4.0"
 /** What only Windows knows. */
 object Windows {
     /** The installed program, or null while it runs from the build. */
@@ -17,9 +17,11 @@ object Windows {
 }
 /** Makes sure the data has one owner. A second start only wakes the first and leaves. */
 class Only(home: File) : AutoCloseable { private val bell = File(home, "show"); private var file: RandomAccessFile? = null; private var lock: FileLock? = null; val first: Boolean
-    init { home.mkdirs(); first = runCatching { file = RandomAccessFile(File(home, "lock"), "rw"); lock = file!!.channel.tryLock(); lock != null }.getOrDefault(false); if (first) bell.delete() else runCatching { bell.writeText("") } }
+    init { home.mkdirs(); first = runCatching { file = RandomAccessFile(File(home, "lock"), "rw"); lock = file!!.channel.tryLock(); lock != null }.getOrDefault(false); if (first) { bell.delete(); File(home, "quit").delete() } else runCatching { bell.writeText("") } }
     /** True once after someone started the app again. */
     fun rung() = first && bell.delete()
+    private val out = File(home, "quit")
+    /** True once after the installer asked the app to close. */ fun asked() = first && out.delete()
     override fun close() { runCatching { lock?.release() }; runCatching { file?.close() } } }
 
 /** Where new versions and answers are. */

@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.4.0
+Harder to break.
+- A wrong clock no longer writes years of payments: after a long gap the app asks if the date is right.
+- A backup shows what is in it and asks before it replaces what you have.
+- Data from a newer version is left alone by an older one.
+- The installer closes a running app by itself, from the next update on.
+- Numbers are written and read the same in every language of Windows. With Arabic digits the app could not read its own times.
+- Digits of other scripts can be typed.
+
 ## 3.3.0
 - Backups with a password, which open here and on the phone.
 - Report a problem: a text with versions and the last errors, without anything you logged. You see it before you copy it.

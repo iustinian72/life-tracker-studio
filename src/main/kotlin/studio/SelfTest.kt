@@ -13,8 +13,9 @@ import java.util.concurrent.CompletableFuture
 /** A window nobody sees. All its work happens on the thread that draws it, as in a real window. */
 class Stage(w: Int, h: Int, f: @androidx.compose.runtime.Composable () -> Unit) : AutoCloseable {
     private class Line : CoroutineDispatcher() { val q = java.util.concurrent.ConcurrentLinkedQueue<Runnable>(); override fun dispatch(context: kotlin.coroutines.CoroutineContext, block: Runnable) { q += block }; fun run() { repeat(10_000) { (q.poll() ?: return).run() } } }
-    private val line = Line(); val scene = ImageComposeScene(w, h, Density(1f), line, f)
-    fun render(t: Long): org.jetbrains.skia.Image { line.run(); return scene.render(t).also { line.run() } }
+    /** What went wrong while drawing. A page that breaks has to be noticed, not only printed. */ @Volatile var trouble: Throwable? = null
+    private val line = Line(); val scene = ImageComposeScene(w, h, Density(1f), line + CoroutineExceptionHandler { _, e -> if (trouble == null) trouble = e }, f)
+    fun render(t: Long): org.jetbrains.skia.Image { line.run(); return scene.render(t).also { line.run(); trouble?.let { throw IllegalStateException("The page broke while drawing", it) } } }
     override fun close() { scene.close(); line.run() } }
 
 /** Proves that an installed copy has everything it needs: storage, engine, encryption, network and drawing. Used after packaging: --selftest <empty folder>. */
