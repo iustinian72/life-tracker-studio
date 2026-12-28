@@ -24,7 +24,7 @@ import com.lifetracker.app.engine.*
         if (c == Cat.MOOD && a.partnerOn) Row(verticalAlignment = Alignment.CenterVertically) { Txt("Time with partner", c = t.dim, m = Modifier.weight(1f)); Tabs(listOf(null, true, false), l.partner, { if (it == null) "–" else if (it) "Yes" else "No" }) { v -> st.setDay(d) { it.copy(partner = v) } } } } } }
     if (a.on(Cat.HABITS)) { Group(Cat.HABITS, e, d); HabitTicks(st, d, l) }
     if (a.on(Cat.FIN)) { Group(Cat.FIN, e, d); val x = a.txs.filter { it.date == d }; if (x.isEmpty()) Txt("No money in or out.", ty.small, t.dim) else x.forEach { Fact(it.title, when (it.type) { "Income" -> "+"; "Expense" -> ""; else -> typeName(it.type).lowercase() + " " } + Fmt.stat(S.SPENT, it.amount)) } }
-    a.feats.filter { it.value == d }.keys.mapNotNull { FEAT_OF[it] }.forEach { f -> Row(Modifier.fillMaxWidth().padding(top = 4.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) { Badge(f, true, 30.dp); Column { Txt(f.name, ty.label, max = 1); Txt("${f.rarity.label} achievement", ty.small, t.dim) } } }
+    a.feats.filter { it.value == d }.keys.mapNotNull { FEAT_OF[it] }.forEach { f -> Row(Modifier.fillMaxWidth().press("About ${f.name}") { desk.feat = f }.padding(4.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) { Badge(f, true, 34.dp); Column { Txt(f.name, ty.label, max = 1); Txt("${f.rarity.label} achievement", ty.small, t.dim) } } }
     Txt("Note", ty.label, m = Modifier.padding(top = 6.dp)); NoteBox(st, d, l.note, Modifier.fillMaxWidth().heightIn(min = 70.dp))
     if (!l.blank) TextBtn("Clear this day", Icons.Rounded.DeleteOutline) { st.setDay(d) { DayLog() } } }
 
@@ -45,4 +45,4 @@ fun habitsOn(a: AppData, d: Int) = a.habitSlots(d)
 @Composable fun NoteBox(st: Store, d: Int, note: String, m: Modifier = Modifier, hint: String = "What happened, what you noticed. #tags work here.", big: Boolean = false) { var x by remember(d) { mutableStateOf(note) }; var typed by remember(d) { mutableStateOf(false) }; if (!typed && x != note) x = note
     LaunchedEffect(x) { if (typed) { kotlinx.coroutines.delay(500); st.setDay(d) { it.copy(note = x) }; typed = false } }
     DisposableEffect(d) { onDispose { if (typed) st.setDay(d) { it.copy(note = x) } } }
-    Field(x, hint, m, lines = true, st = if (big) ty.body.copy(fontSize = ty.body.fontSize * 1.15f, lineHeight = ty.body.lineHeight * 1.2f) else ty.body) { x = it.take(Diary.LONG); typed = true } }
+    Field(x, hint, m, lines = true, pad = if (big) 22.dp else 9.dp, bare = big, st = if (big) ty.body.copy(fontSize = ty.body.fontSize * 1.2f, lineHeight = ty.body.lineHeight * 1.35f) else ty.body) { x = it.take(Diary.LONG); typed = true } }

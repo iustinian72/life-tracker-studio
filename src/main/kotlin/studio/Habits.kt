@@ -10,6 +10,7 @@ import androidx.compose.ui.*
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.*
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.*
 import androidx.compose.ui.text.*
 import androidx.compose.ui.unit.*
@@ -42,7 +43,12 @@ fun AppData.endHabit(slot: Int, today: Int) = copy(habitNames = habitNames.filte
                         drawLine(t.line.copy(alpha = .5f), Offset(0f, y + h), Offset(size.width, y + h)) }; front(desk, w, t, st.today, size.height) } }
             Row(Modifier.padding(16.dp, 12.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) { var x by remember { mutableStateOf("") }; val left = HABIT_SLOTS - l.size; if (left > 0) { Field(x, if (l.isEmpty()) "Your first habit, like Read 10 pages" else "Another habit", Modifier.width(300.dp), Icons.Rounded.Add, done = { if (x.isNotBlank()) { st.edit { it.addHabit(x.trim().take(60), day) ?: it }; x = "" } }) { x = it }; MainBtn("Add", on = x.isNotBlank()) { if (x.isNotBlank()) { st.edit { it.addHabit(x.trim().take(60), day) ?: it }; x = "" } }; Txt(if (l.isEmpty()) "Small and clear works best." else "Room for $left more", ty.small, t.dim) } else Txt("All $HABIT_SLOTS places are taken. End a habit to make room.", ty.small, t.dim) }
             if (l.size < 4) Row(Modifier.padding(start = 16.dp, bottom = 12.dp), Arrangement.spacedBy(6.dp), Alignment.CenterVertically) { Txt("Ideas:", ty.small, t.dim); listOf("Read 10 pages", "No phone in bed", "Stretch", "Plan tomorrow", "Walk outside", "Tidy for 5 minutes").filter { n -> l.none { a.habitName(it, day) == n } }.take(5).forEach { n -> Chip(n, false) { st.edit { it.addHabit(n, day) ?: it } } } }
-            if (sel != null) { Rule(); HabitDetail(st, desk, shelf, facts.getValue(sel), a.habitName(sel, day), day) } } } }
+            if (sel != null) { Rule(); HabitDetail(st, desk, shelf, facts.getValue(sel), a.habitName(sel, day), day) }
+            if (l.isNotEmpty()) { val per = (LocalRoom.current / 270).toInt().coerceIn(1, 6); Column(Modifier.padding(16.dp, 14.dp), Arrangement.spacedBy(12.dp)) { Txt("At a glance", ty.title); l.chunked(per).forEach { r -> Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp)) { r.forEach { s -> HabitTile(a.habitName(s, day), facts.getValue(s), s == sel, Modifier.weight(1f)) { open = s } }; repeat(per - r.size) { Spacer(Modifier.weight(1f)) } } } } } } } }
+/** One habit in a card: how often lately, the streak against the record, and the best weekday. */
+@Composable private fun HabitTile(name: String, f: HabitFacts, on: Boolean, m: Modifier, go: () -> Unit) { val t = th; val c = t.cat(Cat.HABITS); val top = f.week.withIndex().filter { it.value.ok }.maxByOrNull { it.value }; Row(m.background(t.ink.copy(alpha = .045f), corner()).then(if (on) Modifier.border(1.5.dp, c, corner()) else Modifier).press("Look at $name", f = go).padding(16.dp, 14.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
+        Box(Modifier.size((64 * t.tall).dp), Alignment.Center) { Canvas(Modifier.fillMaxSize()) { val w = 6 * density; val o = Offset(w / 2, w / 2); val b = Size(size.width - w, size.height - w); val k = if (f.month.ok) f.month.toFloat() else 0f; drawArc(t.ink.copy(alpha = .1f), 0f, 360f, false, o, b, style = Stroke(w)); if (k > 0) drawArc(c, -90f, 360 * k, false, o, b, style = Stroke(w, cap = StrokeCap.Round)) }; Txt(if (f.month.ok) Fmt.pct(f.month) else "–", ty.label, max = 1) }
+        Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) { Txt(name, ty.label, max = 1); Txt("${days(f.streak)} in a row, best ${f.best}", ty.small, if (f.streak >= 7) t.accent else t.dim, max = 1); if (top != null) Txt("Easiest on ${Fmt.WDL[top.index]}", ty.small, t.dim, max = 1) } } }
 
 @Composable private fun HabitDetail(st: Store, desk: Desk, shelf: Shelf, f: HabitFacts, name: String, day: Int) { val t = th; val ty = ty; val tm = rememberTextMeasurer(32); val ins = st.snap!!.ins; val quoted = "\u201C$name\u201D"
     @OptIn(ExperimentalLayoutApi::class) FlowRow(Modifier.fillMaxWidth().padding(16.dp, 8.dp), Arrangement.spacedBy(36.dp), Arrangement.spacedBy(16.dp)) {

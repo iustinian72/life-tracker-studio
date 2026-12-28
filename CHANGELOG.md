@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.2.0
+From your notes.
+- Bigger text: every size went up, names of cards stand out, and nothing is written in tiny letters any more.
+- Top bar: shows how today is going on every page. Add a glass of water or log your mood with one click.
+- Today: larger, with your last seven days, what is still to go today, and the wheel's numbers next to it. The stories turn by themselves.
+- Achievements: a click opens the details, with how to get it, how far you are and the whole ladder. They now stand in groups, each with its own progress.
+- Alerts: a new page. Every alert shows what happened on a small chart, says what you could do and has a button that starts it.
+- Journal: a real page to write on, your pages by month, moods with one click, questions that go straight into the text, and tags in the colour of their days.
+- Patterns: every stat has a fixed place on a ring, so nothing jumps around. Point at a name to see only its links, in plain words.
+- Sideways: the wheel can move through time, with buttons at the bottom of the timeline and a bar in the sheet. Shift + wheel now works in the sheet too.
+- Habits: every habit as a card, with its best weekday.
+- Fixed: the installer didn't show the name of the app.
+
 ## 2.1.0
 More big pictures.
 - Money: the month as a skyline. Every day is a tower of what it went to, days without spending get a dot, and bills to come are already sketched in.
