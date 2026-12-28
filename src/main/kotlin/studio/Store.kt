@@ -21,7 +21,7 @@ class Store(val home: File = HOME, private val scope: CoroutineScope) {
     private var mended: String? = null
     private val db = open()
     /** A damaged file is put aside, never deleted, and the newest backup takes its place. */
-    private fun open(): Db { val f = File(home, "studio.db"); for (n in 1..4) try { return Db(f) } catch (x: Exception) { if (!broken(x)) { if (n == 4) throw java.io.IOException("Another program is using the data file. Close it and try again.", x); Thread.sleep(700L * n); continue }; val t = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd-HHmmss")); listOf("", "-wal", "-shm").forEach { e -> File(f.path + e).let { if (it.exists()) it.renameTo(File(home, "damaged-$t.db$e")) } }; val d = Db(f); val b = copies().firstOrNull { runCatching { d.save(AppData(), AppData.restore(it.readText())) }.isSuccess }; mended = "The data file was damaged and has been put aside. " + if (b != null) "Your data is back from ${b.nameWithoutExtension}." else "There was no backup to go back to."; return d }; error("not reached") }
+    private fun open(): Db { val f = File(home, "studio.db"); for (n in 1..4) try { return Db(f).also { d -> val v = d.flag("version"); if (newer(v)) { d.close(); throw NewerData(v!!) } } } catch (x: NewerData) { throw x } catch (x: Exception) { if (!broken(x)) { if (n == 4) throw java.io.IOException("Another program is using the data file. Close it and try again.", x); Thread.sleep(700L * n); continue }; val t = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd-HHmmss")); listOf("", "-wal", "-shm").forEach { e -> File(f.path + e).let { if (it.exists()) it.renameTo(File(home, "damaged-$t.db$e")) } }; val d = Db(f); val b = copies().firstOrNull { runCatching { d.save(AppData(), AppData.restore(it.readText())) }.isSuccess }; mended = "The data file was damaged and has been put aside. " + if (b != null) "Your data is back from ${b.nameWithoutExtension}." else "There was no backup to go back to."; return d }; error("not reached") }
     /** Really damaged, not only in use by a backup or an antivirus. Only then may a copy take its place. */ private fun broken(x: Throwable) = generateSequence(x) { it.cause }.any { val m = it.message.orEmpty(); m == "damaged" || "SQLITE_CORRUPT" in m || "SQLITE_NOTADB" in m || "malformed" in m || "not a database" in m }
     /** Entries that make no sense are kept as they were, for whoever can still read them. */
     private fun aside(l: List<BadRow>) { runCatching { File(home, "damaged-entries.json").appendText(l.joinToString("") { it.json().toString() + "\n" }) } }
@@ -68,7 +68,10 @@ class Store(val home: File = HOME, private val scope: CoroutineScope) {
     /** Counts something for the achievements, the way the phone does. Undo doesn't take it back. */
     fun mark(k: String) { if (demo || !data.featsOn) return; val top = MARKS[k] ?: 0; if ((data.marks[k] ?: 0) < top) quiet { it.copy(marks = it.marks + (k to min(top, (it.marks[k] ?: 0) + 1))) } }
     /** Writes down regular payments that fell due. With a phone connected the phone does it, so only one side keeps count. */
-    fun renew(day: Int = today) { if (demo || linked || day < LOCK) return; val (t, s) = data.renew(day); if (t.isNotEmpty() || s != data.subs) quiet { it.copy(subs = s, txs = it.txs + t) } }
+    fun renew(day: Int = today) { if (demo || linked || day < LOCK) return; val last = db.flag("seen")?.toIntOrNull(); if (last != null && day - last > 60 && own.subs.any { it.active && it.auto }) { jump = last; return }; jump = null; if (last != day) flag("seen", "$day"); val (t, s) = data.renew(day); if (t.isNotEmpty() || s != data.subs) quiet { it.copy(subs = s, txs = it.txs + t) } }
+    /** The last day the app was used, when so much time went by that the PC's clock may be wrong. Payments wait for an answer. */ var jump by mutableStateOf<Int?>(null); private set
+    fun rightDate() { flag("seen", "$today"); jump = null; scope.launch { withContext(disk) { }; renew() } }
+    fun wrongDate() { jump = null }
     fun day(d: Int) = data.days[d] ?: DayLog()
     /** Days that can be filled in: from the first day until today. Sample data has no limits. */
     fun canLog(d: Int) = d <= today && (demo || d >= data.start)
@@ -110,9 +113,12 @@ class Store(val home: File = HOME, private val scope: CoroutineScope) {
     fun tick() { due(); daily(); val t = LocalDate.now().toEpochDay().toInt(); if (t != today) { today = t; if (demo) data = sample(); recompute(); renew() } }
 
     /** A backup made by the phone app. What was here before is kept as a file first, and undo brings it back. */
-    fun bringIn(f: File, password: String? = null) { try { val raw = f.readText(); if (com.lifetracker.app.sync.Vault.locked(raw) && password == null) { locked = f; return }; val got = openBackup(if (password != null) com.lifetracker.app.sync.Vault.unlock(raw, password) else raw); val a = got.data; locked = null; if (got.bad.isNotEmpty()) error = "${got.bad.size} things in this backup could not be read and were left out."; showSample(false); keepCopy(); edit { a }; renew() } catch (x: Exception) { error = "This backup could not be read: ${x.message}" } }
+    fun bringIn(f: File, password: String? = null, /** Asks first when there is something to lose. */ ask: Boolean = false) { try { val raw = f.readText(); if (com.lifetracker.app.sync.Vault.locked(raw) && password == null) { locked = f; return }; val got = openBackup(if (password != null) com.lifetracker.app.sync.Vault.unlock(raw, password) else raw); val a = got.data; locked = null; if (ask && hasOwn) { coming = Coming(f, password, a); return }; coming = null; if (got.bad.isNotEmpty()) error = "${got.bad.size} things in this backup could not be read and were left out."; showSample(false); keepCopy(); edit { a }; renew() } catch (x: Exception) { error = "This backup could not be read: ${x.message}" } }
+    /** A backup that waits for your yes, because it would replace what is here. */
+    class Coming(val file: File, val password: String?, val data: AppData); var coming by mutableStateOf<Coming?>(null)
     /** A backup that waits for its password. */ var locked by mutableStateOf<File?>(null)
     // ---------- the phone ----------
+    /** Your own data, also while sample data is shown. */ val own0 get() = own
     val hasOwn get() = own.days.isNotEmpty() || own.txs.isNotEmpty()
     var lost by mutableStateOf(db.lost().map { it.second }); private set
     /** One meeting with the phone: takes its changes, returns what to send back and how much changed here. Called from the network's thread. */
@@ -158,3 +164,9 @@ class Store(val home: File = HOME, private val scope: CoroutineScope) {
 
     init { flag("version", VERSION); recompute(); due(); daily(); renew(); mended?.let { error = it } } // last, once everything above exists
 }
+
+/** The data was last used by a later version, which may keep things this one would drop. */
+class NewerData(v: String) : java.io.IOException("Your data was last used by version $v, and this is $VERSION. Install the newer one again, so that nothing gets lost.")
+/** Whether [v] is a later version. The last number only stands for repairs. */
+fun newer(v: String?, than: String = VERSION): Boolean { fun n(s: String): Int? = s.split('.').map { it.toIntOrNull() ?: return null }.let { it.getOrElse(0) { 0 } * 1000 + it.getOrElse(1) { 0 } }
+    return (n(v ?: return false) ?: return false) > (n(than) ?: return false) }

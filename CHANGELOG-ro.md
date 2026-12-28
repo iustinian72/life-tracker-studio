@@ -1,5 +1,13 @@
 # Noutăți
 
+## 3.4.0
+- Un ceas greșit nu mai notează plăți pentru ani întregi: după o pauză lungă, aplicația întreabă dacă data e corectă.
+- O copie de rezervă arată ce conține și întreabă înainte să înlocuiască ce ai.
+- Datele unei versiuni mai noi sunt lăsate în pace de una mai veche.
+- Programul de instalare închide singur aplicația pornită, începând cu următoarea actualizare.
+- Numerele se scriu și se citesc la fel în orice limbă a Windows-ului. Cu cifre arabe, aplicația nu-și putea citi propriile ore.
+- Se pot scrie și cifre din alte alfabete.
+
 ## 3.3.0
 - Copii de rezervă cu parolă, care se deschid aici și pe telefon.
 - Raportează o problemă: un text cu versiunile și ultimele erori, fără nimic din ce ai notat. Îl vezi înainte să-l copiezi.

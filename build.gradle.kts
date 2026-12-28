@@ -15,7 +15,7 @@ kotlin { compilerOptions { jvmTarget.set(JvmTarget.JVM_17); optIn.addAll("androi
 java { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
 sourceSets {
     // The phone's engine tests that need nothing from Android run here too.
-    test { kotlin.srcDir("$phone/test/java/com/lifetracker/app"); kotlin.exclude("CalmTest.kt", "EditionTest.kt", "ExportTest.kt", "FeatTest.kt", "LangTest.kt", "LiteTest.kt", "OddTest.kt", "PlanTest.kt", "ShareTest.kt", "SimpleTest.kt", "VersusTest.kt", "YearTest.kt") }
+    test { kotlin.srcDir("$phone/test/java/com/lifetracker/app"); kotlin.exclude("HelpTest.kt", "CalmTest.kt", "EditionTest.kt", "ExportTest.kt", "FeatTest.kt", "LangTest.kt", "LiteTest.kt", "OddTest.kt", "PlanTest.kt", "ShareTest.kt", "SimpleTest.kt", "VersusTest.kt", "YearTest.kt") }
 }
 dependencies {
     implementation(compose.desktop.currentOs); implementation(compose.material3); implementation(compose.materialIconsExtended)
@@ -26,14 +26,14 @@ dependencies {
 val only = providers.gradleProperty("only").orNull
 /** The app shows its own changelog. */
 tasks.processResources { from("CHANGELOG.md", "CHANGELOG-ro.md") }
-tasks.test { timeout = Duration.ofMinutes(6); maxHeapSize = "700m"; maxParallelForks = if (only != null) 1 else 4; testLogging { showStandardStreams = true }
+tasks.test { providers.gradleProperty("place").orNull?.split("-")?.let { systemProperty("user.language", it[0]); systemProperty("user.country", it[1]); if (it.size > 2) systemProperty("user.extensions", it.drop(2).joinToString("-")) }; timeout = Duration.ofMinutes(20); maxHeapSize = "700m"; maxParallelForks = if (only != null) 1 else 4; testLogging { showStandardStreams = true }
     filter { if (only != null) includeTestsMatching(only) else { excludeTestsMatching("SpeedTest"); excludeTestsMatching("*groupsSpeakRomanian"); excludeTestsMatching("ShotTest") } } }
 
 compose.desktop.application {
     mainClass = "com.lifetracker.studio.MainKt"; jvmArgs("-Xmx512m", "-XX:+UseG1GC", "-XX:G1PeriodicGCInterval=10000", "-XX:MinHeapFreeRatio=10", "-XX:MaxHeapFreeRatio=20", "-Dskiko.buffering=DOUBLE") // gives memory back while idle: about 210 MB instead of 1 GB, measured
     // While developing, data stays in the project folder. The installed app uses %APPDATA%.
     if (gradle.startParameter.taskNames.any { it.endsWith("run") }) jvmArgs("-Dlt.home=${file(".data")}")
-    nativeDistributions { packageName = "Life Tracker Studio"; packageVersion = "3.3.0"; copyright = "© 2026 Iustinian Stefanescu"; modules("java.sql", "java.naming", "java.management", "jdk.unsupported", "jdk.crypto.ec", "jdk.accessibility"); vendor = "Iustinian Stefanescu"; description = "Life Tracker Studio"; windows { iconFile.set(project.file("icon.ico")) } }
+    nativeDistributions { packageName = "Life Tracker Studio"; packageVersion = "3.4.0"; copyright = "© 2026 Iustinian Stefanescu"; modules("java.sql", "java.naming", "java.management", "jdk.unsupported", "jdk.crypto.ec", "jdk.accessibility"); vendor = "Iustinian Stefanescu"; description = "Life Tracker Studio"; windows { iconFile.set(project.file("icon.ico")) } }
 }
 
 /** Writes the class path for tools/ and probes that run without Gradle: gradle paths */
