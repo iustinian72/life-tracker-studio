@@ -32,4 +32,5 @@ class ShotTest {
         File("build/boards").mkdirs(); File("build/boards/$file.png").writeBytes(out.makeImageSnapshot().encodeToData(EncodedImageFormat.PNG)!!.bytes) }
     @Test fun newcomer() { val scope = CoroutineScope(Dispatchers.Unconfined); val st = Store(File.createTempFile("shot", "").apply { delete() }, scope); st.welcome(); Thread.sleep(400); val desk = Desk(st, scope); board("newcomer", 1280, 800, 3, st, desk, Page.entries.filter { it != Page.SETTINGS }.map { p -> p.label to { desk.page = p } } + ("day" to { desk.page = Page.TIMELINE; desk.pick = st.today..st.today }))
         st.edit { it.copy(start = st.today) }; Thread.sleep(500); board("newcomer-day-one", 1280, 800, 2, st, desk, listOf(Page.TIMELINE, Page.SHEET, Page.HABITS, Page.MONEY).map { p -> p.label to { desk.page = p } }, .75f) }
+    @Test fun fiveYears() { val r = Smooth.run(); File("build/boards").mkdirs(); File("build/boards/speed.txt").writeText(r); println(r) }
 }
