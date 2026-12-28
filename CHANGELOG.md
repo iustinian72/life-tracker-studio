@@ -15,3 +15,4 @@
 - Habits: a grid you tick by clicking, with streaks, strength and what each habit goes with.
 - Goals: every goal with its recent days, history and a hint when it has become easy.
 - Money: what is safe to spend today, where the month is heading, a searchable log, budgets, pots, subscriptions and net worth.
+- Journal: a calm page to write on, with search, tags and their mood, the days around it, and letters to yourself.

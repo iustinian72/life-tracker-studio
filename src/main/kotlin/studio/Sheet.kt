@@ -33,7 +33,7 @@ object Clip { var get: () -> String? = { runCatching { Toolkit.getDefaultToolkit
 class Col(val name: String, val cat: Cat?, val w: Int, val tick: Boolean = false, val series: String? = null, val num: ((DayLog) -> Double?)? = null, val say: ((Double) -> String)? = null, val ask: String = "", val text: (DayLog) -> String, val read: (String) -> ((DayLog) -> DayLog)?)
 fun columns(a: AppData, today: Int): List<Col> = fields(a).map { f -> Col(f.label, f.cat, if (f.label.length > 12) 118 else 92, series = if (f.kind == Kind.RUN) null else "S:${f.stat.name}", num = f.get, say = f::say, ask = f.ask, text = { f.raw(it) }) { s -> if (f.wrong(s) != null) null else f.read(s).let { v -> { l: DayLog -> f.set(l, v) } } } } +
     (if (a.on(Cat.HABITS)) habitsOn(a, today).map { h -> Col(a.habitName(h, today), Cat.HABITS, 84, tick = true, ask = "x or 1 for done, empty or 0 for not", text = { if (h in it.habits) "1" else "" }) { s -> when (s.trim().lowercase()) { "", "0", "no", "false" -> { l: DayLog -> l.copy(habits = l.habits - h) }; "1", "x", "yes", "true", "\u2713" -> { l: DayLog -> l.copy(habits = l.habits + h) }; else -> null } } } else emptyList()) +
-    Col("Note", null, 320, text = { it.note.replace('\n', ' ') }) { s -> { l: DayLog -> l.copy(note = s.take(4000)) } }
+    Col("Note", null, 320, text = { it.note.replace('\n', ' ') }) { s -> { l: DayLog -> l.copy(note = s.take(Diary.LONG)) } }
 
 data class At(val r: Int, val c: Int)
 
