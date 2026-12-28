@@ -6,12 +6,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
-import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.*
 import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.*
+import androidx.compose.ui.graphics.drawscope.*
 import androidx.compose.ui.unit.*
 import com.lifetracker.app.engine.*
-import kotlinx.coroutines.delay
 import kotlin.math.*
 
 /** The first page anyone sees: what this is, how it should look, where the data comes from. */
@@ -23,9 +23,12 @@ import kotlin.math.*
                     Way(Icons.Rounded.Smartphone, "My phone", "Connect Life Tracker for Android over Wi-Fi", true) { done { desk.settings = SetTab.PHONE; desk.page = Page.SETTINGS; desk.link?.add() } }; Way(Icons.Rounded.FileOpen, "A backup file", "Saved by the phone app or by this one") { choose()?.let { f -> done { st.bringIn(f) } } }
                     Way(Icons.Rounded.Edit, "I'm starting fresh", "Pick goals and habits, log on this PC") { done { st.fresh(); desk.page = Page.GOALS } }; Way(Icons.Rounded.Science, "Just let me look around", "A made-up year that never mixes with yours") { done { st.showSample(true); desk.page = Page.TIMELINE } } } } } } }
 @Composable private fun Way(i: androidx.compose.ui.graphics.vector.ImageVector, a: String, b: String, main: Boolean = false, f: () -> Unit) { val t = th; Row(Modifier.fillMaxWidth().background(t.panel, corner()).border(1.dp, if (main) t.accent else t.line, corner()).press(a, f = f).padding(14.dp, 10.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) { Ico(i, if (main) t.accent else t.ink, 22.dp); Column { Txt(a, ty.label); Txt(b, ty.small, t.dim) } } }
-/** Lines that grow from the past into fog, the app's one idea in a picture. */
+/** Lines that grow from the past into fog, the app's one idea in a picture. The shapes are made once and only slide: new ones for every frame would pile up in the graphics card. */
 @Composable private fun Banner(m: Modifier) { val t = th; val time = drift(true)
-    Canvas(m.clipToBounds()) { val clock = time.value; val now = size.width * .64f; for (i in 0..5) { val c = t.cats[i]; val y0 = size.height * (.16f + i * .145f); val amp = size.height * .045f; fun y(x: Float) = y0 + (sin(x * .011f + i * 1.9f - clock * .25f) + .5f * sin(x * .031f + i * 4.1f - clock * .4f)) * amp
-            val p = Path(); var x = 0f; while (x <= now) { if (x == 0f) p.moveTo(x, y(x)) else p.lineTo(x, y(x)); x += 7f }; if (t.glow > 0) drawPath(p, c.copy(alpha = .2f * t.glow), style = androidx.compose.ui.graphics.drawscope.Stroke(9f * density)); drawPath(p, c, style = androidx.compose.ui.graphics.drawscope.Stroke(t.stroke * 1.2f * density, join = StrokeJoin.Round))
-            for (k in 3 downTo 1) { val f = Path(); f.moveTo(now, y(now)); x = now; while (x <= size.width) { f.lineTo(x, y(now) + (y(x) - y(now)) * .5f - (x - now) * .045f * k); x += 14f }; while (x > now) { f.lineTo(x, y(now) + (y(x) - y(now)) * .5f + (x - now) * .045f * k); x -= 14f }; f.close(); drawPath(f, Brush.horizontalGradient(listOf(c.copy(alpha = .3f), c.copy(alpha = .02f)), now, size.width)) }; drawCircle(c, 4 * density, Offset(now, y(now))) }
-        drawLine(t.accent, Offset(now, 0f), Offset(now, size.height), 1.5f * density, pathEffect = PathEffect.dashPathEffect(floatArrayOf(3f * density, 5f * density))) } }
+    Box(m.clipToBounds().drawWithCache { val now = size.width * .64f; val speed = 9f * density; val reach = speed * 40; val step = 7f * density
+        fun wave(i: Int, x: Float) = (sin(x / density * .011f + i * 1.9f) + .5f * sin(x / density * .031f + i * 4.1f)) * size.height * .045f
+        class Line(val c: Color, val y: Float, val past: Path, val fog: List<Pair<Path, Brush>>); val lines = (0..5).map { i -> val c = t.cats[i]; val past = Path(); var x = -reach; while (x <= now + step) { if (x == -reach) past.moveTo(x, wave(i, x)) else past.lineTo(x, wave(i, x)); x += step }
+            Line(c, size.height * (.16f + i * .145f), past, (1..3).map { k -> val f = Path(); f.moveTo(0f, 0f); val w = size.width - now; var a = 0f; while (a <= w) { f.lineTo(a, wave(i + 7, a) * .4f * (a / w) - a * .045f * k); a += step * 3 }; while (a > 0) { f.lineTo(a, wave(i + 7, a) * .4f * (a / w) + a * .045f * k); a -= step * 3 }; f.close(); f to Brush.horizontalGradient(listOf(c.copy(alpha = .3f), c.copy(alpha = .02f)), 0f, w) }) }
+        val glow = Stroke(9f * density); val pen = Stroke(t.stroke * 1.2f * density, join = StrokeJoin.Round); val dots = PathEffect.dashPathEffect(floatArrayOf(3f * density, 5f * density))
+        onDrawBehind { val slide = (time.value * speed).coerceAtMost(reach); lines.forEachIndexed { i, l -> clipRect(right = now) { translate(slide, l.y) { if (t.glow > 0) drawPath(l.past, l.c.copy(alpha = .2f * t.glow), style = glow); drawPath(l.past, l.c, style = pen) } }; val y = l.y + wave(i, now - slide); translate(now, y) { l.fog.forEach { (f, b) -> drawPath(f, b) } }; drawCircle(l.c, 4 * density, Offset(now, y)) }
+            drawLine(t.accent, Offset(now, 0f), Offset(now, size.height), 1.5f * density, pathEffect = dots) } }) }
