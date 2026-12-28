@@ -19,6 +19,7 @@ class StudioTest {
             val gone = c.days.keys.first(); val d = c.copy(days = c.days - gone, txs = c.txs.drop(1), nums = c.nums + ("cup" to 300.0)); db.save(c, d); val r = db.read()
             assertFalse(gone in r.days); assertEquals(c.txs.size - 1, r.txs.size); assertEquals(300.0, r.nums["cup"]) }
     }
+    @Test fun theVeryFirstEditIsSaved() { val home = Rig(false).use { r -> r.st.edit { it.copy(prefs = it.prefs + ("name" to "Ana")) }; Thread.sleep(500); r.home }; val again = Rig(false, home).use { r -> assertEquals("Ana", r.st.data.name); r.st.setDay(r.st.today) { it.copy(mood = 7.0) }; Thread.sleep(500); r.home }; Rig(false, again).use { r -> assertEquals(7.0, r.st.data.days[r.st.today]?.mood) } }
     @Test fun themesSurviveAFile() { (PRESETS + PHONE_THEMES).forEach { assertEquals(it, Theme.of(JSONObject(it.json().toString()))); assertTrue(it.problems().isEmpty(), "${it.name}: ${it.problems()}") }; PRESETS.forEach { assertTrue(contrast(it.ink, it.panel) >= 7, it.name); assertTrue(contrast(it.dim, it.panel) >= 4.5, "${it.name} dim ${contrast(it.dim, it.panel)}"); it.cats.forEach { c -> assertTrue(contrast(c, it.panel) >= 3, "${it.name} ${c.hex()} ${contrast(c, it.panel)}") } } }
 
     private val here = InetAddress.getLoopbackAddress()

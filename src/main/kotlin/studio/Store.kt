@@ -26,7 +26,7 @@ class Store(private val home: File = HOME, private val scope: CoroutineScope) {
     var theme by mutableStateOf((PRESETS + db.themes() + PHONE_THEMES).let { l -> l.firstOrNull { it.name == db.flag("theme") } ?: l[0] }); private set
     /** Undo and redo keep only the pieces that changed, so they never take back what arrived from the phone. */
     private val back = ArrayDeque<Map<String, String?>>(); private val fore = ArrayDeque<Map<String, String?>>()
-    /** The synced side. Only touched on [disk], one thing after another. */ private val side by lazy { val s = db.stamps(); Side2(own, s, s.values.maxOfOrNull { it.seq } ?: 0L, "pc") }
+    /** The synced side. Only touched on [disk], one thing after another. */ private val side = db.stamps().let { s -> Side2(own, s, s.values.maxOfOrNull { it.seq } ?: 0L, "pc") } // made at once: later, it would take the first edit for the saved state
     private fun store(old: AppData, new: AppData) { scope.launch { try { withContext(disk) { val was = side.data; val s = side.edited(new, System.currentTimeMillis(), old); db.save(was, side.data, s) } } catch (x: Exception) { error = "Saving failed: ${x.message}" } } }
     var canUndo by mutableStateOf(false); private set
     var canRedo by mutableStateOf(false); private set
@@ -94,10 +94,10 @@ class Store(private val home: File = HOME, private val scope: CoroutineScope) {
     val hasOwn get() = own.days.isNotEmpty() || own.txs.isNotEmpty()
     var lost by mutableStateOf(db.lost().map { it.second }); private set
     /** One meeting with the phone: takes its changes, returns what to send back and how much changed here. Called from the network's thread. */
-    fun meet(ask: JSONObject, phone: String, last: Long): Pair<JSONObject, Int> = runBlocking { val gone = ArrayList<Lost>(); val (answer, c) = withContext(disk) { if (ask.optBoolean("first") || ask.getJSONArray("ch").length() > 300) keepCopy(side.data, "before-sync"); val was = side.data; var s: Map<String, Stamp> = emptyMap(); val r = side.merge(ask, phone, System.currentTimeMillis(), last, { s = it }, gone::add); db.save(was, side.data, s); if (gone.isNotEmpty()) db.lost(gone); r to changes(was, side.data) }
-        withContext(scope.coroutineContext.minusKey(Job)) { arrive(c); if (gone.isNotEmpty()) lost = db.lost().map { it.second } }; answer to c.size }
+    fun meet(ask: JSONObject, phone: String, last: Long): Pair<JSONObject, Int> = runBlocking { val gone = ArrayList<Lost>(); val (answer, c) = withContext(disk) { if (ask.optBoolean("first") || ask.getJSONArray("ch").length() > 300) keepCopy(side.data, "before-sync"); val was = side.data; var s: Map<String, Stamp> = emptyMap(); val r = side.merge(ask, phone, System.currentTimeMillis(), last, { s = it }, gone::add); db.save(was, side.data, s); if (gone.isNotEmpty()) db.lost(gone); Triple(r, was, side.data) }.let { (r, was, now) -> r to Triple(was, now, changes(was, now)) }
+        withContext(scope.coroutineContext.minusKey(Job)) { arrive(c.first, c.second, c.third); if (gone.isNotEmpty()) lost = db.lost().map { it.second } }; answer to c.third.size }
     /** Adds what came in to what's on screen, which may already be a step further. */
-    private fun arrive(c: Map<String, String?>) { if (c.isEmpty()) return; own = patch(own, c); if (!demo) { data = own; recompute() } }
+    private fun arrive(was: AppData, now: AppData, c: Map<String, String?>) { if (c.isEmpty()) return; own = if (own === was) now else patch(own, c); if (!demo) { data = own; recompute() } }
     fun bringBack(x: Lost) { edit { patch(it, mapOf(x.key to x.value)) }; lost = lost.filter { it !== x }; scope.launch(disk) { db.found(x.key, x.at) } }
     fun syncForget() { lost = emptyList(); scope.launch(disk) { db.forget() } }
 
