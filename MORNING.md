@@ -1,16 +1,17 @@
-# Life Tracker Studio 2.0.0
+# Life Tracker Studio 2.1.0
 
-28 December 2026. Built from the code of **Android 1.15**. 206 tests pass. The phone app's folder was only read.
+28 December 2026. Built from the code of **Android 1.15**. 209 tests pass. The phone app's folder was only read.
 
 ## What you have
-- `release/Life-Tracker-Studio-Setup-2.0.0.exe`: the installer. For your user only, no administrator needed. It updates older versions.
-- `release/Life-Tracker-Studio-2.0.0-portable.zip`: the same without installing.
+- `release/Life-Tracker-Studio-Setup-2.1.0.exe`: the installer. For your user only, no administrator needed. It updates older versions.
+- `release/Life-Tracker-Studio-2.1.0-portable.zip`: the same without installing.
 
 It syncs with **Android 1.14 or newer**.
 
 ## New since 1.2.0
 - **Today**, a new first page: your year as a wheel of 365 rays, story cards about you, habits to tick, tomorrow's forecast, every category against last week, streaks, money and achievements.
 - **A lively look**: rounded cards and buttons, soft lights, glow, smooth curves, small celebrations. Four new themes (Afterglow, Lagoon, Ember, Sorbet), and the 40 phone themes got the same shapes. Eight calm, flat themes stay.
+- **Big pictures**: the month as a skyline on Money, a year of moods in the Journal, and a showcase for your achievements.
 - **Android 1.15**: links between stats pass the same luck filter as on the phone. New: what your score's ups and downs come from, and habits that go together.
 - **Fixed**: pasting while another program held the clipboard could close the window. Notes with "the" in them were filed under Clothes.
 
