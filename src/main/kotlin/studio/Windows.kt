@@ -4,7 +4,7 @@ import java.io.*
 import java.nio.channels.FileLock
 import java.util.concurrent.TimeUnit
 
-const val VERSION = "3.2.0"
+const val VERSION = "3.3.0"
 /** What only Windows knows. */
 object Windows {
     /** The installed program, or null while it runs from the build. */
@@ -21,6 +21,12 @@ class Only(home: File) : AutoCloseable { private val bell = File(home, "show"); 
     /** True once after someone started the app again. */
     fun rung() = first && bell.delete()
     override fun close() { runCatching { lock?.release() }; runCatching { file?.close() } } }
+
+/** Where new versions and answers are. */
+const val SITE = "https://github.com/iustinian72/life-tracker-studio"
+/** What helps to find a problem: versions and the last errors. Nothing you logged, and your Windows name is taken out. */
+fun report(home: java.io.File): String { val user = System.getProperty("user.name").orEmpty(); val last = runCatching { java.io.File(home, "problems.txt").takeIf { it.exists() }?.readText()?.takeLast(6000) }.getOrNull(); val raw = "Life Tracker Studio $VERSION\n${System.getProperty("os.name")} ${System.getProperty("os.version")}, Java ${System.getProperty("java.version")}\nInstalled: ${if (Windows.exe != null) "yes" else "no"}, language: ${if (Speech.ro) "Romanian" else "English"}\n\n" + if (last.isNullOrBlank()) "No errors were written down." else "Last errors:\n${last.trim()}"
+    return raw.replace(home.path, "<data>").replace(System.getProperty("user.home").orEmpty().ifEmpty { "\u0000" }, "<home>").let { if (user.length > 2) it.replace(user, "<name>", true) else it } }
 
 /** Asks Windows which program is in front and since when nobody touched mouse or keyboard. Only the program's file name, nothing about what is open in it. */
 object Watch { val able = System.getProperty("os.name").startsWith("Windows")
