@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.1.0
+In Romanian, in rounds, and harder to break.
+- Romanian: the whole app, with a switch in Settings, This app. Typing "35 prânz" or "apă 500 ieri" works too. What you write yourself is never translated.
+- Focus in rounds: work, short breaks and a long break after the last round. Set the times yourself, pause, skip, or stop and keep what you did. It waits while the PC sleeps and is still there after a restart.
+- Your year in pictures: any year or month as a full-screen story. Save the pictures wide or tall for a phone, with or without money.
+- Messages by the clock are the app's own now, so "Do not disturb" in Windows no longer hides the evening question. They wait while a game or film fills the screen.
+- Safer saving: when the data file is busy or the disk is full, changes are kept and saved again. A busy file is never mistaken for a damaged one.
+- After an unexpected error the window opens again by itself.
+
 ## 3.0.0
 Made for a PC.
 - Today's conclusion: one simple thing your days say about you, with every day as a dot. A new one each day.

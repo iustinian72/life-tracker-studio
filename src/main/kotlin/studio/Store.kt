@@ -21,7 +21,8 @@ class Store(val home: File = HOME, private val scope: CoroutineScope) {
     private var mended: String? = null
     private val db = open()
     /** A damaged file is put aside, never deleted, and the newest backup takes its place. */
-    private fun open(): Db { val f = File(home, "studio.db"); try { return Db(f) } catch (x: Exception) { val t = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd-HHmmss")); listOf("", "-wal", "-shm").forEach { e -> File(f.path + e).let { if (it.exists()) it.renameTo(File(home, "damaged-$t.db$e")) } }; val d = Db(f); val b = copies().firstOrNull { runCatching { d.save(AppData(), AppData.restore(it.readText())) }.isSuccess }; mended = "The data file was damaged and has been put aside. " + if (b != null) "Your data is back from ${b.nameWithoutExtension}." else "There was no backup to go back to."; return d } }
+    private fun open(): Db { val f = File(home, "studio.db"); for (n in 1..4) try { return Db(f) } catch (x: Exception) { if (!broken(x)) { if (n == 4) throw java.io.IOException("Another program is using the data file. Close it and try again.", x); Thread.sleep(700L * n); continue }; val t = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd-HHmmss")); listOf("", "-wal", "-shm").forEach { e -> File(f.path + e).let { if (it.exists()) it.renameTo(File(home, "damaged-$t.db$e")) } }; val d = Db(f); val b = copies().firstOrNull { runCatching { d.save(AppData(), AppData.restore(it.readText())) }.isSuccess }; mended = "The data file was damaged and has been put aside. " + if (b != null) "Your data is back from ${b.nameWithoutExtension}." else "There was no backup to go back to."; return d }; error("not reached") }
+    /** Really damaged, not only in use by a backup or an antivirus. Only then may a copy take its place. */ private fun broken(x: Throwable) = generateSequence(x) { it.cause }.any { val m = it.message.orEmpty(); m == "damaged" || "SQLITE_CORRUPT" in m || "SQLITE_NOTADB" in m || "malformed" in m || "not a database" in m }
     private val disk = Dispatchers.IO.limitedParallelism(1)
     private var own = db.read()
     var today by mutableStateOf(LocalDate.now().toEpochDay().toInt()); private set
@@ -34,7 +35,12 @@ class Store(val home: File = HOME, private val scope: CoroutineScope) {
     /** Undo and redo keep only the pieces that changed, so they never take back what arrived from the phone. */
     private val back = ArrayDeque<Map<String, String?>>(); private val fore = ArrayDeque<Map<String, String?>>()
     /** The synced side. Only touched on [disk], one thing after another. */ private val side = db.stamps().let { s -> Side2(own, s, s.values.maxOfOrNull { it.seq } ?: 0L, "pc") } // made at once: later, it would take the first edit for the saved state
-    private fun store(old: AppData, new: AppData) { scope.launch { try { withContext(disk) { val was = side.data; val s = side.edited(new, System.currentTimeMillis(), old); db.save(was, side.data, s) } } catch (x: Exception) { error = "Saving failed: ${x.message}" } } }
+/** What is really on disk, and the edit times still to be written. A save that fails is tried again with everything since. */
+    private var onDisk = own; private val unsaved = HashMap<String, Stamp>(); private var behind = false
+    private fun commit(): Boolean = try { db.save(onDisk, side.data, unsaved); onDisk = side.data; unsaved.clear(); if (behind) { behind = false; error = null }; true } catch (x: Exception) { error = "Saving doesn't work right now: ${x.message}. Your changes are kept and saved again in a moment."; if (!behind) { behind = true; scope.launch { while (behind) { delay(3000); withContext(disk) { if (behind) commit() } } } }; false }
+    private fun store(old: AppData, new: AppData) { scope.launch(disk) { unsaved += side.edited(new, System.currentTimeMillis(), old); commit() } }
+    /** Small things to write down. When that fails, it is said, and nothing else stops. */
+    private fun later(f: () -> Unit) = scope.launch(disk) { try { f() } catch (x: Exception) { error = "Saving failed: ${x.message}" } }
     var canUndo by mutableStateOf(false); private set
     var canRedo by mutableStateOf(false); private set
     private var job: Job? = null
@@ -72,10 +78,10 @@ class Store(val home: File = HOME, private val scope: CoroutineScope) {
 
     var themes by mutableStateOf(db.themes()); private set
     fun branches(): List<Branch> = if (demo) emptyList() else db.branches()
-    fun keepBranch(b: Branch) { if (!demo) scope.launch(disk) { db.keep(b) } }
-    fun dropBranch(id: String) { if (!demo) scope.launch(disk) { db.dropBranch(id) } }
+    fun keepBranch(b: Branch) { if (!demo) later { db.keep(b) } }
+    fun dropBranch(id: String) { if (!demo) later { db.dropBranch(id) } }
     fun flag(k: String): String? = db.flag(k)
-    fun flag(k: String, v: String) { scope.launch(disk) { db.flag(k, v) } }
+    fun flag(k: String, v: String) { later { db.flag(k, v) } }
     val shelf: Shelf? by derivedStateOf { snap?.let(::Shelf) }
     // ---------- themes ----------
     var follow by mutableStateOf(Follow.entries.firstOrNull { it.name == db.flag("follow") } ?: Follow.ONE); private set
@@ -91,14 +97,14 @@ class Store(val home: File = HOME, private val scope: CoroutineScope) {
     /** A change to the theme in use. Built-in ones are copied first. */
     fun shape(t: Theme) { val n = if (themes.any { it.name == t.name }) t else t.copy(name = generateSequence(1) { it + 1 }.map { if (it == 1) "My ${t.name}" else "My ${t.name} $it" }.first { x -> named(x) == null }); themes = (themes.filter { it.name != n.name } + n).sortedBy { it.name }; pick(n); keeping?.cancel(); keeping = scope.launch { delay(300); withContext(disk) { db.keep(n) } } }
     private var keeping: Job? = null
-    fun renameTheme(t: Theme, n: String) { keeping?.cancel(); val x = t.copy(name = n); themes = (themes.filter { it.name != t.name } + x).sortedBy { it.name }; pick(x); scope.launch(disk) { db.dropTheme(t.name); db.keep(x) } }
-    fun dropTheme(t: Theme) { keeping?.cancel(); themes = themes.filter { it.name != t.name }; pick(PRESETS[0]); scope.launch(disk) { db.dropTheme(t.name) } }
+    fun renameTheme(t: Theme, n: String) { keeping?.cancel(); val x = t.copy(name = n); themes = (themes.filter { it.name != t.name } + x).sortedBy { it.name }; pick(x); later { db.dropTheme(t.name); db.keep(x) } }
+    fun dropTheme(t: Theme) { keeping?.cancel(); themes = themes.filter { it.name != t.name }; pick(PRESETS[0]); later { db.dropTheme(t.name) } }
     /** Pictures are copied here, so the theme survives when the original is moved. */
     fun picture(f: File): String? = try { require(f.length() < 40_000_000) { "it is over 40 MB" }; org.jetbrains.skia.Image.makeFromEncoded(f.readBytes()).close(); val to = File(home, "pictures").apply { mkdirs() }.let { File(it, "${newId()}.${f.extension}") }; f.copyTo(to); to.path } catch (x: Exception) { error = "This picture could not be used: ${x.message}"; null }
     fun saveTheme(t: Theme, f: File) { try { val o = t.json(); if (t.picture.isNotEmpty() && File(t.picture).exists()) o.put("image", Base64.getEncoder().encodeToString(File(t.picture).readBytes())).put("imageType", File(t.picture).extension); (if (f.name.endsWith(".json")) f else File(f.path + ".theme.json")).writeText(o.toString(1)) } catch (x: Exception) { error = "The theme could not be saved: ${x.message}" } }
     fun openTheme(f: File) { try { val o = JSONObject(f.readText()); var t = Theme.of(o); if (o.has("image")) { val p = File(home, "pictures").apply { mkdirs() }.let { File(it, "${newId()}.${o.optString("imageType", "png").filter(Char::isLetterOrDigit).take(5)}") }; val b = Base64.getDecoder().decode(o.getString("image")); org.jetbrains.skia.Image.makeFromEncoded(b).close(); p.writeBytes(b); t = t.copy(picture = p.path) } else t = t.copy(picture = "", backdrop = if (t.backdrop == Backdrop.PICTURE) Backdrop.PLAIN else t.backdrop)
-        val n = generateSequence(1) { it + 1 }.map { if (it == 1) t.name else "${t.name} $it" }.first { x -> named(x) == null }; t = t.copy(name = n); themes = (themes + t).sortedBy { it.name }; pick(t); val k = t; scope.launch(disk) { db.keep(k) } } catch (x: Exception) { error = "This is not a theme file: ${x.message}" } }
-    fun showSample(on: Boolean) { if (on == demo) return; demo = on; back.clear(); fore.clear(); marks(); data = if (on) sample() else own; snap = null; recompute(); scope.launch(disk) { db.flag("demo", if (on) "1" else "0") } }
+        val n = generateSequence(1) { it + 1 }.map { if (it == 1) t.name else "${t.name} $it" }.first { x -> named(x) == null }; t = t.copy(name = n); themes = (themes + t).sortedBy { it.name }; pick(t); val k = t; later { db.keep(k) } } catch (x: Exception) { error = "This is not a theme file: ${x.message}" } }
+    fun showSample(on: Boolean) { if (on == demo) return; demo = on; back.clear(); fore.clear(); marks(); data = if (on) sample() else own; snap = null; recompute(); later { db.flag("demo", if (on) "1" else "0") } }
     fun tick() { due(); daily(); val t = LocalDate.now().toEpochDay().toInt(); if (t != today) { today = t; if (demo) data = sample(); recompute(); renew() } }
 
     /** A backup made by the phone app. What was here before is kept as a file first, and undo brings it back. */
@@ -107,12 +113,12 @@ class Store(val home: File = HOME, private val scope: CoroutineScope) {
     val hasOwn get() = own.days.isNotEmpty() || own.txs.isNotEmpty()
     var lost by mutableStateOf(db.lost().map { it.second }); private set
     /** One meeting with the phone: takes its changes, returns what to send back and how much changed here. Called from the network's thread. */
-    fun meet(ask: JSONObject, phone: String, last: Long): Pair<JSONObject, Int> = runBlocking { val gone = ArrayList<Lost>(); val (answer, c) = withContext(disk) { if (ask.optBoolean("first") || ask.getJSONArray("ch").length() > 300) keepCopy(side.data, "before-sync"); val was = side.data; var s: Map<String, Stamp> = emptyMap(); val r = side.merge(ask, phone, System.currentTimeMillis(), last, { s = it }, gone::add); db.save(was, side.data, s); if (gone.isNotEmpty()) db.lost(gone); Triple(r, was, side.data) }.let { (r, was, now) -> r to Triple(was, now, changes(was, now)) }
-        withContext(scope.coroutineContext.minusKey(Job)) { arrive(c.first, c.second, c.third); if (gone.isNotEmpty()) lost = db.lost().map { it.second } }; answer to c.third.size }
+    fun meet(ask: JSONObject, phone: String, last: Long): Pair<JSONObject, Int> = runBlocking { val gone = ArrayList<Lost>(); var written = true; val (answer, c) = withContext(disk) { if (ask.optBoolean("first") || ask.getJSONArray("ch").length() > 300) keepCopy(side.data, "before-sync"); val was = side.data; val r = side.merge(ask, phone, System.currentTimeMillis(), last, { unsaved += it }, gone::add); written = commit(); if (written && gone.isNotEmpty()) db.lost(gone); Triple(r, was, side.data) }.let { (r, was, now) -> r to Triple(was, now, changes(was, now)) }
+        withContext(scope.coroutineContext.minusKey(Job)) { arrive(c.first, c.second, c.third); if (gone.isNotEmpty()) lost = db.lost().map { it.second } }; if (!written) throw java.io.IOException("not saved yet"); answer to c.third.size }
     /** Adds what came in to what's on screen, which may already be a step further. */
     private fun arrive(was: AppData, now: AppData, c: Map<String, String?>) { if (c.isEmpty()) return; own = if (own === was) now else patch(own, c); if (!demo) { data = own; recompute() } }
-    fun bringBack(x: Lost) { edit { patch(it, mapOf(x.key to x.value)) }; lost = lost.filter { it !== x }; scope.launch(disk) { db.found(x.key, x.at) } }
-    fun syncForget() { lost = emptyList(); scope.launch(disk) { db.forget() } }
+    fun bringBack(x: Lost) { edit { patch(it, mapOf(x.key to x.value)) }; lost = lost.filter { it !== x }; later { db.found(x.key, x.at) } }
+    fun syncForget() { lost = emptyList(); later { db.forget() } }
 
     private fun keepCopy(own: AppData = this.own, why: String = "before-import") { if (own.days.isEmpty() && own.txs.isEmpty()) return
         val dir = File(home, "backups").apply { mkdirs() }; File(dir, "$why-${LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd-HHmmss"))}.json").writeText(AppData.backup(own))
@@ -131,9 +137,9 @@ class Store(val home: File = HOME, private val scope: CoroutineScope) {
     var tray by mutableStateOf(db.flag("tray") == "1"); private set
     fun stayInTray(on: Boolean) { tray = on; flag("tray", if (on) "1" else "0") }
     /** Set by the link, so a reset can let go of the phone first. */ var unlink: () -> Unit = {}; var linked by mutableStateOf(!db.flag("phone").isNullOrEmpty())
-    fun reset() { unlink(); showSample(false); keepCopy(why = "before-reset"); edit { AppData() } }
+    fun reset() { try { keepCopy(why = "before-reset") } catch (x: Exception) { error = "Nothing was cleared, because the backup before it failed: ${x.message}"; return }; unlink(); showSample(false); edit { AppData() } }
     /** Waits until everything is on disk, with a last copy of the day. */
-    suspend fun settle() { daily(true); keeping?.join(); yield(); withContext(disk) { }; yield(); withContext(disk) { } }
+    suspend fun settle() { daily(true); keeping?.join(); yield(); withContext(disk) { }; yield(); withContext(disk) { if (behind) commit() } }
     /** The welcome page shows until it was answered once, unless there is data already. */ var welcomed by mutableStateOf(db.flag("welcomed") != null || own.days.isNotEmpty() || demo); private set
     /** True once after an update. */ var updated by mutableStateOf(db.flag("version").let { it != null && it != VERSION })
     fun welcome() { welcomed = true; flag("welcomed", "1") }

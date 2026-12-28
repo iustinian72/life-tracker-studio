@@ -1,12 +1,19 @@
-# Life Tracker Studio 3.0.0
+# Life Tracker Studio 3.1.0
 
-28 December 2026. Built from the code of **Android 1.15**. 220 tests pass. The phone app's folder was only read.
+28 December 2026. Built from the code of **Android 1.15**. 236 tests pass. The phone app's folder was only read.
 
 ## What you have
-- `release/Life-Tracker-Studio-Setup-3.0.0.exe`: the installer. For your user only, no administrator needed. It updates older versions.
-- `release/Life-Tracker-Studio-3.0.0-portable.zip`: the same without installing.
+- `release/Life-Tracker-Studio-Setup-3.1.0.exe`: the installer. For your user only, no administrator needed. It updates older versions.
+- `release/Life-Tracker-Studio-3.1.0-portable.zip`: the same without installing.
 
-It syncs with **Android 1.14 or newer**.
+It syncs with **Android 1.14 and 1.15**. Android 1.16 changes the sync, so it needs a new Studio version first.
+
+## New in 3.1.0
+- **Romanian** in the whole app: Settings, This app, Language.
+- **Focus in rounds** (Pomodoro), with your own times, pause and skip.
+- **Your year in pictures**: any year or month as a story, saved wide or tall.
+- **The app's own messages by the clock**, because Windows can hide its own kind.
+- **Three saving bugs fixed**: a failed save could be forgotten, a failed settings write could close the app, and a data file in use at the start could be taken for a damaged one.
 
 ## New in 3.0.0
 - **Today's conclusion**: one simple link from your own days, as a dot chart. A new one each day.
@@ -36,7 +43,9 @@ It syncs with **Android 1.14 or newer**.
 - Sync with the real 1.15 app in an Android emulator, both ways.
 - 185 numbers worked out again by a separate script, none different.
 - All 52 themes looked at on Today or the timeline, and every page in a small window with large letters.
-- Memory: about 275 MB with the window open behind others. An earlier build used up to 940 MB while maximised and in front; that case was not measured again.
+- Memory with the window maximised and moving: 360 MB at first, then 250 MB, and about 1 percent of a processor core at rest.
+- The app was killed four times while writing: nothing reported as saved was missing.
+- The evening message was seen by the clock in the installed kind of build. Clicks on the icon were tested by sending them to it, not with a real mouse.
 
 ## Not tested
 - A real phone on real Wi-Fi, and the phone finding the PC by itself.
@@ -47,4 +56,3 @@ It syncs with **Android 1.14 or newer**.
 
 ## Before publishing
 - The installer isn't signed, so Windows will warn about an unknown publisher. A certificate has to be bought in your name.
-- English only.
