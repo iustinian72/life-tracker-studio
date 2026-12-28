@@ -1,0 +1,136 @@
+# Life Tracker Desktop: build plan
+
+Working name: **Life Tracker Studio**. The phone logs; the desktop investigates and plans. Both hold the same data and stay in step by themselves.
+
+Sources: `../Life Tracker App` (phone app 1.12.4, Kotlin source), `Life Tracker document 7.docx`, `Life Tracker 7.xlsx`.
+
+## 1. Decisions
+
+| Topic | Choice | Why |
+|---|---|---|
+| Stack | Kotlin, Compose Desktop, charts drawn on the graphics card (Skia) | Same language as the phone app |
+| Calculations | Compile the phone's `engine/` folder directly, never copy it | Same scores in both apps, nothing rewritten |
+| Storage | SQLite with the phone's three tables (`days`, `tx`, `docs`) plus `stamps`, `branches`, `themes` | Same records on both sides |
+| Phone link | Home Wi-Fi, direct from phone to PC, encrypted (section 4) | Chosen by the user. No account, no server. The phone app gains the internet permission, which Android asks for even on a home network |
+| Achievements | All 524, from the engine, shared with the phone | Already in the shared code |
+| Themes | The phone's palettes, new desktop ones and a full editor | Section 5 |
+| Left out | Versus, confetti, home screen widgets, the four editions, recap stories | Phone things |
+
+## 2. The studio timeline (main screen)
+
+```
++----------------------------------------------------------------+
+| Ctrl+K command bar        range: 12 Jan - 3 Mar      synced 2m |
++----------+--------------------------------------+--------------+
+| Tracks   | past              | NOW |   forecast | Inspector    |
+| Life     | ~~~~~~~/\~~~~~~~~ |     | ...fan...  | averages     |
+| Sleep    | ||||| ||||||| ||| |     | ...fan...  | laws here    |
+| Mood     | ~~\_/~~~~~~~~~~~~ |     | ...fan...  | charts       |
+| Money    | ..|..|....|.|.... |     |            | compare to   |
+| Events   |    [Exams]   [Trip]     | [Exams]    |              |
++----------+--------------------------------------+--------------+
+| overview strip: every year, with the visible window marked      |
++----------------------------------------------------------------+
+```
+
+- **Tracks.** Every stat, category, habit, money line and the Life Score. Group by category, reorder, resize, pin, hide. Each can be a line, area, bars, dots or heat strip. Track sets are saved as workspaces.
+- **Zoom.** Wheel zooms around the pointer, from ten years to one day. Detail follows zoom: months, weeks, days, then single values with goal and note.
+- **Events** are coloured regions across all tracks. Drag on the ruler to make one, drag its edges to change it.
+- **Select a stretch** and the inspector recalculates for it: averages, trend, laws, best and worst days, comparison with the stretch before. Two selections can be compared. Below 30 logged days no laws are shown, as on the phone.
+- **Edit in place.** Double-click a value, type, Enter. Undo and redo for everything.
+- **Forecast side.** 80% ranges as fog that thickens with uncertainty.
+- **Drag the future.** Pull planned values up or down. Scores follow exactly from the engine's scoring; linked stats move by their laws, marked as estimates and worded "goes with". Scoring works from day one, before any laws exist.
+- **Branches.** Name a planned future, make another, lay them over each other, later compare them with what happened. Kept on the desktop only.
+- **Achievements** are small markers on the day they were earned.
+
+## 3. Other views (all share the timeline's selection)
+
+| View | Holds |
+|---|---|
+| Sheet | Daily log as a fast grid: arrow keys, paste, fill, many days at once |
+| Constellation | Living map of the laws: stats as nodes, line thickness is strength, click one to put both on the timeline |
+| Charts | Correlation matrix with scatter plots, year terrain in 3D, sleep clock spiral, calendar heatmaps side by side, distributions, category radar over time |
+| Money | Money log, budgets, pots, subscriptions, net worth, cash flow (Sankey), purchase laws |
+| Goals and habits | Goals with history on their track, habit grid with streaks |
+| Alerts | The 24 rules, each linked to the days that set it off |
+| Journal | Full-page writing, search, tags, beside that day's tracks |
+| Achievements | All 524 by rarity, search, Still to get, date earned. Secret ones stay hidden as on the phone. A small quiet notice when one opens |
+| Settings | Themes, phone link, categories, weights, thresholds, backup, language (English and Romanian) |
+
+New from the document's version 2 list, because they suit a timeline: unusual-day detector, lasting-shift detector (CUSUM), social jetlag, habit strength.
+
+## 4. Phone link
+
+**Pair once.** With both on the same Wi-Fi, open "Connect a phone" on the PC and "Connect a computer" on the phone. Both show the same six digits; accept on both. No files afterwards.
+
+**Then by itself.** The desktop app listens from the system tray. The phone connects when its app opens, a few seconds after an edit, and when it closes. Away from home, both keep working and catch up at the next meeting. After the first time only changes are sent.
+
+**Safety** (`sync/Lan.kt` in the phone's source, used by both apps). Every connection gets fresh keys and is encrypted. The key kept at pairing is mixed in, so no other device on the network can read or join. The PC opens its port only once a phone is paired or being paired. The phone app talks to the paired PC and to nothing else; its privacy text has to say so.
+
+**Merge rules**, in one shared file `sync/Sync.kt` used by both apps:
+
+| Case | Result |
+|---|---|
+| Different fields of the same day edited on each side | Both kept |
+| Same field edited on both sides | Newest edit wins; the other stays in Sync history with a one-click restore |
+| Deleted on one side | Deleted on both; a newer edit on the other side brings it back |
+| Purchases, events, pots, subscriptions | Matched by their existing ids |
+| Goals, budgets, habit names | Matched by key and start date |
+| Achievements | Union, earliest date kept |
+| Theme, layout, branches | Stay on their own device |
+| First pairing when both sides have data | Asks: merge, keep the phone's or keep the PC's |
+
+Neither app stores edit times today, so both get a `stamps` table (record, field, time, device). Clocks are compared at every connection, so a wrong clock can't win. Both sides make a backup before the first merge and before any large one.
+
+**Phone app 1.13** is therefore needed: `stamps` table with a database upgrade, internet permission, Wi-Fi sender, new privacy text, "Connect a computer" page, `NEWS` entry, Romanian texts. It installs over 1.12.4 and keeps all data.
+
+**Limits.** Networks that keep devices apart (guest, school, some dorm Wi-Fi) block it; typing the PC's address helps only if the network allows it at all. Windows asks once to let the app through its firewall. When the phone app later targets Android 17, it also has to ask for the local network permission.
+
+The iPhone app is not part of this plan. The existing backup file still works for it.
+
+## 5. Themes
+
+- **From the phone:** Classic, the one-colour themes, the special and seasonal ones, light and dark, "Follow the seasons".
+- **New for desktop:** Graphite (default), Paper, Blueprint, Oscilloscope, Terminal, Ledger, Observatory, High contrast.
+- **Editor with live preview:** every surface, text and grid colour, each category's colour, the good-to-bad scale, background (plain, gradient, grid or your own picture), font, text size, density, corner shape, track style, line thickness, glow, fog and motion strength.
+- **Helpers:** build a theme from one colour, readable-contrast warning, colour-blind safe scales.
+- Save, duplicate, share as a small file. Optional switch between a day and a night theme.
+- All drawing reads colours from one theme object, so each new theme is only data.
+
+## 6. Build steps
+
+Token figures are rough estimates for writing code, not measurements.
+
+| Step | Work | Done when | Tokens |
+|---|---|---|---|
+| 1. Foundation | Project, shared engine, SQLite, phone backup import, sample data, theme object. Two tests: engine speed with 1 and 5 years, and an encrypted Wi-Fi message from Android | **Done 28 December 2026** | 15k |
+| 2. Timeline | Tracks, zoom, overview, selection, inspector, events, editing, undo | Smooth with 5 years and 20 tracks | 30k |
+| 3. Input | Sheet, habits, money, goals, journal, command bar | Everything the phone logs can be logged here | 20k |
+| 4. Phone link | `Sync.kt` with tests, desktop listener, phone 1.13 | An edit on either side shows up on the other with no taps | 20k |
+| 5. Future | Forecast fog, dragging, branches | A branch can be compared with real days | 12k |
+| 6. Views | Constellation, charts, alerts, version 2 detectors | All views follow the selection | 20k |
+| 7. Style and rewards | Theme editor, desktop themes, achievements | A custom theme survives restart and export | 13k |
+| 8. Release | Tray, start with Windows, backup, Romanian, installer | Installs and updates without losing data | 8k |
+
+The timeline comes before the phone link so there is something to use early; until step 4 the import button brings phone data in.
+
+## 7. Saving tokens
+
+- Share the engine; reuse the log fields and value parser from `../Life Tracker App/desktop`.
+- One drawing kit (axes, scale, tooltip, selection) under every chart.
+- Tables of data instead of a screen per stat, theme or track.
+- The engine keeps its own tests. New tests only for sync merging, import and storage.
+- Screenshots once per step, not per change.
+
+## 8. Ground rules
+
+- Both folders have a local git history, so phone changes can be undone. Nothing is uploaded; `keystore/` stays out.
+- Logging opens on 1 January 2027, as on the phone. Until then: sample data, goals, themes and planning.
+- Moving the phone's `engine/` folder would break the desktop build, so both project folders stay side by side.
+
+## 9. Results of step 1
+
+- 57 tests pass here, 54 of them the phone's own engine tests. A phone backup keeps every score after import, saving and reopening.
+- Full calculation: about 46 ms with one year, 129 ms with five. One what-if: 25 ms and 116 ms. So dragging the future (step 5) calculates in the background and, with long histories, needs a shortened history to feel instant.
+- Link: tried between the Android 16 emulator and this PC. Both showed the same digits, 700 KB went there and back in about a second, a wrong key was refused. Finding the PC by itself was only tested inside this PC; a real phone on real Wi-Fi is still to be tried in step 4.
+- Commands: `gradlew run` opens the app, `gradlew test` runs the tests, `gradlew test -Ponly=ShotTest` draws pictures of the window into `build/shots`, `gradlew test -Ponly=SpeedTest` measures.

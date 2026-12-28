@@ -1,0 +1,71 @@
+package com.lifetracker.studio
+
+import androidx.compose.runtime.*
+import androidx.compose.ui.graphics.*
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.*
+import androidx.compose.ui.text.platform.SystemFont
+import androidx.compose.ui.unit.sp
+import com.lifetracker.app.engine.*
+import org.json.*
+import kotlin.math.*
+
+enum class Backdrop { PLAIN, GRADIENT, GRID, DOTS, PICTURE }
+enum class Trace { LINE, AREA, BARS, DOTS, HEAT }
+
+/** Everything a theme can change. Drawing reads colours and shapes only from here, so a new theme is only data. */
+data class Theme(
+    val name: String, val dark: Boolean, val bg: Color, val bg2: Color, val panel: Color, val sunk: Color, val ink: Color, val dim: Color, val line: Color, val accent: Color,
+    /** Health, nutrition, productivity, mood, screen, habits, finances. */ val cats: List<Color>,
+    /** Not scored, then far from goal to beyond goal. */ val levels: List<Color> = SCALE,
+    val backdrop: Backdrop = Backdrop.PLAIN, val picture: String = "", val font: String = "Segoe UI", val signs: String = "Bahnschrift", val text: Float = 1f, val dense: Float = 1f, val corner: Float = 6f,
+    val trace: Trace = Trace.LINE, val stroke: Float = 1.6f, val glow: Float = 0f, val fog: Float = .5f, val motion: Float = 1f,
+) {
+    fun cat(c: Cat?) = if (c == null) ink else cats[c.ordinal]
+    fun json() = JSONObject().put("name", name).put("dark", dark).put("backdrop", backdrop.name).put("picture", picture).put("font", font).put("signs", signs).put("trace", trace.name).apply {
+        colours().forEach { (k, v) -> put(k, v.hex()) }; put("cats", JSONArray(cats.map { it.hex() })); put("levels", JSONArray(levels.map { it.hex() })); sizes().forEach { (k, v) -> put(k, v.toDouble()) } }
+    fun colours() = mapOf("bg" to bg, "bg2" to bg2, "panel" to panel, "sunk" to sunk, "ink" to ink, "dim" to dim, "line" to line, "accent" to accent)
+    fun sizes() = mapOf("text" to text, "dense" to dense, "corner" to corner, "stroke" to stroke, "glow" to glow, "fog" to fog, "motion" to motion)
+    companion object {
+        fun of(o: JSONObject): Theme {
+            fun c(k: String) = o.getString(k).colour()
+            fun f(k: String, lo: Float, hi: Float) = o.getDouble(k).toFloat().coerceIn(lo, hi)
+            fun l(k: String, n: Int) = o.getJSONArray(k).let { a -> List(n) { a.getString(it).colour() } }
+            return Theme(o.getString("name").take(60), o.getBoolean("dark"), c("bg"), c("bg2"), c("panel"), c("sunk"), c("ink"), c("dim"), c("line"), c("accent"), l("cats", Cat.entries.size), l("levels", 7), Backdrop.valueOf(o.getString("backdrop")), o.optString("picture"),
+                o.getString("font"), o.getString("signs"), f("text", .8f, 1.6f), f("dense", .7f, 1.5f), f("corner", 0f, 24f), Trace.valueOf(o.getString("trace")), f("stroke", .5f, 5f), f("glow", 0f, 1f), f("fog", 0f, 1f), f("motion", 0f, 1f)) }
+    }
+}
+fun Color.hex() = "#%08X".format(toArgb())
+fun String.colour() = Color(removePrefix("#").also { require(it.length == 8) }.toLong(16).toInt())
+fun contrast(a: Color, b: Color): Float { val x = a.luminance() + .05f; val y = b.luminance() + .05f; return max(x, y) / min(x, y) }
+
+private fun cols(vararg c: Long) = c.map { Color(it) }
+/** The document's scale: grey, red, orange, yellow, light green, green, blue. */
+val SCALE = cols(0xFF9AA8A6, 0xFFE5484D, 0xFFF2762E, 0xFFF2B90C, 0xFF8CCB3F, 0xFF2FA84F, 0xFF2F7DEB)
+private val BRIGHT = cols(0xFFA98BFF, 0xFF4FCF7B, 0xFF6BA0FF, 0xFFFF6B86, 0xFFFFA24A, 0xFFFF7CC6, 0xFF35C2CC)
+private val DEEP = Cat.entries.map { Color(it.color) }
+private fun t(name: String, dark: Boolean, bg: Long, bg2: Long, panel: Long, sunk: Long, ink: Long, dim: Long, line: Long, accent: Long, cats: List<Color>) = Theme(name, dark, Color(bg), Color(bg2), Color(panel), Color(sunk), Color(ink), Color(dim), Color(line), Color(accent), cats)
+
+val PRESETS = listOf(
+    t("Graphite", true, 0xFF15171A, 0xFF1A1D21, 0xFF1F2227, 0xFF101214, 0xFFE9EBEE, 0xFF9BA2AC, 0xFF30353C, 0xFFE8B04A, BRIGHT),
+    t("Paper", false, 0xFFF3F2EE, 0xFFECEAE4, 0xFFFFFFFF, 0xFFE9E7E1, 0xFF1D1F22, 0xFF5D626A, 0xFFD3D1CA, 0xFFB4441F, DEEP),
+    t("Blueprint", true, 0xFF0E2A47, 0xFF0B2239, 0xFF143454, 0xFF0A1F35, 0xFFE6F0FA, 0xFF9DB8D2, 0xFF2B5078, 0xFFFFD166, BRIGHT).copy(backdrop = Backdrop.GRID, corner = 0f),
+    t("Oscilloscope", true, 0xFF07110D, 0xFF050C09, 0xFF0C1A14, 0xFF040906, 0xFFD6F5E3, 0xFF7FA692, 0xFF1C3A2C, 0xFF5CF2A0, BRIGHT).copy(backdrop = Backdrop.GRID, glow = .8f, corner = 2f),
+    t("Terminal", true, 0xFF0C0C0C, 0xFF0C0C0C, 0xFF141414, 0xFF000000, 0xFFF2E3C2, 0xFFAD9A72, 0xFF333026, 0xFFFFB000, BRIGHT).copy(font = "Cascadia Mono", signs = "Cascadia Mono", corner = 0f, trace = Trace.BARS),
+    t("Ledger", false, 0xFFEAF1E6, 0xFFE2EBDD, 0xFFF7FAF4, 0xFFDDE7D7, 0xFF1C2B20, 0xFF516356, 0xFFC3D3BF, 0xFF9B2D30, DEEP).copy(font = "Georgia", signs = "Georgia", corner = 2f),
+    t("Observatory", true, 0xFF120F24, 0xFF1D1440, 0xFF1C1836, 0xFF0C0A19, 0xFFEDEAFB, 0xFFA7A0CC, 0xFF352E5E, 0xFFFFC46B, BRIGHT).copy(backdrop = Backdrop.GRADIENT, glow = .5f, corner = 10f, trace = Trace.AREA),
+    t("High contrast", true, 0xFF000000, 0xFF000000, 0xFF000000, 0xFF161616, 0xFFFFFFFF, 0xFFDADADA, 0xFF8A8A8A, 0xFFFFE600, BRIGHT).copy(stroke = 2.6f, text = 1.1f, corner = 0f),
+)
+
+class Type(t: Theme) {
+    private fun family(n: String) = FontFamily(listOf(FontWeight.Normal, FontWeight.SemiBold, FontWeight.Bold).map { SystemFont(n, it) })
+    private val read = family(t.font); private val sign = family(t.signs); private val k = t.text
+    private fun st(f: FontFamily, s: Float, w: FontWeight, h: Float) = TextStyle(fontFamily = f, fontSize = (s * k).sp, lineHeight = (s * h * k).sp, fontWeight = w, fontFeatureSettings = "tnum")
+    val big = st(sign, 34f, FontWeight.Bold, 1.1f); val head = st(sign, 18f, FontWeight.Bold, 1.25f); val label = st(sign, 13.5f, FontWeight.SemiBold, 1.3f); val num = st(sign, 14f, FontWeight.Bold, 1.3f)
+    val body = st(read, 14f, FontWeight.Normal, 1.45f); val small = st(read, 12f, FontWeight.Normal, 1.35f)
+}
+val LocalTheme = staticCompositionLocalOf { PRESETS[0] }
+val LocalType = staticCompositionLocalOf { Type(PRESETS[0]) }
+val th: Theme @Composable get() = LocalTheme.current
+val ty: Type @Composable get() = LocalType.current
+@Composable fun Themed(t: Theme, f: @Composable () -> Unit) = CompositionLocalProvider(LocalTheme provides t, LocalType provides remember(t.font, t.signs, t.text) { Type(t) }, content = f)
