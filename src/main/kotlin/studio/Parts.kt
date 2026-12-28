@@ -52,9 +52,12 @@ import kotlin.math.min
 @Composable fun Search(v: String, hint: String, m: Modifier = Modifier, f: (String) -> Unit) = Field(v, hint, m, Icons.Rounded.Search, focus = true, f = f)
 @Composable fun TextBtn(s: String, i: ImageVector? = null, f: () -> Unit) = Row(Modifier.press(f = f).padding(horizontal = 10.dp, vertical = 6.dp), Arrangement.spacedBy(6.dp), Alignment.CenterVertically) { if (i != null) Ico(i, th.ink); Txt(s, ty.label) }
 
+/** A picture from disk, or null when it is gone. */
+fun picture(p: String): ImageBitmap? = runCatching { org.jetbrains.skia.Image.makeFromEncoded(java.io.File(p).readBytes()).toComposeImageBitmap() }.getOrNull()
 /** The ground everything stands on. */
 @Composable fun Modifier.ground(): Modifier { val t = th
-    return drawBehind { if (t.backdrop == Backdrop.GRADIENT) drawRect(Brush.verticalGradient(listOf(t.bg, t.bg2))) else drawRect(t.bg)
+    val pic = remember(t.picture, t.backdrop) { if (t.backdrop == Backdrop.PICTURE) picture(t.picture) else null }
+    return drawBehind { if (pic != null) { val k = maxOf(size.width / pic.width, size.height / pic.height); val w = size.width / k; val h = size.height / k; drawImage(pic, IntOffset(((pic.width - w) / 2).toInt(), ((pic.height - h) / 2).toInt()), IntSize(w.toInt(), h.toInt()), IntOffset.Zero, IntSize(size.width.toInt(), size.height.toInt()), filterQuality = FilterQuality.Medium); drawRect(t.bg.copy(alpha = .72f)) } else if (t.backdrop == Backdrop.GRADIENT) drawRect(Brush.verticalGradient(listOf(t.bg, t.bg2))) else drawRect(t.bg)
         val g = 24.dp.toPx(); val c = t.line.copy(alpha = .35f)
         if (t.backdrop == Backdrop.GRID) { var x = 0f; while (x < size.width) { drawLine(c, Offset(x, 0f), Offset(x, size.height)); x += g }; var y = 0f; while (y < size.height) { drawLine(c, Offset(0f, y), Offset(size.width, y)); y += g } }
         if (t.backdrop == Backdrop.DOTS) { var x = 0f; while (x < size.width) { var y = 0f; while (y < size.height) { drawCircle(c, 1.2f, Offset(x, y)); y += g }; x += g } } } }
