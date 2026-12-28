@@ -45,6 +45,7 @@ fun lawsIn(a: AppData, r: IntRange): List<Law> { val e = Engine(a.copy(days = a.
             if (ev != null) EventEditor(st, desk, ev)
             else if (desk.plans.now != null && (p == null || p.first > st.today)) PlanPanel(st, desk, desk.plans.now!!)
             else if (p == null) { Txt("Look closer", ty.head); Txt("Drag across the timeline to look at a stretch of days, or click one day. Everything here is worked out again for just those days.", c = t.dim)
+                if (st.data.days.size >= 5) MainBtn("Review your week", Icons.Rounded.FactCheck) { desk.sheet = Sheet.REVIEW }
                 Txt("Good places to start", ty.label, m = Modifier.padding(top = 8.dp)); Jumps(st, desk, shelf) }
             else if (p.first == p.last) DayCard(st, desk, shelf, p.first) else Stretch(st, desk, shelf, p) }
         VerticalScrollbar(rememberScrollbarAdapter(scroll), Modifier.align(Alignment.CenterEnd).fillMaxHeight(), style = bar()) } }
