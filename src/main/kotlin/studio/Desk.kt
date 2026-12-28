@@ -5,6 +5,7 @@ import androidx.compose.runtime.*
 import com.lifetracker.app.engine.*
 import kotlinx.coroutines.*
 import org.json.*
+import kotlin.math.max
 
 /** One lane of the timeline. trace null follows the theme for lines and the stat's own shape for the rest. */
 data class Lane(val key: String, val h: Float = 54f, val trace: Trace? = null, val pin: Boolean = false, /** A category's colour instead of its own. */ val tint: Int = -1, /** A second track drawn faintly over this one. */ val over: String = "") {
@@ -23,6 +24,9 @@ class Desk(private val st: Store, private val scope: CoroutineScope) {
     var win by mutableStateOf(Win(0.0, 1.0)); private set
     var pick by mutableStateOf<IntRange?>(null)
     var hover by mutableStateOf<Int?>(null)
+    /** A stretch kept to compare others with. */ var held by mutableStateOf<IntRange?>(null)
+    var side by mutableStateOf(320f); var sideOpen by mutableStateOf(true)
+    var event by mutableStateOf<Event?>(null)
     /** The panel lying over everything, if any. */ var sheet by mutableStateOf<Sheet?>(null)
     var headers by mutableStateOf(196f)
     var wheelZooms by mutableStateOf(true)
@@ -31,8 +35,8 @@ class Desk(private val st: Store, private val scope: CoroutineScope) {
     val low get() = (st.snap?.e?.first ?: st.today).toDouble() - 14
     val high get() = st.today + 1 + 366.0
 
-    init { runCatching { st.flag("desk")?.let { val o = JSONObject(it); o.optJSONArray("lanes")?.let { a -> lanes = (0 until a.length()).map { i -> Lane.of(a.getJSONObject(i)) }.distinctBy { l -> l.key } }; headers = o.optDouble("headers", 196.0).toFloat().coerceIn(120f, 360f); wheelZooms = o.optBoolean("wheel", true); page = Page.entries.firstOrNull { p -> p.name == o.optString("page") } ?: Page.TIMELINE } }; recent(120) }
-    fun keep() { st.flag("desk", JSONObject().put("lanes", JSONArray(lanes.map { it.json() })).put("headers", headers.toDouble()).put("wheel", wheelZooms).put("page", page.name).toString()) }
+    init { runCatching { st.flag("desk")?.let { val o = JSONObject(it); o.optJSONArray("lanes")?.let { a -> lanes = (0 until a.length()).map { i -> Lane.of(a.getJSONObject(i)) }.distinctBy { l -> l.key } }; headers = o.optDouble("headers", 196.0).toFloat().coerceIn(120f, 360f); wheelZooms = o.optBoolean("wheel", true); side = o.optDouble("side", 320.0).toFloat().coerceIn(260f, 560f); sideOpen = o.optBoolean("open", true); page = Page.entries.firstOrNull { p -> p.name == o.optString("page") } ?: Page.TIMELINE } }; recent(120) }
+    fun keep() { st.flag("desk", JSONObject().put("lanes", JSONArray(lanes.map { it.json() })).put("headers", headers.toDouble()).put("wheel", wheelZooms).put("side", side.toDouble()).put("open", sideOpen).put("page", page.name).toString()) }
 
     fun look(w: Win) { glide?.cancel(); aim = null; win = w.fit(low, high) }
     /** Moves there smoothly. Several quick steps add up instead of fighting each other. */
@@ -45,6 +49,11 @@ class Desk(private val st: Store, private val scope: CoroutineScope) {
     fun all() = glide(Win(low, st.today + 8.0))
     fun show(r: IntRange) { val n = (r.last - r.first + 1).toDouble(); glide(Win(r.first - n * .15 - 1, r.last + 1 + n * .15 + 1)) }
     fun goTo(d: Int) { pick = d..d; if (d < win.from + win.days * .1 || d + 1 > win.to - win.days * .1) glide(win.pan(d + .5 - (win.from + win.to) / 2)) }
+
+    fun newEvent(r: IntRange) { event = Event(type = st.data.eventTypes.firstOrNull() ?: "Other", start = r.first, end = r.last) }
+    fun openEvent(e: Event) { event = e }
+    /** Puts two linked stats on the timeline, the second laid over the first. */
+    fun together(l: List<S>) { val a = l.firstOrNull() ?: return; val b = l.getOrNull(1); val k = "S:${a.name}"; if (lanes.none { it.key == k }) toggle(k); if (b != null) lane(k) { it.copy(over = "S:${b.name}", h = max(it.h, 80f)) }; page = Page.TIMELINE }
 
     fun arrange(l: List<Lane>) { lanes = l.sortedByDescending { it.pin }; keep() }
     fun lane(k: String, f: (Lane) -> Lane) = arrange(lanes.map { if (it.key == k) f(it) else it })

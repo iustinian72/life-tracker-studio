@@ -31,7 +31,7 @@ fun Lane.shape(s: Series, t: Theme) = trace ?: if (s.trace == Trace.LINE) t.trac
 
 @Composable fun TimelinePage(st: Store, desk: Desk) { val shelf = st.shelf ?: return
     var chooser by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxSize()) {
+    Row(Modifier.fillMaxSize()) { Column(Modifier.weight(1f).fillMaxHeight()) {
         Row(Modifier.fillMaxWidth().height(RULER)) {
             Row(Modifier.width(desk.headers.dp).fillMaxHeight().padding(start = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box { TextBtn("Tracks", Icons.Rounded.Tune) { chooser = true }; if (chooser) TrackChooser(st, desk, shelf) { chooser = false } } }
@@ -46,6 +46,8 @@ fun Lane.shape(s: Series, t: Theme) = trace ?: if (s.trace == Trace.LINE) t.trac
             VerticalScrollbar(rememberScrollbarAdapter(scroll), Modifier.align(Alignment.CenterEnd).fillMaxHeight(), style = bar())
         }
         Overview(st, desk, shelf)
+    }
+        if (desk.sideOpen) { Box(Modifier.width(5.dp).fillMaxHeight().background(th.panel).pointerHoverIcon(PointerIcon(Cursor(Cursor.E_RESIZE_CURSOR))).pointerInput(Unit) { detectDragGestures(onDragEnd = { desk.keep() }) { c, o -> c.consume(); desk.side = (desk.side - o.x / density).coerceIn(260f, 560f) } }) { Box(Modifier.width(1.dp).fillMaxHeight().background(th.line)) }; Inspector(st, desk, shelf) }
     }
 }
 
@@ -110,6 +112,7 @@ fun DrawScope.back(st: Store, w: Win, t: Theme, h: Float) { val ppd = perDay(w);
     ticks(w, ppd, density * t.text).second.forEach { val xx = x(w, it.day.toDouble()); drawLine(t.line.copy(alpha = .7f), Offset(xx, 0f), Offset(xx, h)) }
     st.data.events.forEach { e -> val x0 = x(w, e.start.toDouble()); val x1 = x(w, (e.end ?: st.today) + 1.0); if (x1 > 0 && x0 < size.width) { drawRect(t.accent.copy(alpha = .07f), Offset(x0, 0f), Size(x1 - x0, h)); drawLine(t.accent.copy(alpha = .35f), Offset(x0, 0f), Offset(x0, h)) } } }
 fun DrawScope.front(desk: Desk, w: Win, t: Theme, today: Int, h: Float) { val ppd = perDay(w)
+    desk.held?.let { p -> listOf(x(w, p.first.toDouble()), x(w, p.last + 1.0)).let { (a, b) -> drawRect(t.ink.copy(alpha = .06f), Offset(a, 0f), Size(b - a, h)); listOf(a, b).forEach { drawLine(t.ink.copy(alpha = .6f), Offset(it, 0f), Offset(it, h), 1f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 4f))) } } }
     desk.pick?.let { p -> val x0 = x(w, p.first.toDouble()); val x1 = max(x0 + 1.5f, x(w, p.last + 1.0)); drawRect(t.accent.copy(alpha = if (p.first == p.last) .10f else .13f), Offset(x0, 0f), Size(x1 - x0, h)); if (p.first != p.last) listOf(x0, x1).forEach { drawLine(t.accent, Offset(it, 0f), Offset(it, h), 1.5f) } }
     val n = x(w, today + LocalTime.now().toSecondOfDay() / 86400.0); if (n in 0f..size.width) drawLine(t.accent, Offset(n, 0f), Offset(n, h), 1.5f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(2f, 4f)))
     desk.hover?.let { d -> val xx = x(w, d + .5); drawLine(t.ink.copy(alpha = .35f), Offset(xx, 0f), Offset(xx, h)) } }
