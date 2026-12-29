@@ -21,7 +21,7 @@ fun exact(v: Double) = if (abs(v - v.roundToLong()) < .005) "%d".format(v.roundT
 fun AppData.setBudget(cat: String, v: Double?, month: Int) = copy(budgets = budgets + (cat to (budgets[cat].orEmpty().filter { it.date != month } + Change(month, v)).sortedBy { it.date }))
 
 /** A titled area of a page. */
-@Composable fun Card(title: String, m: Modifier = Modifier, note: String = "", side: @Composable () -> Unit = {}, f: @Composable ColumnScope.() -> Unit) { val t = th; Column(m.ledge().pane().padding(18.dp, 16.dp), Arrangement.spacedBy(10.dp)) { Row(verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) { Txt(title, ty.title); if (note.isNotEmpty()) Txt(note, ty.small, t.dim) }; side() }; f() } }
+@Composable fun Card(title: String, m: Modifier = Modifier, note: String = "", side: @Composable () -> Unit = {}, f: @Composable ColumnScope.() -> Unit) { val t = th; Column(m.ledge().lit().pane().padding(18.dp, 16.dp), Arrangement.spacedBy(10.dp)) { Row(verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) { Txt(title, ty.title); if (note.isNotEmpty()) Txt(note, ty.small, t.dim) }; side() }; f() } }
 @Composable fun Big(k: String, v: String, note: String = "", c: Color = th.ink, m: Modifier = Modifier) = Column(m) { Txt(k, ty.small, th.dim, max = 1); Txt(v, ty.big, c, max = 1); if (note.isNotEmpty()) Txt(note, ty.small, th.dim) }
 
 @Composable fun MoneyPage(st: Store, desk: Desk) { val sn = st.snap ?: return; val m = sn.money; Column(Modifier.fillMaxSize().padding(20.dp, 14.dp), Arrangement.spacedBy(14.dp)) {

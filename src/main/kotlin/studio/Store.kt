@@ -16,12 +16,14 @@ val HOME: File by lazy { (System.getProperty("lt.home") ?: System.getenv("LT_HOM
 fun moveIn(old: File, new: File): File { if (!new.exists() && old.isDirectory) { val part = File(new.path + ".part"); part.deleteRecursively(); if (runCatching { old.copyRecursively(part) { f, _ -> if (f.name in setOf("lock", "show", "quit")) OnErrorAction.SKIP else OnErrorAction.TERMINATE } }.getOrDefault(false)) part.renameTo(new) else part.deleteRecursively() }; return new }
 
 /** How often each kind of use still counts for an achievement. */
-private val MARKS: Map<String, Int> by lazy { FEATS.filter { it.id.startsWith("m") && it.group in setOf("Exploring", "Secrets") }.groupBy { it.id.drop(1).substringBefore("x" + it.need) }.mapValues { (_, l) -> l.maxOf { it.need } } }
+private val MARKS: Map<String, Int> by lazy { FEATS.filter { it.id.startsWith("m") && it.group in setOf("Exploring", "Secrets", "Company") }.groupBy { it.id.drop(1).substringBefore("x" + it.need) }.mapValues { (_, l) -> l.maxOf { it.need } } }
 
 /** Everything the windows show. Data is never changed in place, so undo is just the version before. */
 class Store(val home: File = HOME, private val scope: CoroutineScope, /** Which day it is. Tests play through midnight with it. */ private val clock: () -> LocalDate = LocalDate::now) {
     private var mended: String? = null
     private val db = open()
+    /** A new version may bring a theme with a name somebody already used for one of their own. Theirs is renamed once and stays chosen, so neither covers the other. */
+    init { val taken = (PRESETS + PHONE_THEMES).map { it.name }.toSet(); val own = db.themes(); own.filter { it.name in taken }.forEach { t -> val n = generateSequence(1) { it + 1 }.map { if (it == 1) "My ${t.name}" else "My ${t.name} $it" }.first { x -> x !in taken && own.none { it.name == x } }; db.keep(t.copy(name = n)); db.dropTheme(t.name); listOf("theme", "day", "night").forEach { k -> if (db.flag(k) == t.name) db.flag(k, n) } } }
     /** A damaged file is put aside, never deleted, and the newest backup takes its place. */
     private fun open(): Db { val f = File(home, "studio.db"); for (n in 1..4) try { return Db(f).also { d -> val v = d.flag("version"); if (newer(v)) { d.close(); throw NewerData(v!!) } } } catch (x: NewerData) { throw x } catch (x: Exception) { if (!broken(x)) { if (n == 4) throw java.io.IOException("Another program is using the data file. Close it and try again.", x); Thread.sleep(700L * n); continue }; val t = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd-HHmmss")); listOf("", "-wal", "-shm").forEach { e -> File(f.path + e).let { if (it.exists()) it.renameTo(File(home, "damaged-$t.db$e")) } }; val d = Db(f); val b = copies().firstOrNull { runCatching { d.save(AppData(), AppData.restore(it.readText())) }.isSuccess }; mended = "The data file was damaged and has been put aside. " + if (b != null) "Your data is back from ${b.nameWithoutExtension}." else "There was no backup to go back to."; return d }; error("not reached") }
     /** Really damaged, not only in use by a backup or an antivirus. Only then may a copy take its place. */ private fun broken(x: Throwable) = generateSequence(x) { it.cause }.any { val m = it.message.orEmpty(); m == "damaged" || "SQLITE_CORRUPT" in m || "SQLITE_NOTADB" in m || "malformed" in m || "not a database" in m }
@@ -95,8 +97,20 @@ class Store(val home: File = HOME, private val scope: CoroutineScope, /** Which 
     /** The one who keeps you company. Chosen once, it is the same one on the phone. */
     val pet: Pet get() = petOf(if (demo) petPick else data.prefs["pet"] ?: petPick)
     private var petTried: Pet? = null
-    fun choosePet(p: Pet) { petPick = p.key; flag("pet", p.key); if (demo) petTried = p else edit { it.copy(prefs = it.prefs + ("pet" to p.key)) } }
+    fun choosePet(p: Pet) { if (petPick != null && petPick != p.key) mark("bothpets"); petPick = p.key; flag("pet", p.key); if (demo) petTried = p else edit { it.copy(prefs = it.prefs + ("pet" to p.key)) } }
     fun flag(k: String, v: String) { later { db.flag(k, v) } }
+    /** What is there only for the eye. */ var fx by mutableStateOf(Fx.read(db.flag("fx"))); private set
+    fun fx(l: Set<Fx>) { if ((l - fx).isNotEmpty()) mark("effects"); fx = l; flag("fx", l.joinToString(",") { it.name }) }
+    /** Sound, from 0, silent, to 1. */ var loud by mutableStateOf(db.flag("loud")?.toFloatOrNull()?.coerceIn(0f, 1f) ?: .6f); private set
+    init { Sound.loud = loud }
+    fun loud(v: Float) { loud = v; Sound.loud = v; flag("loud", "$v") }
+    /** How large the pet is, 1 as usual. */ var petSize by mutableStateOf(db.flag("petsize")?.toFloatOrNull()?.coerceIn(.5f, 2.5f) ?: 1f); private set
+    fun petSize(v: Float) { petSize = v; flag("petsize", "$v") }
+    /** The best throw of a pet. */ var toss by mutableStateOf(db.flag("toss")?.toIntOrNull() ?: 0); private set
+    fun toss(n: Int) { toss = n; flag("toss", "$n") }
+    /** The code friends know this account by. The same on the phone, once both are connected. */
+    fun account(): String = data.prefs["id"] ?: if (demo) "0".repeat(16) else newAccount().also { id -> quiet { it.copy(prefs = it.prefs + ("id" to id)) } }
+    /** Your card as others see it. */ fun me(): Side? = snap?.let { sideOf(it, account(), VERSION) }
     val shelf: Shelf? by derivedStateOf { snap?.let(::Shelf) }
     // ---------- themes ----------
     var follow by mutableStateOf(Follow.entries.firstOrNull { it.name == db.flag("follow") } ?: Follow.ONE); private set
@@ -150,7 +164,7 @@ class Store(val home: File = HOME, private val scope: CoroutineScope, /** Which 
     fun backupTo(p: String) { backupFolder = p; flag("folder", p); if (p.isNotEmpty()) daily(true) }
     private var dailyDone = 0
     /** Today's copy. Written once when the app opens and again when it closes. */
-    private fun daily(again: Boolean = false) { val a = own; if (a.days.isEmpty() && a.txs.isEmpty() || dailyDone == today && !again) return; dailyDone = today; val name = "auto-${clock()}.json"; scope.launch { try { withContext(disk) { val t = AppData.backup(a); fun put(d: File) { d.mkdirs(); val x = File(d, "tmp"); x.writeText(t); java.nio.file.Files.move(x.toPath(), File(d, name).toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING); d.listFiles { q -> Regex("auto-\\d{4}-\\d\\d-\\d\\d\\.json").matches(q.name) }.orEmpty().sortedByDescending { it.name }.drop(20).forEach { it.delete() } }; put(File(home, "backups")); if (backupFolder.isNotEmpty()) put(File(backupFolder)) }; saved++ } catch (x: Exception) { error = "The daily backup failed: ${x.message}" } } }
+    private fun daily(again: Boolean = false) { val a = own; if (a.days.isEmpty() && a.txs.isEmpty() || dailyDone == today && !again) return; dailyDone = today; val name = "auto-${clock()}.json"; scope.launch { try { withContext(disk) { val t = AppData.backup(a); fun put(d: File) { d.mkdirs(); val x = File(d, "tmp"); x.writeText(t); java.nio.file.Files.move(x.toPath(), File(d, name).toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING); d.listFiles { q -> Regex("auto-\\d{4}-\\d\\d-\\d\\d\\.json").matches(q.name) }.orEmpty().sortedByDescending { it.name }.drop(20).forEach { it.delete() } }; put(File(home, "backups")); if (backupFolder.isNotEmpty()) put(File(backupFolder)) }; cloud.send(); saved++ } catch (x: Exception) { error = "The daily backup failed: ${x.message}" } } }
     fun write(f: File, text: String) { scope.launch { try { withContext(disk) { f.writeText("\uFEFF".takeIf { f.name.endsWith(".csv") }.orEmpty() + text) }; saved++ } catch (x: Exception) { error = "The file could not be written: ${x.message}" } } }
     fun saveBackup(f: File) = write(if (f.name.contains('.')) f else File(f.path + ".json"), AppData.backup(own))
     /** A backup only the password opens, here and on the phone. The password is not kept anywhere. */
@@ -158,9 +172,21 @@ class Store(val home: File = HOME, private val scope: CoroutineScope, /** Which 
     var tray by mutableStateOf(db.flag("tray") == "1"); private set
     fun stayInTray(on: Boolean) { tray = on; flag("tray", if (on) "1" else "0") }
     /** Set by the link, so a reset can let go of the phone first. */ var unlink: () -> Unit = {}; var linked by mutableStateOf(!db.flag("phone").isNullOrEmpty())
+    /** The copy in Google Drive, when it is connected. */ val cloud by lazy { Cloud(this, scope) }
+    // ---------- starting over ----------
+    /** Achievements from zero. What you logged counts again, so many come back over the next weeks. */
+    fun resetFeats() { if (!guarded()) return; fresh.clear(); quiet { it.copy(feats = emptyMap(), marks = emptyMap(), prefs = it.prefs - setOf("pf.pins", "pf.title")) }; mark("anew") }
+    /** Goals, weights and target scores as they were on the first day. */
+    fun resetGoals() { if (!guarded()) return; edit { a -> a.copy(goals = emptyMap(), nums = a.nums.filterKeys { k -> !k.startsWith("l_") && !k.startsWith("w_") && !k.startsWith("t_") && k !in setOf("shareAvg", "shareMin", "easy") }) }; mark("anew") }
+    /** The first theme, every effect as at the start. Themes you made stay in the list. */
+    fun resetLook() { pick(PRESETS[0]); fx(Fx.USUAL); loud(.6f); mark("anew") }
+    private fun guarded(always: Boolean = false): Boolean = try { if (!demo || always) keepCopy(why = "before-reset"); true } catch (x: Exception) { error = "Nothing was cleared, because the backup before it failed: ${x.message}"; false }
+    /** Counts up when the app was put back to its first day, so windows can let go of what they remember. */ var born by mutableStateOf(0); private set
+    /** As on the day it was installed: no data, no plans, no themes of your own, no settings. Backups stay. The welcome comes next. */
+    fun factory() { if (!guarded(true)) return; /* a theme that is just being saved must not come back */ keeping?.cancel(); unlink(); cloud.disconnect(); showSample(false); edit { AppData() }; back.clear(); fore.clear(); marks(); fresh.clear(); themes = emptyList(); follow = Follow.ONE; theme = PRESETS[0]; dayTheme = "Paper"; nightTheme = "Graphite"; fx = Fx.USUAL; loud(.6f); toss = 0; petSize = 1f; petPick = null; petOutside = false; backupFolder = ""; tray = false; jump = null; runCatching { File(home, "pc-time.json").delete() }; runCatching { File(home, "pictures").deleteRecursively() }; welcomed = false; born++; later { db.blank() } }
     fun reset() { try { keepCopy(why = "before-reset") } catch (x: Exception) { error = "Nothing was cleared, because the backup before it failed: ${x.message}"; return }; unlink(); showSample(false); edit { AppData() } }
     /** Waits until everything is on disk, with a last copy of the day. */
-    suspend fun settle() { daily(true); keeping?.join(); yield(); withContext(disk) { }; yield(); withContext(disk) { if (behind) commit() } }
+    suspend fun settle() { daily(true); keeping?.join(); yield(); withContext(disk) { }; yield(); withContext(disk) { if (behind) commit() }; if (cloud.on) withTimeoutOrNull(3000) { while (cloud.busy) delay(50) } }
     /** The welcome page shows until it was answered once, unless there is data already. */ var welcomed by mutableStateOf(db.flag("welcomed") != null || own.days.isNotEmpty() || demo); private set
     /** True once after an update. */ var updated by mutableStateOf(db.flag("version").let { it != null && it != VERSION })
     fun welcome() { welcomed = true; flag("welcomed", "1") }

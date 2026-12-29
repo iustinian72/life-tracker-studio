@@ -1,6 +1,6 @@
 # Privacy policy of Life Tracker Studio
 
-Last changed: 29 December 2026, for version 4.0.
+Last changed: 29 December 2026, for version 4.1.
 
 Life Tracker Studio is a free personal project. It has no account, no ads, no analytics and no server. Whatever you log stays on your PC.
 
@@ -18,13 +18,15 @@ Everything is in one folder of your Windows account, `%APPDATA%\Life Tracker Stu
 Nothing, unless you do it yourself:
 
 - **A phone you connect.** The app and Life Tracker for Android keep the same data over your home network, encrypted. You compare six digits on both screens first.
+- **Google Drive, if you connect it.** You sign in with Google in your own browser. The app may then only see the one backup file it makes there (Google calls this permission `drive.file`), and sends a fresh copy when you open and close it. The key to that file is kept encrypted for your Windows account and is deleted when you disconnect. Without a password on the copy, Google could read it. Using the folder of *Google Drive for desktop* instead only saves a file on your PC.
+- **Your friend card, if you copy it.** A text with your name, level, streaks and medals and, if you choose so, averages of the last 30 days. Whoever has the text can read it.
 - **Files you save**: backups, tables, pictures and themes. A backup with a password is encrypted (AES-256-GCM, key from PBKDF2). All others can be read by anyone who has the file. A forgotten password can't be recovered.
 
 The app makes no other connection. *Look for a new version* and *Report a problem* open a GitHub page in your browser; the report is shown to you first and only goes there if you paste it.
 
 ## Deleting your data
 
-Settings, Data, Clear all data empties the app and keeps one backup. Uninstalling leaves your data where it is; delete the folder above to remove everything.
+Settings, Reset clears your data, or everything at once, and keeps one backup. Uninstalling leaves your data where it is; delete the folder above to remove everything.
 
 ## Not medical or financial advice
 

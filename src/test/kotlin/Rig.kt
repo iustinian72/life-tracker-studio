@@ -20,7 +20,8 @@ class PretendClip(var busy: Int = 3) : androidx.compose.ui.platform.Clipboard { 
 object Swept { private val all = java.util.concurrent.ConcurrentHashMap.newKeySet<File>(); init { Runtime.getRuntime().addShutdownHook(Thread { all.forEach { runCatching { it.deleteRecursively() } } }) }; fun later(f: File): File { if (f.path.startsWith(System.getProperty("java.io.tmpdir").trimEnd('\\', '/'))) all += f; return f } }
 /** The whole app on a hidden screen, with a mouse and a keyboard. */
 class Rig(sample: Boolean = true, val home: File = File.createTempFile("studio", "").apply { delete(); mkdirs() }, w: Int = 1440, h: Int = 900, /** Tests that click on fixed spots were written for the flat frame. */ look: String = "Graphite", clock: () -> java.time.LocalDate = java.time.LocalDate::now) : AutoCloseable {
-    init { Swept.later(home); if (Outside.board == null) Outside.board = PretendClip() }
+    /** What would have been heard. */ val heard = java.util.Collections.synchronizedList(ArrayList<Pair<com.lifetracker.app.engine.Snd, Int>>())
+    init { Sound.play = { s, n, _ -> heard += s to n }; Swept.later(home); if (Outside.board == null) Outside.board = PretendClip() }
     val scope = CoroutineScope(Dispatchers.Unconfined + SupervisorJob()); val st = Store(home, scope, clock); init { settle(); if (sample) { st.showSample(true); settle(); award() } }
     /** Sample data gets its achievements a moment later; tests start after that. */
     private fun award() { val end = System.nanoTime() + 60_000_000_000; while (st.data.feats.isEmpty() && System.nanoTime() < end) Thread.sleep(10); settle() }
