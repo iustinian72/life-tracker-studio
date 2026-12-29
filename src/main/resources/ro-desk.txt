@@ -2029,3 +2029,4 @@ Set your targets. It starts on 1 January. => Pune-ți țintele. Începe pe 1 ian
 Everything is logged. Now move the numbers. => Totul e notat. Acum mișcă numerele.
 {0} of {1} logged. {2} to go. => {0} din {1} notate. Mai sunt {2}.
 The theme Lock in leaves the playful ones out until you choose for yourself. => Tema Concentrare totală le lasă deoparte pe cele jucăușe până alegi tu.
+For flying toward one thing, day by day => Pentru zborul spre un singur lucru, zi de zi
