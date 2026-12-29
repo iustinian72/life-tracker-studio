@@ -1,0 +1,7 @@
+{
+  "comment": "Copy these three from Partner Center, Product identity, once the name is reserved. They have to match letter by letter.",
+  "name": "00000YourName.LifeTrackerStudio",
+  "publisher": "CN=00000000-0000-0000-0000-000000000000",
+  "publisherName": "Your Name",
+  "displayName": "Life Tracker Studio"
+}

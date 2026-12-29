@@ -27,10 +27,11 @@ There is also a portable `.zip` that needs no installation. **To update,** insta
 
 | Studio | Works with Android |
 |---|---|
+| 4.0 | 1.17 |
 | 3.2 to 3.4 | 1.16 |
 | 3.1 and older | 1.14, 1.15 |
 
-It needs 64-bit Windows 11. Windows 10 should work, but hasn't been tried.
+It needs 64-bit Windows 11. Windows 10 (version 1809 or newer) should work: the app uses nothing that only Windows 11 has. It just hasn't been tried there.
 
 ## What it does
 
@@ -38,19 +39,27 @@ It needs 64-bit Windows 11. Windows 10 should work, but hasn't been tried.
 
 | | |
 |---|---|
+| **One place to log** | Type it like you would say it, "35 lunch" or "mood 8", go down the cards, or fill a table. Every other page only leads here |
+| **Money** | First in line: what you can still spend today, budgets, bills, pots, a bank statement import (CSV), ring charts and "Can I afford it?" |
+| **Laboratory** | "Does no phone after 22:00 help my sleep?" Chance picks the days. A curve shows what your plan can find, the answer stays in a sealed envelope, and at the end you watch chance try to do the same |
+| **Ask your own days** | "How is my mood on days with 7 hours of sleep or more?" Two averages, every day as a dot, and how likely it is to be luck |
 | **Timeline** | Every stat, habit and leu as tracks, from ten years down to one day. Select any stretch to see what was different in it |
 | **Plan ahead** | Paint the coming weeks and see where they lead |
-| **Today's conclusion** | One simple link from your own days as a dot chart, a new one each day |
-| **Patterns** | What moves together, after a test that sorts out luck |
-| **Experiments** | "Does no phone after 22:00 help my sleep?" Chance picks the days, then you get an answer |
-| **Money** | Budgets, bills, pots, a bank statement import (CSV), ring charts and "Can I afford it?" |
-| **PC time** | The hours and programs of this PC, once you switch it on |
-| **Focus** | A Pomodoro timer whose minutes count as study |
+| **Patterns** | What moves together, after a test that sorts out luck, and which of two things comes first |
+| **Goals** | Next to yours, what studies recommend, and the calories that keep your weight where it is |
+| **PC time and focus** | The hours and programs of this PC, once you switch it on, and a Pomodoro timer whose minutes count as study |
 | **By the clock** | A small panel for mood, water, habits and purchases, and an evening question |
 | **Your year in pictures** | Any year or month as a story you can save |
-| **Also** | Journal, 555 achievements, alerts, a spreadsheet view, over 50 themes with an editor, English and Romanian |
+| **Guide** | Every feature in a few lines, with a button that goes there |
+| **Also** | A new conclusion every day, a journal, 555 achievements, alerts, over 50 themes with an editor, English and Romanian |
 
 <table><tr><td><img src="docs/money.png" alt="Money charts"></td><td><img src="docs/patterns.png" alt="The ring of patterns"></td></tr><tr><td><img src="docs/experiments.png" alt="An experiment that is running and one that is finished"></td><td><img src="docs/log.png" alt="Logging a day"></td></tr></table>
+
+### Tsar and Jenica
+
+<img src="docs/pets.png" alt="Tsar, a black and white borzoi, and Jenica, a white and orange cat, in several poses, one of them as a loaf of bread">
+
+Choose who keeps you company. **Tsar** is a borzoi with a very long nose who quotes studies. **Jenica** is a cat who tells you hard truths and sometimes turns into bread. They walk over your pages, sit on cards, notice things in your days, and can be stroked, carried and sent after a ball. They can also stay in a corner, walk over the taskbar while the window is closed, or leave.
 
 All pictures show made-up sample data.
 
@@ -63,7 +72,7 @@ Everything stays on your PC. The app opens no connection except to the phone you
 
 ## How it is tested
 
-By itself, before every version: about 290 tests. Some of them behave badly on purpose: random clicks and typing on every page, sudden kills while saving, locked and damaged files, a clock that jumps nine years, names in any script, Windows set to Arabic or Turkish, bank statements that aren't any, and ten years of data. Syncing was tried with the real Android app in an emulator.
+By itself, before every version: more than 300 tests. Some of them behave badly on purpose: random clicks and typing on every page, sudden kills while saving, locked and damaged files, a clock that jumps nine years, names in any script, Windows set to Arabic or Turkish, bank statements that aren't any, and ten years of data. Syncing was tried with the real Android app in an emulator.
 
 ## Not tested yet
 

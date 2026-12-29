@@ -126,7 +126,7 @@ fun DrawScope.front(desk: Desk, w: Win, t: Theme, today: Int, h: Float) { val pp
         val d = desk.hover ?: desk.pick?.takeIf { it.first == it.last }?.first; val c = l.color(s, t); val last = s.v.indexOfLast { it.ok }; val soon = d != null && d > st.today; val v = if (soon) desk.plans.now?.let { desk.plans.led(it, s.key)?.invoke(d!!) }?.takeIf { it.ok } ?: st.shelf?.let { desk.ahead(it, s).mean(d!!) } ?: Double.NaN else if (d != null) s.at(d) else if (last >= 0) s.v[last] else Double.NaN
         Box(Modifier.width(3.dp).fillMaxHeight().background(c))
         val value = (if (soon && v.ok) "~ " else "") + s.show(v) + if (d != null) when (s.met(d)) { true -> "  \u2713"; else -> "" } else ""
-        if (l.h * k < 42 * t.tall) Row(Modifier.fillMaxSize().padding(start = 12.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) { Txt(s.label, ty.label, max = 1, m = Modifier.weight(1f)); if (!hot) Txt(value, ty.label, c, max = 1) }
+        if (l.h * k < 42 * t.tall) Row(Modifier.fillMaxSize().padding(start = 12.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) { Txt(s.label, ty.label, max = 1, m = Modifier.weight(1f)); if (!hot) Txt(value, ty.label, t.words(c), max = 1) }
         else Column(Modifier.fillMaxSize().padding(start = 12.dp, end = 8.dp), Arrangement.Center) { Txt(s.label, ty.label, t.dim, max = 1); Txt(value, if (l.h * k >= 88 * t.tall) ty.big else ty.head, c, max = 1) }
         if (hot || menu) Row(Modifier.align(Alignment.CenterEnd).padding(end = 4.dp).background(t.panel), verticalAlignment = Alignment.CenterVertically) {
             Box { IconBtn(TRACE_ICON.getValue(l.shape(s, t)), "Track options for ${s.label}", size = 26.dp) { menu = true }; if (menu) LaneMenu(st, desk, l, s) { menu = false } }

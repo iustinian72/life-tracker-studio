@@ -24,7 +24,11 @@ import kotlin.math.*
 /** One day on this PC: seconds of use in every hour, and in every program. */
 class PcDay(val hours: IntArray = IntArray(24), val apps: MutableMap<String, Int> = HashMap()) { val total get() = hours.sum() }
 /** What a program is for: 1 helps, -1 distracts, 0 neither. A first guess; every one can be changed. */
-fun guessKind(app: String): Int { val a = app.lowercase(); return if (listOf("code", "studio", "idea", "pycharm", "word", "excel", "powerpoint", "onenote", "notion", "obsidian", "acrobat", "terminal", "powershell", "latex", "matlab", "geogebra", "anki", "claude", "figma", "blender", "teams", "zoom").any { it in a }) 1 else if (listOf("steam", "game", "epic", "riot", "valorant", "league", "minecraft", "roblox", "netflix", "tiktok", "instagram", "twitch", "fortnite", "battle").any { it in a }) -1 else 0 }
+fun guessKind(app: String): Int { val w = app.lowercase().split(Regex("[^\\p{L}\\d]+")).filter { it.isNotEmpty() }; fun any(l: Set<String>) = w.any { it in l }
+    return if (any(HELPS)) 1 else if (any(DISTRACTS)) -1 else 0 }
+/** Whole words of a program's name: "Password Manager" is not Word. */
+private val HELPS = "code studio idea intellij pycharm webstorm word winword excel powerpoint powerpnt onenote notion obsidian acrobat terminal windowsterminal powershell pwsh latex texstudio matlab geogebra anki claude chatgpt figma blender teams zoom writer calc libreoffice eclipse arduino autocad fusion360 rstudio jupyter overleaf zotero notepad cursor sublime".split(' ').toSet()
+private val DISTRACTS = "steam steamwebhelper game games epic epicgameslauncher riot valorant league minecraft roblox robloxplayerbeta netflix tiktok instagram twitch fortnite battle overwatch dota2 cs2 genshinimpact facebook reddit".split(' ').toSet()
 
 /**
  * Time on this PC, measured by itself when it is switched on. Counts while mouse or keyboard were used in the last three minutes.

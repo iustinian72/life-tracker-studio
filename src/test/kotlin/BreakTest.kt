@@ -7,12 +7,12 @@ import kotlin.random.Random
 import kotlin.test.*
 
 /** Another process that writes without pause until it is killed. */
-object Writer { @JvmStatic fun main(a: Array<String>) { val scope = CoroutineScope(Dispatchers.Unconfined + SupervisorJob()); val s = Store(File(a[0]), scope); var n = a[1].toInt(); while (true) { val k = n++; s.edit { it.copy(start = s.today - 500, days = it.days + (s.today - k % 400 to DayLog(steps = k.toDouble())), txs = it.txs + Tx(date = s.today, amount = 1.0 + k, category = "Other", note = "n$k")) }; runBlocking { s.settle() }; println(k); System.out.flush() } } }
+object Writer { @JvmStatic fun main(a: Array<String>) { val scope = CoroutineScope(Dispatchers.Unconfined + SupervisorJob()); val s = Store(File(a[0]), scope); var n = a[1].toInt(); /* ends by itself when nobody is left to kill it */ val end = System.nanoTime() + 120_000_000_000; while (System.nanoTime() < end) { val k = n++; s.edit { it.copy(start = s.today - 500, days = it.days + (s.today - k % 400 to DayLog(steps = k.toDouble())), txs = it.txs + Tx(date = s.today, amount = 1.0 + k, category = "Other", note = "n$k")) }; runBlocking { s.settle() }; println(k); System.out.flush() } } }
 
 class BreakTest {
     private fun wait(s: Int = 20, f: () -> Boolean) { val end = System.nanoTime() + s * 1_000_000_000L; while (!f() && System.nanoTime() < end) Thread.sleep(30); assertTrue(f(), "took too long") }
     /** Pulling the plug: whatever was reported as saved has to be there, and the file has to open. */
-    @Test fun killedInTheMiddleOfWriting() { val home = File.createTempFile("kill", "").apply { delete(); mkdirs() }; var from = 0; val said = java.util.Collections.synchronizedSet(HashSet<Int>()); val java = File(System.getProperty("java.home"), "bin/java.exe").path
+    @Test fun killedInTheMiddleOfWriting() { val home = Swept.later(File.createTempFile("kill", "").apply { delete(); mkdirs() }); var from = 0; val said = java.util.Collections.synchronizedSet(HashSet<Int>()); val java = File(System.getProperty("java.home"), "bin/java.exe").path
         repeat(4) { turn -> val p = ProcessBuilder(java, "-cp", System.getProperty("java.class.path"), "Writer", home.path, "$from").redirectErrorStream(true).start(); var last = -1; val r = Thread { runCatching { p.inputStream.bufferedReader().forEachLine { l -> l.toIntOrNull()?.let { last = it; said += it } } } }.apply { start() }; wait(60) { last >= from + 5 }; Thread.sleep(Random(turn).nextLong(300)); p.destroyForcibly().waitFor(); r.join(3000); val sure = last
             Rig(false, home).use { x -> assertNull(x.st.error, x.st.error); assertTrue(home.listFiles()!!.none { it.name.startsWith("damaged") }); val notes = x.st.data.txs.map { it.note }.toSet(); said.toList().forEach { assertTrue("n$it" in notes, "purchase $it is gone after kill $turn") } }; from = sure + 2 } }
     /** A backup tool that holds the file: nothing may be lost, and it is saved once the file is free. */

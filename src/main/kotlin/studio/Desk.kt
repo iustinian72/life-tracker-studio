@@ -16,7 +16,7 @@ data class Lane(val key: String, val h: Float = 54f, val trace: Trace? = null, v
 val LANES = listOf(Lane("S:LIFE", 104f, pin = true), Lane("S:SLEEP"), Lane("S:STEPS"), Lane("S:STUDY"), Lane("S:PROD"), Lane("S:MOOD"), Lane("S:SCREEN"), Lane("S:HABITN"), Lane("S:SPENT"))
 
 enum class Wheel(val label: String) { ZOOM("Zooms"), SIDE("Moves sideways"), TRACKS("Scrolls the tracks") }
-enum class Sheet { KEYS, COMMAND, NEWS, REVIEW, REEL, REPORT, LICENCES, LOCK }
+enum class Sheet { KEYS, GUIDE, COMMAND, NEWS, REVIEW, REEL, REPORT, LICENCES, LOCK }
 
 /** What you are looking at: the page, the stretch of time, the selection. Shared by every page, kept between starts. */
 class Desk(private val st: Store, private val scope: CoroutineScope) {
@@ -31,7 +31,10 @@ class Desk(private val st: Store, private val scope: CoroutineScope) {
     /** A stretch kept to compare others with. */ var held by mutableStateOf<IntRange?>(null)
     var side by mutableStateOf(320f); var sideOpen by mutableStateOf(true)
     /** The value to put the cursor in, after a double-click on the timeline. */ var typeIn by mutableStateOf<S?>(null)
-    /** A stat an experiment should be about, chosen elsewhere. */ var tryStat: String? = null
+    /** A stat an experiment should be about, chosen elsewhere. */ var tryStat: String? = null; var idea by mutableStateOf<Hunch?>(null); var again by mutableStateOf<Trial?>(null)
+    /** Tsar, and how much he gets around. */ var pup: Pup? = null; /** Where the pointer is, for the eyes that follow it. */ @Volatile var mouse: androidx.compose.ui.geometry.Offset? = null; var roam by mutableStateOf(runCatching { Roam.valueOf(st.flag("tsar") ?: "FREE") }.getOrDefault(Roam.FREE))
+    /** The two things a question is about. */ val askSeen = HashMap<String, HashSet<Int>>(); var askA by mutableStateOf("S:SLEEP"); var askB by mutableStateOf("S:MOOD")
+    /** The experiment whose answer is being opened. */ var reveal by mutableStateOf<String?>(null)
     var link by mutableStateOf<PhoneLink?>(null)
     /** Shared with the icon by the clock, so a timer goes on when the window closes. */ var pc by mutableStateOf<PcTime?>(null); var focus by mutableStateOf(Focus(st))
     var settings by mutableStateOf(SetTab.LOOK)
@@ -79,9 +82,16 @@ class Desk(private val st: Store, private val scope: CoroutineScope) {
 
     fun newEvent(r: IntRange) { sideOpen = true; pick = r; event = Event(type = st.data.eventTypes.firstOrNull() ?: "Other", start = r.first, end = r.last) }
     /** Opens a day with the cursor on one value. Totals open on their first part. */
-    fun edit(d: Int, s: S) { sideOpen = true; event = null; pick = d..d; typeIn = when (s) { S.SLEEP -> S.BED; S.STUDY -> S.SCHOOL; S.SCREEN -> S.PC; else -> s } }
+    fun edit(d: Int, s: S) { page = Page.LOG; sheet = null; logDay = d.coerceAtMost(st.today); typeIn = when (s) { S.SLEEP -> S.BED; S.STUDY -> S.SCHOOL; S.SCREEN -> S.PC; else -> s } }
     /** Opens a day with the cursor on its first empty value. */
     /** The day on the Log page. */ var logDay by mutableStateOf(st.today)
+    /** When a key or the mouse was last used in the window. */ var used = System.nanoTime()
+    /** A new day began while the window was open: the Log page follows from [old] to today, unless somebody is just filling it in. False: not yet. */
+    fun turn(old: Int, now: Long = System.nanoTime()): Boolean { if (page == Page.LOG && now - used < 600_000_000_000) return false; if (logDay == old && old < st.today) { typeIn = null; logAt = null; logDay = st.today }; if (st.today == LOCK && old < LOCK && !st.demo) party++; return true }
+    /** Where on the Log page to go: a category by name, "plan", "own" or "note". */ var logAt by mutableStateOf<String?>(null)
+    /** Words that wait in the line on top of the Log page. */ var typed by mutableStateOf("")
+    /** Opens the Log page at one card. */
+    fun logTo(at: String, d: Int = st.today) { page = Page.LOG; sheet = null; logDay = d.coerceAtMost(st.today); typeIn = null; logAt = at }
     /** Opens the Log page with the cursor on the first empty value. */
     fun log(d: Int = st.today) { page = Page.LOG; sheet = null; logDay = d.coerceAtMost(st.today); if (!st.canLog(logDay)) return; val l = st.day(logDay); typeIn = (fields(st.data).firstOrNull { it.get(l) == null && it.kind != Kind.RUN && it.stat != S.RUN && it.stat != S.WEIGHT } ?: fields(st.data).firstOrNull())?.stat }
     fun openEvent(e: Event) { sideOpen = true; event = e }

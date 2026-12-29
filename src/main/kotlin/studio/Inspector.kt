@@ -35,7 +35,7 @@ class Part(val s: Series, val r: IntRange) { /** Day and value, for everything l
 fun Series.change(d: Double): String = if (!d.ok) "" else { val a = abs(d); val t = if (key == "S:BED" || key == "S:WAKE") Fmt.dur(a) else show(a).let { if (it.endsWith("%")) it.dropLast(1) + " pts" else it }; (if (t.trimStart('0', '.', ',', ' ').firstOrNull()?.isDigit() != true) "same" else (if (d > 0) "+" else "\u2212") + t) }
 /** 1 better, -1 worse, 0 no difference worth a colour. */
 fun Series.sense(d: Double, sd: Double) = if (!d.ok || dir == 0 || sd.ok && abs(d) < sd * .15) 0 else sign(d * dir).toInt()
-@Composable fun senseColor(k: Int) = if (k > 0) th.levels[5] else if (k < 0) th.levels[1] else th.dim
+@Composable fun senseColor(k: Int) = if (k > 0) th.words(th.levels[5]) else if (k < 0) th.words(th.levels[1]) else th.dim
 
 /** The laws inside one stretch, worked out by the same engine on just those days. */
 fun lawsIn(a: AppData, r: IntRange): List<Law> { val e = Engine(a.copy(days = a.days.filterKeys { it in r }, txs = a.txs.filter { it.date in r }, start = r.first), r.last); val i = Insights(e); val min = a.num("a_lawr"); return (i.sameDay + i.nextDay).filter { it.strength >= min }.sortedByDescending { it.strength }.take(6) }
@@ -85,4 +85,4 @@ fun lawsIn(a: AppData, r: IntRange): List<Law> { val e = Engine(a.copy(days = a.
 @Composable fun Fact(k: String, v: String, c: Color = th.ink, link: (() -> Unit)? = null) = Row(Modifier.fillMaxWidth().then(if (link != null) Modifier.press(f = link) else Modifier), verticalAlignment = Alignment.CenterVertically) { Txt(k, ty.small, th.dim, Modifier.weight(1f), 1); Txt(v, ty.small, if (link != null) th.accent else c, max = 1) }
 
 /** The colour of a result, kept readable as text. */
-@Composable fun tone(level: Int): Color { val t = th; val c = t.levels[level.coerceIn(0, 6)]; return if (contrast(c, t.panel) >= 3f) c else (1..9).map { lerp(c, t.ink, it / 10f) }.first { contrast(it, t.panel) >= 3f || it == lerp(c, t.ink, .9f) } }
+@Composable fun tone(level: Int): Color = th.words(th.levels[level.coerceIn(0, 6)])

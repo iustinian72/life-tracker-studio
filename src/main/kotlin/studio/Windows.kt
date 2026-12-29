@@ -4,11 +4,14 @@ import java.io.*
 import java.nio.channels.FileLock
 import java.util.concurrent.TimeUnit
 
-const val VERSION = "3.4.0"
+const val VERSION = "4.0.0"
 /** What only Windows knows. */
 object Windows {
     /** The installed program, or null while it runs from the build. */
     val exe: String? = System.getProperty("jpackage.app-path")
+    /** Installed from the Microsoft Store. The Store then updates it, and Windows itself decides what starts with it. */
+    val store: Boolean by lazy { exe != null && runCatching { val n = com.sun.jna.ptr.IntByReference(0); com.sun.jna.Function.getFunction("kernel32", "GetCurrentPackageFullName").invokeInt(arrayOf(n, null)) != 15700 }.getOrDefault(false) }
+    /** Opens the page of Windows' settings with the programs that start by themselves. */ fun startPage() { runCatching { java.awt.Desktop.getDesktop().browse(java.net.URI("ms-settings:startupapps")) } }
     private const val RUN = "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run"; private const val NAME = "Life Tracker Studio"
     private fun reg(vararg a: String) = runCatching { ProcessBuilder("reg", *a).redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start().let { it.waitFor(5, TimeUnit.SECONDS) && it.exitValue() == 0 } }.getOrDefault(false)
     /** The pictures folder, wherever Windows or OneDrive moved it. */ fun pictures(): java.io.File = runCatching { java.io.File(com.sun.jna.platform.win32.Shell32Util.getKnownFolderPath(com.sun.jna.platform.win32.KnownFolders.FOLDERID_Pictures)) }.getOrNull() ?: java.io.File(System.getProperty("user.home"), "Pictures")
