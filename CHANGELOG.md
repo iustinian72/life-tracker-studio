@@ -1,7 +1,7 @@
 # Changelog
 
 ## 5.0.0
-Together with Android 2.0, and for the first time on the Mac.
+Together with Android 2.0.
 - Lock in: a new look for everyone who hasn't chosen a theme. Black, sharp and quiet, with one colour for what you can do, and your day count instead of a greeting. Pets and playful effects wait under Settings.
 - Lock in, the screen: Ctrl + L hides everything except the clock, your one thing and how much you did today.
 - Moonshot: one personal focus, flown as a rocket. Two weeks to the space station, up to three months to the Moon, or half a year to Mars. 18 missions, each with a tree of its own shape and ready-made objectives. Choose what carries you, unlock the stages, write down every change you make and see what came after, and keep a flight log. With a launch, stages that come off, and a landing.

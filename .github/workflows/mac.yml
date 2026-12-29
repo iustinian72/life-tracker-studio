@@ -41,7 +41,13 @@ jobs:
       - name: Unpack the graphics library once, before four tests want it at the same time
         run: gradle test -Ponly=HelpTest --console=plain
       - name: Installer
-        run: gradle packageDmg --console=plain
+        run: |
+          gradle createDistributable --console=plain
+          # signed on this Mac without an Apple account, otherwise macOS calls the app damaged
+          app="build/compose/binaries/main/app/Life Tracker Studio.app"
+          codesign --force --deep --sign - "$app"
+          mkdir -p out dmg && cp -R "$app" dmg/ && ln -s /Applications dmg/Applications
+          hdiutil create -volname "Life Tracker Studio" -srcfolder dmg -ov -format UDZO "out/Life-Tracker-Studio-${{ matrix.chip }}.dmg"
       - name: The packaged app tests itself
         run: |
           mkdir -p out
@@ -49,9 +55,8 @@ jobs:
           "$app/Contents/MacOS/Life Tracker Studio" --selftest "$PWD/out" || { cat out/selftest.txt; exit 1; }
           cat out/selftest.txt
           codesign --verify --deep --strict --verbose=2 "$app"
-          codesign -dv "$app" 2>&1 | grep -E 'Identifier|Signature'
+          codesign -dv "$app" 2>&1 | grep -E 'Identifier|Signature' || true
           file "$app/Contents/MacOS/Life Tracker Studio"
-          cp build/compose/binaries/main/dmg/*.dmg "out/Life-Tracker-Studio-${{ matrix.chip }}.dmg"
       - name: The real window opens and stays open
         run: |
           hdiutil attach -nobrowse -mountpoint /tmp/lt "out/Life-Tracker-Studio-${{ matrix.chip }}.dmg" && cp -R "/tmp/lt/Life Tracker Studio.app" /tmp/ && hdiutil detach /tmp/lt

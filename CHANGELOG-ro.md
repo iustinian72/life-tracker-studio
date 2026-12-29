@@ -1,5 +1,24 @@
 # Noutăți
 
+## 5.0.0
+Împreună cu Android 2.0.
+- Lock in: un aspect nou pentru cine nu și-a ales o temă. Negru, clar și liniștit, cu o singură culoare pentru ce poți face. Animalele și efectele jucăușe așteaptă în Setări.
+- Ecranul Lock in: Ctrl + L ascunde totul în afară de ceas, de singurul tău lucru și de cât ai făcut azi.
+- Moonshot: un singur obiectiv personal, zburat ca o rachetă. Două-trei săptămâni până la stația spațială, una până la trei luni până pe Lună sau patru până la șase luni până pe Marte. 18 misiuni, fiecare cu arborele ei de etape și cu obiective gata făcute.
+- Trei trepte pentru fiecare misiune. O aterizare o deschide pe următoarea, cu etape mai lungi, ținte mai înalte, o rachetă a ei și până la mii de puncte.
+- Un zbor poate eșua. Doar 85% în ultima zi înseamnă aterizare. Analiza arată de ce, din zilele tale, și ce să faci altfel.
+- Pagina Moonshot are patru file: zborul, telemetria cu panoul motoarelor și ce te ține pe loc, jurnalul și o hartă stelară cu toate misiunile.
+- Alertele au un nume: Icarus.
+- Profilul tău: peste 130 de imagini, 12 rame, 12 fundaluri, 24 de culori, titluri pe grupe și trei cifre alese de tine sub nume. Stă în colțul fiecărei pagini.
+- Unsprezece carduri de trimis ca imagine: nivelul, seria, misiunea, anul, abilitățile, medaliile și altele.
+- Tendințe: o singură pagină liniștită despre cum merg lucrurile. Cronologia, tiparele, graficele și Icarus sunt filele ei, iar bara laterală e mai scurtă.
+- Niveluri mai adânci: 24 de ranguri, un nivel pentru fiecare categorie, misiuni săptămânale și formulele scrise cu cifrele tale.
+- Obiectivele sunt o linie pe care o tragi prin ultimele 90 de zile. Vezi pe loc cât de des le-ai fi atins.
+- Antrenamentele au pagina lor: 114 sporturi în zece grupe, cu favorite, mai multe deodată și cu durata.
+- Modificările la obiective, limite, ponderi, bugete și liste așteaptă Confirmă, una sau mai multe. Anulează pune totul la loc.
+- Zece efecte noi, fiecare cu întrerupătorul lui.
+- O modificare făcută imediat după o sincronizare apare acum mereu la Schimbat în ambele locuri, dacă și telefonul a schimbat același lucru.
+
 ## 4.1.0
 Împreună cu Android 1.18.
 - Resetarea are pagina ei în Setări: aspectul, obiectivele, realizările, datele tale sau totul, ca la prima instalare. Înainte se face o copie de rezervă.

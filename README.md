@@ -4,14 +4,13 @@
 <a href="https://github.com/iustinian72/life-tracker-studio/releases/latest"><img src="https://img.shields.io/github/v/release/iustinian72/life-tracker-studio?label=download&color=0B8A4D" alt="Latest release"></a>
 <img src="https://img.shields.io/badge/price-100%25%20free-276DF9" alt="100% free">
 <img src="https://img.shields.io/badge/Windows-11-12883D" alt="Windows 11">
-<img src="https://img.shields.io/badge/Mac-12%2B-12883D" alt="macOS 12 or newer">
 <img src="https://img.shields.io/badge/languages-English%20%7C%20Rom%C3%A2n%C4%83-8B4DF0" alt="English and Romanian">
 <img src="https://img.shields.io/badge/network-your%20own%20phone%20only-CC1F42" alt="Network: your own phone only">
 </p>
 
 # Life Tracker Studio
 
-The Windows and Mac companion of [Life Tracker for Android](https://github.com/iustinian72/life-tracker). It shows your days on one timeline: sleep, food, study, mood, screen time, habits and money. It looks for patterns, lets you plan ahead and keeps in step with your phone over your own Wi-Fi. You can also use it without a phone.
+The Windows companion of [Life Tracker for Android](https://github.com/iustinian72/life-tracker). It shows your days on one timeline: sleep, food, study, mood, screen time, habits and money. It looks for patterns, lets you plan ahead and keeps in step with your phone over your own Wi-Fi. You can also use it without a phone.
 
 **It is 100% free:** no ads, no subscription, no account and no server. It's a personal project by a student, made with [Claude](https://claude.com/claude-code).
 
@@ -28,19 +27,11 @@ There is also a portable `.zip` that needs no installation. **To update,** insta
 
 | Studio | Works with Android |
 |---|---|
-| 5.0, Mac 1.0 | 2.0 |
+| 5.0 | 2.0 |
 | 4.1 | 1.18 |
 | 4.0 | 1.17 |
 | 3.2 to 3.4 | 1.16 |
 | 3.1 and older | 1.14, 1.15 |
-
-### On a Mac
-
-The first Mac version is **1.0**. It does everything the Windows version 5.0 does, with ⌘ instead of Ctrl. It needs macOS 12 or newer.
-
-1. Look at the Apple menu, *About This Mac*. If it names an Apple chip (M1 or newer), take the `apple` file, otherwise the `intel` one. Both are under [Releases](https://github.com/iustinian72/life-tracker-studio/releases).
-2. Open the `.dmg` and drag Life Tracker Studio to Applications.
-3. The first time, the Mac refuses to open it, because the app isn't registered with Apple. Open *System Settings, Privacy & Security*, scroll down and choose *Open Anyway*.
 
 ### Which computers
 
@@ -48,7 +39,7 @@ It needs 64-bit Windows 11. Windows 10 (version 1809 or newer) should work: the 
 
 ## How levels work
 
-Nothing is stored and nothing is hidden: the same days always give the same level, on the phone, on Windows and on the Mac.
+Nothing is stored and nothing is hidden: the same days always give the same level, on the phone and on Windows.
 
 | | Formula | In words |
 |---|---|---|
@@ -113,9 +104,9 @@ Your rocket starts bare and gains a visible part with every stage, 16 mission pa
 | **Guide** | Every feature in a few lines, with a button that goes there |
 | **Also** | A new conclusion every day, a journal, 621 achievements, alerts, over 60 themes with an editor, English and Romanian |
 
-<img src="docs/profile.png" alt="The profile page: a picture in a turning emerald, level 35, quests of the week and the road of all points">
+<img src="docs/profile.png" alt="The profile page: a picture in a turning emerald, level 36, quests of the week and the road of all points">
 
-<img src="docs/moonshot.png" alt="Moonshot: a rocket between the Earth and the Moon, 45 percent of the way, with bars for engines, stages, burns and flight time">
+<img src="docs/moonshot.png" alt="Moonshot: a rocket between the Earth and the Moon, 43 percent of the way, with bars for engines, stages, burns and flight time">
 
 <img src="docs/lockin.png" alt="Lock in: a black screen with nothing but a large clock, one thing to do, and three numbers">
 
