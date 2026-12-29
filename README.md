@@ -67,12 +67,18 @@ Weekly quests bring 35 to 60 points each, experiments 80, and achievements 20 to
 **Altitude = 50% engines + 30% stages + 20% good burns.**
 
 - **Engines** are the numbers you chose. Each counts how far it came from your usual value before the start (30 days) to your target, measured over the last ten days.
-- **Stages** are ideas you held on enough days. For a flight of 45 days, five of them count as all.
+- **Stages** are ideas you held on enough days. The app works out how many a perfect pilot could finish in the time you chose, and never asks for more.
 - **A good burn** is a day on which at least half of your engines reached their line. The line starts where you were and moves to the target over the first two thirds, so it never asks for everything at once.
+
+| | Stages | Targets | A missed day | A good burn needs | Moon, 45 days |
+|---|---|---|---|---|---|
+| **Tier I** | 5 to 21 days | your best fifth | costs time | half of the engines | 570 points |
+| **Tier II** | a quarter longer, one more | your best tenth | two in a row start the stage over | three out of five | 1,440 points |
+| **Tier III** | half as long again, two more | your best twentieth | a single one starts it over | three out of four | 3,100 points |
 
 Your rocket starts bare and gains a visible part with every stage, 16 mission patches mark what you reached, a flight report sums up every week, and you can refit names, targets and the length on the way. You can add stages of your own.
 
-40% is an orbit around the Earth, 65% one around the Moon, and 85% lands on it. For every change you write down, the app compares the ten days before with the days since. That shows what came after, not what caused it. To find out what causes something, use the laboratory.
+40% is an orbit around the Earth, 65% one around the Moon, and 85% lands on it. **Only a landing is a success** and opens the next tier. Between 65% and 85% you get a third of the points, below that the mission has failed, and turning back early brings none. The debrief lists what cost most height, taken from your own days. For every change you write down, the app compares the ten days before with the days since. That shows what came after, not what caused it. To find out what causes something, use the laboratory.
 
 ## What it does
 
@@ -95,7 +101,7 @@ Your rocket starts bare and gains a visible part with every stage, 16 mission pa
 | **Profile and friends** | In the corner of every page. Over 130 pictures, frames, backgrounds, titles, three numbers of your choice, a shelf for medals, and eleven cards to share as a picture. Friends swap a short code in any messenger: no account, no messages |
 | **Panels for the desktop** | Nine small ones: score, habits, money, focus, water, the next event, a sticky note, the day and your streak |
 | **Lock in** | A black, sharp look, and a screen with nothing but the clock and your one thing |
-| **Moonshot** | One personal focus, flown to the space station (2 to 3 weeks), the Moon (1 to 3 months) or Mars (4 to 6 months). 18 missions, each with its own tree of stages and ready-made objectives, a log of every change and what came after, and its own journal |
+| **Moonshot** | One personal focus, flown to the space station (2 to 3 weeks), the Moon (1 to 3 months) or Mars (4 to 6 months). 18 missions in four groups, each with its own tree of stages, ready-made objectives and three tiers that open one after the other. A flight can fail: only 85% on the last day is a landing, and a debrief shows why it fell short. With a log of every change and what came after, and its own journal |
 | **Icarus** | The alerts: they say something before you fly too close to the sun |
 | **Levels** | 24 tiers, a level for every category, weekly quests, and all formulas written out with your own numbers in them |
 | **Goals** | A line you pull through your last 90 days, which tells at once how often you would have met it |

@@ -1,3 +1,4 @@
+import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.*
 import androidx.compose.ui.unit.Density
 import androidx.compose.foundation.layout.*
@@ -112,6 +113,8 @@ class ShotTest {
     /** What 5.0 brought: Trends, the planner, the cards and the profile studio. */
     @Test fun five() { if (!wanted("five")) return; val (st, desk) = sample(); fun go(p: Page): () -> Unit = { desk.page = p }
         board("five", 1500, 960, 2, st, desk, listOf("trends" to go(Page.TRENDS), "timeline" to go(Page.TIMELINE), "profile" to go(Page.PROFILE), "moon" to go(Page.MOONSHOT)), .66f)
+        run { val g = st.snap!!.campaign()!!; val s = Stage(1500, 2700) { Themed(st.theme) { androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.padding(20.dp), androidx.compose.foundation.layout.Arrangement.spacedBy(16.dp)) { Telemetry(g); Board(g); HoldsBack(g, androidx.compose.ui.Modifier); StarMap(st.snap!!, st.snap!!.mastery()); PastFlights(st, desk, st.snap!!, st.data.conquests().filter { it.over != null }) } } }; java.io.File("build/boards/five-flight.png").writeBytes(s.render(2_000_000_000).encodeToData(org.jetbrains.skia.EncodedImageFormat.PNG)!!.bytes); s.close() }
+        board("five-debrief", 1500, 960, 1, st, desk, listOf("why" to { desk.page = Page.MOONSHOT; desk.debrief = "war3" }), .66f); desk.debrief = null
         val sn = st.snap!!; val look = lookOf(sn); val out = org.jetbrains.skia.Surface.makeRasterN32Premul(6 * 366, 2 * 456 + 4 * 0); cardsFor(sn, look).forEachIndexed { i, k -> val s = Stage(360, 450) { val kit = cardKit(look, 80.0); androidx.compose.foundation.Canvas(androidx.compose.ui.Modifier.size(360.dp, 450.dp)) { shareCard(k, sn, look, "Ana", kit) } }; out.canvas.drawImage(s.render(3_000_000_000), (i % 6) * 366f, (i / 6) * 456f); s.close() }; java.io.File("build/boards/cards.png").writeBytes(out.makeImageSnapshot().encodeToData(org.jetbrains.skia.EncodedImageFormat.PNG)!!.bytes)
         st.edit { it.dropConquest("war1") }; board("five-plan", 1500, 2300, 1, st, desk, listOf("plan" to go(Page.MOONSHOT)), .66f) }
     @Test fun help() { if (!wanted("help")) return; val (st, desk) = sample(); board("help", 1300, 760, 2, st, desk, listOf("app" to { desk.page = Page.SETTINGS; desk.settings = SetTab.APP }, "report" to { desk.sheet = Sheet.REPORT }, "lock" to { desk.settings = SetTab.DATA; desk.sheet = Sheet.LOCK }, "lic" to { desk.sheet = Sheet.LICENCES }), .8f, 900) }
