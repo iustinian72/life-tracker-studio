@@ -7,6 +7,9 @@ Together with Android 2.0, and for the first time on the Mac.
 - Moonshot: one personal focus, flown as a rocket. Two weeks to the space station, up to three months to the Moon, or half a year to Mars. 18 missions, each with a tree of its own shape and ready-made objectives. Choose what carries you, unlock the stages, write down every change you make and see what came after, and keep a flight log. With a launch, stages that come off, and a landing.
 - The alerts have a name: Icarus.
 - Your profile is a new page: your picture in a turning stone, your skills circling it, and the road of every point you ever made, with the levels on it and where this pace leads.
+- Three tiers for every mission. Landing one opens the next, with longer stages, higher targets, a rocket of its own and up to thousands of points.
+- A flight can fail. Only 85% on the last day is a landing. The debrief shows why, from your own days, and what to do differently.
+- The Moonshot page has four tabs: the flight, telemetry with an engine board and what holds you back, the log, and a star map of all missions.
 - Make your profile yours: over 130 pictures, 12 frames, 12 backgrounds, 24 colours, titles in groups, and three numbers of your choice under your name. It stands in the corner of every page.
 - Eleven cards to share: your level, streak, moonshot, year, skills, medals and more as a picture.
 - Trends: one calm page for how things go. The timeline, patterns, charts and Icarus are its tabs, and the side bar is shorter.
