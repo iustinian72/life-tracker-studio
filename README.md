@@ -107,7 +107,11 @@ Your rocket starts bare and gains a visible part with every stage, 16 mission pa
 | **Guide** | Every feature in a few lines, with a button that goes there |
 | **Also** | A new conclusion every day, a journal, 621 achievements, alerts, over 60 themes with an editor, English and Romanian |
 
-<img src="docs/profile.png" alt="The profile page: a level, a shelf with six medals, the scores as a web and a table of friends">
+<img src="docs/profile.png" alt="The profile page: a picture in a turning emerald, level 35, quests of the week and the road of all points">
+
+<img src="docs/moonshot.png" alt="Moonshot: a rocket between the Earth and the Moon, 45 percent of the way, with bars for engines, stages, burns and flight time">
+
+<img src="docs/lockin.png" alt="Lock in: a black screen with nothing but a large clock, one thing to do, and three numbers">
 
 <table><tr><td><img src="docs/money.png" alt="Money charts"></td><td><img src="docs/patterns.png" alt="The ring of patterns"></td></tr><tr><td><img src="docs/experiments.png" alt="An experiment that is running and one that is finished"></td><td><img src="docs/log.png" alt="Logging a day"></td></tr></table>
 
