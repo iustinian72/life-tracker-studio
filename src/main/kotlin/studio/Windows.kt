@@ -4,7 +4,7 @@ import java.io.*
 import java.nio.channels.FileLock
 import java.util.concurrent.TimeUnit
 
-const val VERSION = "4.1.0"
+const val VERSION = "4.2.0"
 /** What only Windows knows. */
 object Windows {
     /** The installed program, or null while it runs from the build. */
@@ -30,14 +30,14 @@ class Only(home: File) : AutoCloseable { private val bell = File(home, "show"); 
 /** Where new versions and answers are. */
 const val SITE = "https://github.com/iustinian72/life-tracker-studio"
 /** What helps to find a problem: versions and the last errors. Nothing you logged, and your Windows name is taken out. */
-fun report(home: java.io.File): String { val user = System.getProperty("user.name").orEmpty(); val last = runCatching { java.io.File(home, "problems.txt").takeIf { it.exists() }?.readText()?.takeLast(6000) }.getOrNull(); val raw = "Life Tracker Studio $VERSION\n${System.getProperty("os.name")} ${System.getProperty("os.version")}, Java ${System.getProperty("java.version")}\nInstalled: ${if (Windows.exe != null) "yes" else "no"}, language: ${if (Speech.ro) "Romanian" else "English"}\n\n" + if (last.isNullOrBlank()) "No errors were written down." else "Last errors:\n${last.trim()}"
+fun report(home: java.io.File): String { val user = System.getProperty("user.name").orEmpty(); val last = runCatching { java.io.File(home, "problems.txt").takeIf { it.exists() }?.readText()?.takeLast(6000) }.getOrNull(); val raw = "Life Tracker Studio ${Host.version()}\n${System.getProperty("os.name")} ${System.getProperty("os.version")}, Java ${System.getProperty("java.version")}\nInstalled: ${if (Windows.exe != null) "yes" else "no"}, language: ${if (Speech.ro) "Romanian" else "English"}\n\n" + if (last.isNullOrBlank()) "No errors were written down." else "Last errors:\n${last.trim()}"
     return raw.replace(home.path, "<data>").replace(System.getProperty("user.home").orEmpty().ifEmpty { "\u0000" }, "<home>").let { if (user.length > 2) it.replace(user, "<name>", true) else it } }
 
-/** Asks Windows which program is in front and since when nobody touched mouse or keyboard. Only the program's file name, nothing about what is open in it. */
-object Watch { val able = System.getProperty("os.name").startsWith("Windows")
+/** Asks the computer which program is in front and since when nobody touched mouse or keyboard. Only the program's file name, nothing about what is open in it. */
+object Watch { val able = Host.windows || Host.mac
     private val NAMES = mapOf("chrome" to "Google Chrome", "msedge" to "Microsoft Edge", "firefox" to "Firefox", "opera" to "Opera", "brave" to "Brave", "code" to "Visual Studio Code", "winword" to "Word", "excel" to "Excel", "powerpnt" to "PowerPoint", "onenote" to "OneNote", "outlook" to "Outlook", "explorer" to "File Explorer", "idea64" to "IntelliJ IDEA", "pycharm64" to "PyCharm", "studio64" to "Android Studio", "devenv" to "Visual Studio", "windowsterminal" to "Terminal", "steamwebhelper" to "Steam", "vlc" to "VLC", "acrobat" to "Acrobat", "acrord32" to "Acrobat", "notepad" to "Notepad", "whatsapp" to "WhatsApp", "ms-teams" to "Teams", "obs64" to "OBS Studio", "applicationframehost" to "Windows app", "claude" to "Claude")
     fun nice(file: String): String { val n = file.substringAfterLast('\\').removeSuffix(".exe").removeSuffix(".EXE"); return NAMES[n.lowercase()] ?: n.replaceFirstChar(Char::uppercase) }
     /** A game, a film or a presentation fills the screen, so nothing should pop up over it. */
-    fun busy(): Boolean = able && runCatching { val r = com.sun.jna.ptr.IntByReference(); com.sun.jna.NativeLibrary.getInstance("shell32").getFunction("SHQueryUserNotificationState").invokeInt(arrayOf(r)) == 0 && r.value in 2..4 }.getOrDefault(false)
+    fun busy(): Boolean = Host.windows && runCatching { val r = com.sun.jna.ptr.IntByReference(); com.sun.jna.NativeLibrary.getInstance("shell32").getFunction("SHQueryUserNotificationState").invokeInt(arrayOf(r)) == 0 && r.value in 2..4 }.getOrDefault(false)
     /** Seconds without input and the program in front, or null when Windows doesn't say. */
-    fun look(): Pair<Long, String>? = runCatching { val u = com.sun.jna.platform.win32.User32.INSTANCE; val i = com.sun.jna.platform.win32.WinUser.LASTINPUTINFO(); if (!u.GetLastInputInfo(i)) return null; val idle = ((com.sun.jna.platform.win32.Kernel32.INSTANCE.GetTickCount().toLong() and 0xFFFFFFFFL) - (i.dwTime.toLong() and 0xFFFFFFFFL)).coerceAtLeast(0) / 1000; val h = u.GetForegroundWindow() ?: return idle to ""; val id = com.sun.jna.ptr.IntByReference(); u.GetWindowThreadProcessId(h, id); idle to (ProcessHandle.of(id.value.toLong()).flatMap { it.info().command() }.orElse("").let { if (it.isEmpty()) "" else nice(it) }) }.getOrNull() }
+    fun look(): Pair<Long, String>? = if (Host.mac) Mac.look() else runCatching { val u = com.sun.jna.platform.win32.User32.INSTANCE; val i = com.sun.jna.platform.win32.WinUser.LASTINPUTINFO(); if (!u.GetLastInputInfo(i)) return null; val idle = ((com.sun.jna.platform.win32.Kernel32.INSTANCE.GetTickCount().toLong() and 0xFFFFFFFFL) - (i.dwTime.toLong() and 0xFFFFFFFFL)).coerceAtLeast(0) / 1000; val h = u.GetForegroundWindow() ?: return idle to ""; val id = com.sun.jna.ptr.IntByReference(); u.GetWindowThreadProcessId(h, id); idle to (ProcessHandle.of(id.value.toLong()).flatMap { it.info().command() }.orElse("").let { if (it.isEmpty()) "" else nice(it) }) }.getOrNull() }

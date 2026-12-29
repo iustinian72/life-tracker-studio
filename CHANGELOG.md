@@ -1,5 +1,17 @@
 # Changelog
 
+## 4.2.0
+Together with Android 1.19, and for the first time on the Mac.
+- Your profile is a new page: your picture in a turning stone, your skills circling it, and the road of every point you ever made, with the levels on it and where this pace leads.
+- Deeper levels. Eleven tiers from Paper to Aurora, a level for every category, and three numbers about how you are doing: Form, Steadiness and Balance.
+- The formulas are written out with your own numbers in them, and you can try what other days would bring.
+- Weekly quests: three every Monday, from what you track.
+- Goals are a line you pull through your last 90 days. You see at once how often you would have met it, with suggestions from your own days.
+- Workouts have their own page: 114 sports in ten groups, how often you did each, stars for your favourites, several at once, and the length with them.
+- Changes to goals, limits, weights, budgets and lists wait for Confirm, one or many. Cancel puts everything back, and Ctrl + S confirms.
+- Ten new effects, each with its own switch: ribbons of light, pages that glide, sparks when you log, a tide as high as your score, comets, light of the hour and more.
+- Search ignores accents, and goals explain themselves in plain words.
+
 ## 4.1.0
 Together with Android 1.18.
 - Reset has its own page under Settings: the look, goals, achievements, your data, or everything as if just installed. A backup is made first.

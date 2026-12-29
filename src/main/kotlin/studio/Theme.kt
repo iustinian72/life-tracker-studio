@@ -56,7 +56,7 @@ private fun t(name: String, dark: Boolean, bg: Long, bg2: Long, panel: Long, sun
 /** A colour for small words on a panel: closer to the ink until it reads well, 4.5 to 1 as the accessibility rules ask. */
 fun Theme.words(c: Color): Color { if (contrast(c, panel) >= 4.5f) return c; for (i in 1..20) lerp(c, ink, i / 20f).let { if (contrast(it, panel) >= 4.5f) return it }; return ink }
 /** The font itself where this Windows has it. "Segoe UI Variable" came with Windows 11; before that it was plain "Segoe UI". */
-fun haveFont(n: String, there: (String) -> Boolean = { f -> org.jetbrains.skia.FontMgr.default.matchFamily(f).use { it.count() > 0 } }): String = if (runCatching { there(n) }.getOrDefault(false)) n else "Segoe UI"
+fun haveFont(n: String, there: (String) -> Boolean = { f -> org.jetbrains.skia.FontMgr.default.matchFamily(f).use { it.count() > 0 } }): String = if (runCatching { there(n) }.getOrDefault(false)) n else if (!Host.mac) "Segoe UI" else when { "Mono" in n || n == "Consolas" -> "Menlo"; n == "Bahnschrift" || "Display" in n -> "Avenir Next"; else -> "Helvetica Neue" }
 fun Theme.lively(to: Color) = copy(accent2 = to, backdrop = Backdrop.AURORA, corner = 22f, glow = .6f, stroke = 2.2f, trace = Trace.AREA, font = "Segoe UI Variable Text", signs = "Segoe UI Variable Display")
 val PRESETS = listOf(
     t("Afterglow", true, 0xFF0E0B1F, 0xFF1B1238, 0xFF1D1940, 0xFF120F2A, 0xFFF6F3FF, 0xFFB3ABD6, 0xFF352E62, 0xFFFF6B7A, BRIGHT).lively(Color(0xFFFFA94D)),

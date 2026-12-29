@@ -8,6 +8,8 @@ Life Tracker Studio is a free personal project. It has no account, no ads, no an
 
 Everything is in one folder of your Windows account, `%APPDATA%\Life Tracker Studio`. The version from the Microsoft Store uses `Life Tracker Studio` in your user folder instead, because Windows would delete the other place together with the app. Settings, This app, has a button that opens it.
 
+On a Mac the folder is `~/Library/Application Support/Life Tracker Studio`. If you connect Google Drive there, the key for it is locked with one kept in the Mac's Keychain. PC time asks the Mac for the name of the program in front and for the seconds since you last touched it, never for titles or keys.
+
 - **Your data** is in `studio.db`. It is not encrypted, so anyone who can use your Windows account can read it.
 - **Backups** are in `backups`: one a day, and one before every import, reset and first sync. The newest 20 of each kind are kept. If you choose a second folder, a copy goes there too.
 - **PC time** is off until you switch it on. It then looks every five seconds at the name of the program in front and at how long nobody touched mouse or keyboard. It never looks at window titles, websites, files or keys. The list is in `pc-time.json`, is never synced, and can be deleted on the PC time page. Only the minutes of the day become part of your data.

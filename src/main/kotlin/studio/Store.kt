@@ -11,7 +11,7 @@ import java.time.*
 import java.time.format.DateTimeFormatter
 import kotlin.math.min
 
-val HOME: File by lazy { (System.getProperty("lt.home") ?: System.getenv("LT_HOME"))?.let(::File) ?: File("${System.getenv("APPDATA")}/Life Tracker Studio").let { if (Windows.store) moveIn(it, File("${System.getenv("USERPROFILE")}/Life Tracker Studio")) else it } }
+val HOME: File by lazy { (System.getProperty("lt.home") ?: System.getenv("LT_HOME"))?.let(::File) ?: Host.home() }
 /** Windows keeps what a Store app writes to AppData in a private place and deletes it with the app. So the Store version keeps its data in the user's own folder, and starts with a copy of what the other version had. */
 fun moveIn(old: File, new: File): File { if (!new.exists() && old.isDirectory) { val part = File(new.path + ".part"); part.deleteRecursively(); if (runCatching { old.copyRecursively(part) { f, _ -> if (f.name in setOf("lock", "show", "quit")) OnErrorAction.SKIP else OnErrorAction.TERMINATE } }.getOrDefault(false)) part.renameTo(new) else part.deleteRecursively() }; return new }
 
@@ -80,6 +80,8 @@ class Store(val home: File = HOME, private val scope: CoroutineScope, /** Which 
     fun day(d: Int) = data.days[d] ?: DayLog()
     /** Days that can be filled in: from the first day until today. Sample data has no limits. */
     fun canLog(d: Int) = d <= today && (demo || d >= data.start)
+    /** Changes to settings that wait for a yes. */ val draft = Draft(this); val shown: AppData get() = draft.over(data)
+    /** The day whose sports are being chosen, or null. */ var sporting by mutableStateOf<Int?>(null)
     fun setDay(d: Int, f: (DayLog) -> DayLog) = edit { a -> val old = a.days[d] ?: DayLog(); val l = f(old).owned(old); if (l == old) a else a.copy(days = if (l.blank) a.days - d else a.days + (d to l)) }
     /** A value that comes in by itself, such as measured PC time. Undo leaves it alone. */
     fun fill(d: Int, f: (DayLog) -> DayLog) { if (canLog(d)) quiet { a -> val l = f(a.days[d] ?: DayLog()); a.copy(days = if (l.blank) a.days - d else a.days + (d to l)) } }

@@ -4,13 +4,14 @@
 <a href="https://github.com/iustinian72/life-tracker-studio/releases/latest"><img src="https://img.shields.io/github/v/release/iustinian72/life-tracker-studio?label=download&color=0B8A4D" alt="Latest release"></a>
 <img src="https://img.shields.io/badge/price-100%25%20free-276DF9" alt="100% free">
 <img src="https://img.shields.io/badge/Windows-11-12883D" alt="Windows 11">
+<img src="https://img.shields.io/badge/Mac-12%2B-12883D" alt="macOS 12 or newer">
 <img src="https://img.shields.io/badge/languages-English%20%7C%20Rom%C3%A2n%C4%83-8B4DF0" alt="English and Romanian">
 <img src="https://img.shields.io/badge/network-your%20own%20phone%20only-CC1F42" alt="Network: your own phone only">
 </p>
 
 # Life Tracker Studio
 
-The Windows companion of [Life Tracker for Android](https://github.com/iustinian72/life-tracker). It shows your days on one timeline: sleep, food, study, mood, screen time, habits and money. It looks for patterns, lets you plan ahead and keeps in step with your phone over your own Wi-Fi. You can also use it without a phone.
+The Windows and Mac companion of [Life Tracker for Android](https://github.com/iustinian72/life-tracker). It shows your days on one timeline: sleep, food, study, mood, screen time, habits and money. It looks for patterns, lets you plan ahead and keeps in step with your phone over your own Wi-Fi. You can also use it without a phone.
 
 **It is 100% free:** no ads, no subscription, no account and no server. It's a personal project by a student, made with [Claude](https://claude.com/claude-code).
 
@@ -27,12 +28,39 @@ There is also a portable `.zip` that needs no installation. **To update,** insta
 
 | Studio | Works with Android |
 |---|---|
+| 4.2, Mac 1.0 | 1.19 |
 | 4.1 | 1.18 |
 | 4.0 | 1.17 |
 | 3.2 to 3.4 | 1.16 |
 | 3.1 and older | 1.14, 1.15 |
 
+### On a Mac
+
+The first Mac version is **1.0**. It does everything the Windows version 4.1 does, with ⌘ instead of Ctrl. It needs macOS 12 or newer.
+
+1. Look at the Apple menu, *About This Mac*. If it names an Apple chip (M1 or newer), take the `apple` file, otherwise the `intel` one. Both are under [Releases](https://github.com/iustinian72/life-tracker-studio/releases).
+2. Open the `.dmg` and drag Life Tracker Studio to Applications.
+3. The first time, the Mac refuses to open it, because the app isn't registered with Apple. Open *System Settings, Privacy & Security*, scroll down and choose *Open Anyway*.
+
+### Which computers
+
 It needs 64-bit Windows 11. Windows 10 (version 1809 or newer) should work: the app uses nothing that only Windows 11 has. It just hasn't been tried there.
+
+## How levels work
+
+Nothing is stored and nothing is hidden: the same days always give the same level, on the phone, on Windows and on the Mac.
+
+| | Formula | In words |
+|---|---|---|
+| **A day** | (12 + 18 · (score / 100)<sup>1.5</sup>) · bonus | Being there is worth 12. Good days count extra |
+| **Bonus** | 1 + 0.5 · (1 − e<sup>−(days − 1) / 30</sup>) | Days in a row add up to half as much again |
+| **A level** | begins at 50 · (level − 1)<sup>1.8</sup> | Each one is a little longer than the one before |
+| **A skill** | Σ 10 · (score / 100)<sup>1.5</sup> | Every category adds up its own days |
+| **Form** | form + 0.125 · (score − form) | Recent days weigh more |
+| **Steadiness** | 100 · e<sup>−3 · spread / average</sup> | How little your days jump about |
+| **Balance** | 100 · geometric mean / average | Drops when one category is left behind |
+
+Weekly quests bring 35 to 60 points each, experiments 80, and achievements 20 to 200.
 
 ## What it does
 
@@ -54,7 +82,11 @@ It needs 64-bit Windows 11. Windows 10 (version 1809 or newer) should work: the 
 | **Finishing a day** | Every category lights up a note higher, runs into your score, and you see what was special about the day |
 | **Profile and friends** | A level from your own days, a shelf for your best medals, your scores as a web. Friends swap a short code in any messenger: no account, no messages |
 | **Panels for the desktop** | Nine small ones: score, habits, money, focus, water, the next event, a sticky note, the day and your streak |
-| **Effects** | Nine, each with its own switch, and sounds for the moments that deserve one |
+| **Levels** | Eleven tiers, a level for every category, weekly quests, and all formulas written out with your own numbers in them |
+| **Goals** | A line you pull through your last 90 days, which tells at once how often you would have met it |
+| **Workouts** | 114 sports in ten groups, with how often you did each |
+| **Confirm** | Changes to goals, limits, budgets and lists wait until you say yes |
+| **Effects** | 19, each with its own switch, and sounds for the moments that deserve one |
 | **Google Drive** | A copy in your own Drive every day you use the app, through the folder of *Google Drive for desktop* |
 | **Start over** | Reset the look, goals, achievements, data or everything. A backup is made first |
 | **Guide** | Every feature in a few lines, with a button that goes there |
