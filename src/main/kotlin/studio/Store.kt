@@ -102,7 +102,8 @@ class Store(val home: File = HOME, private val scope: CoroutineScope, /** Which 
     fun choosePet(p: Pet) { if (petPick != null && petPick != p.key) mark("bothpets"); petPick = p.key; flag("pet", p.key); if (demo) petTried = p else edit { it.copy(prefs = it.prefs + ("pet" to p.key)) } }
     fun flag(k: String, v: String) { later { db.flag(k, v) } }
     /** What is there only for the eye. */ var fx by mutableStateOf(Fx.read(db.flag("fx"))); private set
-    fun fx(l: Set<Fx>) { if ((l - fx).isNotEmpty()) mark("effects"); fx = l; flag("fx", l.joinToString(",") { it.name }) }
+    /** Whether the effects were chosen, or are still as they came. */ var fxOwn by mutableStateOf(db.flag("fx") != null); private set
+    fun fx(l: Set<Fx>) { if ((l - fx).isNotEmpty()) mark("effects"); fx = l; fxOwn = true; flag("fx", l.joinToString(",") { it.name }) }
     /** Sound, from 0, silent, to 1. */ var loud by mutableStateOf(db.flag("loud")?.toFloatOrNull()?.coerceIn(0f, 1f) ?: .6f); private set
     init { Sound.loud = loud }
     fun loud(v: Float) { loud = v; Sound.loud = v; flag("loud", "$v") }
