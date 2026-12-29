@@ -1,5 +1,21 @@
 # Changelog
 
+## 4.1.0
+Together with Android 1.18.
+- Reset has its own page under Settings: the look, goals, achievements, your data, or everything as if just installed. A backup is made first.
+- Your profile: a level that grows with your days, your scores as a web, a shelf for six medals, a picture and a title.
+- Friends: swap a short code in any messenger and compare levels, streaks and scores. No account, no server, no messages.
+- Finishing a day is an event now. Every category lights up a note higher, runs into the score, and you see what was special about the day.
+- Tidy the Log page where you are: the three dots turn a category off, the cross removes a tracker. What you logged is kept unless you say otherwise.
+- Sounds for the moments that deserve one, worked out by the app itself. One switch and a loudness.
+- Tsar and Jenica are bigger and can be thrown. They bounce, turn over, land on cards and keep a record. Jenica lands on her feet, Tsar doesn't. Over 120 new lines.
+- Nine effects, each with its own switch: light under the pointer, fireworks, weather, leaning cards and more.
+- Nine small panels for the Windows desktop, among them a sticky note, habits to tick and a focus timer.
+- Google Drive: a copy in your own Drive every day you use the app, with a password if you like.
+- More than 60 new achievements, for levels, friends, experiments, the full moon and throwing a cat.
+- Eleven new themes.
+- A wheel that decides for you, a minute of breathing, any page as a picture, and F11 for the whole screen.
+
 ## 4.0.0
 Together with Android 1.17.
 - Company: Tsar, a borzoi, or Jenica, a cat. Pick one at the start. They walk over your pages, sit on cards, tell you what they read or noticed, and can be stroked, carried and sent after a ball. If you like, they walk over the taskbar while the window is closed.

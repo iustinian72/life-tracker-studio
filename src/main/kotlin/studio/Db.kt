@@ -41,6 +41,7 @@ class Db(file: File) : AutoCloseable {
     fun lost(l: List<Lost>) { tx { l.forEach { x -> run("INSERT INTO lost(json) VALUES(?)", JSONObject().put("k", x.key).put("v", x.value ?: JSONObject.NULL).put("w", x.kept ?: JSONObject.NULL).put("t", x.at).put("p", x.phone).toString()) } } }
     fun found(key: String, at: Long) { tx { rows("SELECT id,json FROM lost") { it.getLong(1) to JSONObject(it.getString(2)) }.filter { it.second.getString("k") == key && it.second.getLong("t") == at }.forEach { run("DELETE FROM lost WHERE id=?", it.first) } } }
     /** After disconnecting: the next phone starts from nothing. Our own edit times are kept. */
+    /** Only the versions stay: they protect newer data from older programs. */ fun blank() { tx { run("DELETE FROM flags WHERE k<>'version'"); run("DELETE FROM themes"); run("DELETE FROM branches"); run("DELETE FROM lost") } }
     fun forget() { tx { run("DELETE FROM lost") } }
     fun flag(k: String): String? = tx { c.prepareStatement("SELECT v FROM flags WHERE k=?").use { s -> s.setString(1, k); s.executeQuery().use { if (it.next()) it.getString(1) else null } } }
     fun flag(k: String, v: String) { tx { run("INSERT OR REPLACE INTO flags VALUES(?,?)", k, v) } }

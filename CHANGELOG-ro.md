@@ -1,5 +1,21 @@
 # Noutăți
 
+## 4.1.0
+Împreună cu Android 1.18.
+- Resetarea are pagina ei în Setări: aspectul, obiectivele, realizările, datele tale sau totul, ca la prima instalare. Înainte se face o copie de rezervă.
+- Profilul tău: un nivel care crește cu zilele tale, scorurile ca o pânză, un raft pentru șase medalii, o poză și un titlu.
+- Prieteni: schimbați un cod scurt în orice mesagerie și comparați niveluri, serii și scoruri. Fără cont, fără server, fără mesaje.
+- Încheierea zilei e acum un eveniment. Fiecare categorie se aprinde cu o notă mai sus, se adună în scor și vezi ce a fost special.
+- Faci ordine chiar în pagina Jurnal: cele trei puncte opresc o categorie, crucea scoate un contor. Ce ai notat se păstrează, dacă nu spui altfel.
+- Sunete pentru momentele care merită, calculate chiar de aplicație. Un comutator și un volum.
+- Țar și Jenică sunt mai mari și pot fi aruncați. Ricoșează, se dau peste cap, aterizează pe cartonașe și țin minte recordul. Jenică pică în picioare, Țar nu. Peste 120 de replici noi.
+- Nouă efecte, fiecare cu comutatorul lui: lumină sub cursor, artificii, vreme, cartonașe care se înclină și altele.
+- Nouă panouri mici pentru desktopul Windows, printre ele un bilețel, obiceiuri de bifat și un cronometru.
+- Google Drive: o copie în Drive-ul tău în fiecare zi în care folosești aplicația, cu parolă dacă vrei.
+- Peste 60 de realizări noi, pentru niveluri, prieteni, experimente, lună plină și aruncat pisica.
+- Unsprezece teme noi.
+- O roată care decide în locul tău, un minut de respirație, orice pagină ca poză și F11 pentru tot ecranul.
+
 ## 4.0.0
 - Companie: Țar, un ogar borzoi, sau Jenică, o pisică. Alegi unul la început. Se plimbă pe pagini, stau pe cartonașe, spun ce au citit sau observat și pot fi mângâiați, cărați și trimiși după minge.
 - Laboratorul e nou. Înainte să începi, o curbă arată cât de mare trebuie să fie o schimbare ca planul s-o găsească. Răspunsul așteaptă într-un plic sigilat, iar la deschidere vezi cum se așază zilele tale în timp ce hazardul încearcă același lucru.

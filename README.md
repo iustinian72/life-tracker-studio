@@ -27,6 +27,7 @@ There is also a portable `.zip` that needs no installation. **To update,** insta
 
 | Studio | Works with Android |
 |---|---|
+| 4.1 | 1.18 |
 | 4.0 | 1.17 |
 | 3.2 to 3.4 | 1.16 |
 | 3.1 and older | 1.14, 1.15 |
@@ -50,8 +51,16 @@ It needs 64-bit Windows 11. Windows 10 (version 1809 or newer) should work: the 
 | **PC time and focus** | The hours and programs of this PC, once you switch it on, and a Pomodoro timer whose minutes count as study |
 | **By the clock** | A small panel for mood, water, habits and purchases, and an evening question |
 | **Your year in pictures** | Any year or month as a story you can save |
+| **Finishing a day** | Every category lights up a note higher, runs into your score, and you see what was special about the day |
+| **Profile and friends** | A level from your own days, a shelf for your best medals, your scores as a web. Friends swap a short code in any messenger: no account, no messages |
+| **Panels for the desktop** | Nine small ones: score, habits, money, focus, water, the next event, a sticky note, the day and your streak |
+| **Effects** | Nine, each with its own switch, and sounds for the moments that deserve one |
+| **Google Drive** | A copy in your own Drive every day you use the app, through the folder of *Google Drive for desktop* |
+| **Start over** | Reset the look, goals, achievements, data or everything. A backup is made first |
 | **Guide** | Every feature in a few lines, with a button that goes there |
-| **Also** | A new conclusion every day, a journal, 555 achievements, alerts, over 50 themes with an editor, English and Romanian |
+| **Also** | A new conclusion every day, a journal, 621 achievements, alerts, over 60 themes with an editor, English and Romanian |
+
+<img src="docs/profile.png" alt="The profile page: a level, a shelf with six medals, the scores as a web and a table of friends">
 
 <table><tr><td><img src="docs/money.png" alt="Money charts"></td><td><img src="docs/patterns.png" alt="The ring of patterns"></td></tr><tr><td><img src="docs/experiments.png" alt="An experiment that is running and one that is finished"></td><td><img src="docs/log.png" alt="Logging a day"></td></tr></table>
 
@@ -59,13 +68,13 @@ It needs 64-bit Windows 11. Windows 10 (version 1809 or newer) should work: the 
 
 <img src="docs/pets.png" alt="Tsar, a black and white borzoi, and Jenica, a white and orange cat, in several poses, one of them as a loaf of bread">
 
-Choose who keeps you company. **Tsar** is a borzoi with a very long nose who quotes studies. **Jenica** is a cat who tells you hard truths and sometimes turns into bread. They walk over your pages, sit on cards, notice things in your days, and can be stroked, carried and sent after a ball. They can also stay in a corner, walk over the taskbar while the window is closed, or leave.
+Choose who keeps you company. **Tsar** is a borzoi with a very long nose who quotes studies. **Jenica** is a cat who tells you hard truths and sometimes turns into bread. They walk over your pages, sit on cards, notice things in your days, and can be stroked, thrown through the room and sent after a ball. They can also stay in a corner, walk over the taskbar while the window is closed, or leave.
 
 All pictures show made-up sample data.
 
 ## Privacy
 
-Everything stays on your PC. The app opens no connection except to the phone you connect yourself. Details: [PRIVACY.md](PRIVACY.md).
+Everything stays on your PC. The app opens no connection except to the phone you connect, and to Google Drive if you switch that on. Details: [PRIVACY.md](PRIVACY.md).
 
 > [!NOTE]
 > Life Tracker is for self-reflection. It isn't a medical, psychological or financial tool. Patterns are things that went together, not proof that one causes the other. If tracking makes you feel worse, take a break from it.
