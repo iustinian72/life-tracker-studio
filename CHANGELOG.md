@@ -1,5 +1,13 @@
 # Changelog
 
+## 5.1.0
+Together with Android 2.1.
+- The whole day in one sentence: slept 7, 9k steps, 35 lunch, gym an hour, mood 7. You see what was understood, leave out what you don't want, and log the rest at once. In English and Romanian, without the internet.
+- Your first domino: the one habit that pulls the others along, with falling stones and the numbers behind it. Under Habits, once it holds up against luck.
+- Coming back after empty days is part of finishing a day now.
+- The Journal keeps the name of the day whole in narrow windows.
+- The page for connecting a phone speaks Romanian.
+
 ## 5.0.0
 Together with Android 2.0.
 - Lock in: a new look for everyone who hasn't chosen a theme. Black, sharp and quiet, with one colour for what you can do, and your day count instead of a greeting. Pets and playful effects wait under Settings.

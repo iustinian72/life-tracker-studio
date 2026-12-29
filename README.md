@@ -27,6 +27,7 @@ There is also a portable `.zip` that needs no installation. **To update,** insta
 
 | Studio | Works with Android |
 |---|---|
+| 5.1 | 2.1 |
 | 5.0 | 2.0 |
 | 4.1 | 1.18 |
 | 4.0 | 1.17 |
@@ -77,7 +78,8 @@ Your rocket starts bare and gains a visible part with every stage, 16 mission pa
 
 | | |
 |---|---|
-| **One place to log** | Type it like you would say it, "35 lunch" or "mood 8", go down the cards, or fill a table. Every other page only leads here |
+| **One place to log** | The whole day in one sentence, "slept 7, 35 lunch, gym an hour, mood 7", in English or Romanian. Or go down the cards, or fill a table. Every other page only leads here |
+| **First domino** | The habit that pulls the others along, tested against luck |
 | **Money** | First in line: what you can still spend today, budgets, bills, pots, a bank statement import (CSV), ring charts and "Can I afford it?" |
 | **Laboratory** | "Does no phone after 22:00 help my sleep?" Chance picks the days. A curve shows what your plan can find, the answer stays in a sealed envelope, and at the end you watch chance try to do the same |
 | **Ask your own days** | "How is my mood on days with 7 hours of sleep or more?" Two averages, every day as a dot, and how likely it is to be luck |

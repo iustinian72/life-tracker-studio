@@ -1,5 +1,13 @@
 # Noutăți
 
+## 5.1.0
+Împreună cu Android 2.1.
+- Toată ziua într-o propoziție: am dormit 7 ore, 9000 de pași, 35 prânz, sală o oră, stare 7. Vezi ce s-a înțeles, lași deoparte ce nu vrei și notezi restul dintr-o dată. În română și engleză, fără internet.
+- Primul tău domino: obiceiul care le trage după el pe celelalte, cu piese care cad și cifrele din spate. La Obiceiuri, după ce trece testul norocului.
+- Întoarcerea după zile goale face acum parte din încheierea zilei.
+- Jurnalul păstrează întreg numele zilei și în ferestre înguste.
+- Pagina de conectare a telefonului e în română.
+
 ## 5.0.0
 Împreună cu Android 2.0.
 - Lock in: un aspect nou pentru cine nu și-a ales o temă. Negru, clar și liniștit, cu o singură culoare pentru ce poți face. Animalele și efectele jucăușe așteaptă în Setări.
