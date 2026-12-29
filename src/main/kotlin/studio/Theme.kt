@@ -53,6 +53,10 @@ private val DEEP = Cat.entries.map { Color(it.color) }
 private fun t(name: String, dark: Boolean, bg: Long, bg2: Long, panel: Long, sunk: Long, ink: Long, dim: Long, line: Long, accent: Long, cats: List<Color>) = Theme(name, dark, Color(bg), Color(bg2), Color(panel), Color(sunk), Color(ink), Color(dim), Color(line), Color(accent), cats)
 
 /** Round shapes, soft lights and glow. The accent runs to [to]. */
+/** A colour for small words on a panel: closer to the ink until it reads well, 4.5 to 1 as the accessibility rules ask. */
+fun Theme.words(c: Color): Color { if (contrast(c, panel) >= 4.5f) return c; for (i in 1..20) lerp(c, ink, i / 20f).let { if (contrast(it, panel) >= 4.5f) return it }; return ink }
+/** The font itself where this Windows has it. "Segoe UI Variable" came with Windows 11; before that it was plain "Segoe UI". */
+fun haveFont(n: String, there: (String) -> Boolean = { f -> org.jetbrains.skia.FontMgr.default.matchFamily(f).use { it.count() > 0 } }): String = if (runCatching { there(n) }.getOrDefault(false)) n else "Segoe UI"
 fun Theme.lively(to: Color) = copy(accent2 = to, backdrop = Backdrop.AURORA, corner = 22f, glow = .6f, stroke = 2.2f, trace = Trace.AREA, font = "Segoe UI Variable Text", signs = "Segoe UI Variable Display")
 val PRESETS = listOf(
     t("Afterglow", true, 0xFF0E0B1F, 0xFF1B1238, 0xFF1D1940, 0xFF120F2A, 0xFFF6F3FF, 0xFFB3ABD6, 0xFF352E62, 0xFFFF6B7A, BRIGHT).lively(Color(0xFFFFA94D)),
@@ -70,7 +74,7 @@ val PRESETS = listOf(
 )
 
 class Type(t: Theme) {
-    private fun family(n: String) = FontFamily(listOf(FontWeight.Normal, FontWeight.SemiBold, FontWeight.Bold).map { SystemFont(n, it) })
+    private fun family(n0: String): FontFamily { val n = haveFont(n0); return FontFamily(listOf(FontWeight.Normal, FontWeight.SemiBold, FontWeight.Bold).map { SystemFont(n, it) }) }
     private val read = family(t.font); private val sign = family(t.signs); private val k = t.text
     private fun st(f: FontFamily, s: Float, w: FontWeight, h: Float) = TextStyle(fontFamily = f, fontSize = (s * k).sp, lineHeight = (s * h * k).sp, fontWeight = w, fontFeatureSettings = "tnum")
     val big = st(sign, 34f, FontWeight.Bold, 1.1f); val head = st(sign, 20f, FontWeight.Bold, 1.25f); /** Names of cards. */ val title = st(sign, 17f, FontWeight.Bold, 1.25f); val label = st(sign, 14.5f, FontWeight.SemiBold, 1.3f); val num = st(sign, 15f, FontWeight.Bold, 1.3f)

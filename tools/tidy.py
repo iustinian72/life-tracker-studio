@@ -1,5 +1,5 @@
 """Kotlin can't read `fun a() = x; more` on one line inside a function. This puts what follows on its own line."""
-import glob, io, re
+import glob, io, re, sys
 def tidy(s):
     out = []
     for line in s.split("\n"):
@@ -27,6 +27,6 @@ def tidy(s):
                 i += 1
         out.append(line)
     return "\n".join(out)
-for p in glob.glob("src/**/*.kt", recursive=True):
+for p in sys.argv[1:] or glob.glob("src/**/*.kt", recursive=True):
     s = io.open(p, encoding="utf8", newline="").read(); t = tidy(s)
     if t != s: io.open(p, "w", encoding="utf8", newline="").write(t); print("tidied", p)

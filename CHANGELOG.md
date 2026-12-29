@@ -1,5 +1,27 @@
 # Changelog
 
+## 4.0.0
+Together with Android 1.17.
+- Company: Tsar, a borzoi, or Jenica, a cat. Pick one at the start. They walk over your pages, sit on cards, tell you what they read or noticed, and can be stroked, carried and sent after a ball. If you like, they walk over the taskbar while the window is closed.
+- The laboratory is new. A curve shows how large a change your plan can find before you start. The answer waits in a sealed envelope, and opening it shows your days falling into place while chance tries to do the same.
+- Ask your own days: build a question, get two averages, every day as a dot, and how likely it is to be luck.
+- One place to log. Type "35 lunch" or "mood 8", use the cards, or fill the table. Every other page only leads there.
+- Money moved to the front, and Finances is the first category.
+- Which comes first? Patterns can tell if one thing says something about the next day of the other.
+- Two things that only share the seasons no longer count as linked. After about 200 days that fooled the app for almost everyone.
+- Forecasts say how often they were right. Their range now grows with every day ahead and keeps its promise of 8 in 10. A week ahead it used to catch fewer than half for people with calm days. Events that are coming count with what their kind did to you before.
+- Nights when the clocks change are counted right.
+- Bank statements: more layouts are understood, other currencies are never counted as lei, and shops are recognised by whole words.
+- Left open over midnight, the Log page moves on to the new day. Before, it stayed on yesterday.
+- In the first weeks nothing is called usual, best or lower than last week before there is enough to compare.
+- The first month of money: usual spending and the month-end forecast were far too low until 30 days had passed.
+- Coloured words are easy to read in every theme.
+- Small windows and large text: nothing cut off, and the pet makes itself smaller.
+- Goals show what studies recommend, and the calories that keep your weight where it is.
+- A note under events says when a change would have come by itself.
+- A guide to everything, with buttons that go there.
+- A new first start, with someone to show you around.
+
 ## 3.4.0
 Harder to break.
 - A wrong clock no longer writes years of payments: after a long gap the app asks if the date is right.

@@ -1,5 +1,26 @@
 # Noutăți
 
+## 4.0.0
+- Companie: Țar, un ogar borzoi, sau Jenică, o pisică. Alegi unul la început. Se plimbă pe pagini, stau pe cartonașe, spun ce au citit sau observat și pot fi mângâiați, cărați și trimiși după minge.
+- Laboratorul e nou. Înainte să începi, o curbă arată cât de mare trebuie să fie o schimbare ca planul s-o găsească. Răspunsul așteaptă într-un plic sigilat, iar la deschidere vezi cum se așază zilele tale în timp ce hazardul încearcă același lucru.
+- Întreabă-ți zilele: construiești o întrebare și primești două medii, fiecare zi ca un punct și cât de probabil e să fie noroc.
+- Un singur loc pentru notat. Scrie „35 prânz” sau „stare 8”, folosește cartonașele sau completează tabelul. Celelalte pagini doar te duc acolo.
+- Banii au trecut în față, iar Finanțe e prima categorie.
+- Care vine întâi? Tiparele pot spune dacă un lucru zice ceva despre a doua zi a celuilalt.
+- Două lucruri care doar urmează aceleași anotimpuri nu mai trec drept legate. După vreo 200 de zile, asta păcălea aplicația la aproape oricine.
+- Nopțile în care se schimbă ora sunt socotite corect.
+- La obiective vezi ce recomandă studiile și caloriile care îți păstrează greutatea.
+- O notă la evenimente spune când o schimbare ar fi venit de la sine.
+- Un ghid pentru toate, cu butoane care te duc acolo.
+- O primă pornire nouă, cu cineva care îți arată casa.
+- Prognozele spun cât de des au avut dreptate. Intervalul lor crește acum cu fiecare zi în viitor și își ține promisiunea de 8 din 10. La o săptămână distanță prindea mai puțin de jumătate din zile la oamenii cu zile liniștite. Evenimentele care urmează contează cu ce ți-au făcut cele de același fel.
+- Extrase de cont: sunt înțelese mai multe formate, alte monede nu mai sunt numărate ca lei, iar magazinele se recunosc după cuvinte întregi.
+- Lăsată deschisă peste miezul nopții, pagina Notează trece la ziua nouă. Înainte rămânea la ziua de ieri.
+- În primele săptămâni nimic nu mai e numit obișnuit, cel mai bun sau mai slab decât săptămâna trecută până nu sunt destule zile de comparat.
+- Prima lună de bani: cheltuiala obișnuită și prognoza pentru sfârșitul lunii erau mult prea mici până treceau 30 de zile.
+- Cuvintele colorate se citesc ușor în orice temă.
+- În ferestre mici și cu text mare nu se mai taie nimic, iar animalul se face mai mic.
+
 ## 3.4.0
 - Un ceas greșit nu mai notează plăți pentru ani întregi: după o pauză lungă, aplicația întreabă dacă data e corectă.
 - O copie de rezervă arată ce conține și întreabă înainte să înlocuiască ce ai.

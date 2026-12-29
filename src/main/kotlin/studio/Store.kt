@@ -11,13 +11,15 @@ import java.time.*
 import java.time.format.DateTimeFormatter
 import kotlin.math.min
 
-val HOME: File = File(System.getProperty("lt.home") ?: System.getenv("LT_HOME") ?: "${System.getenv("APPDATA")}/Life Tracker Studio")
+val HOME: File by lazy { (System.getProperty("lt.home") ?: System.getenv("LT_HOME"))?.let(::File) ?: File("${System.getenv("APPDATA")}/Life Tracker Studio").let { if (Windows.store) moveIn(it, File("${System.getenv("USERPROFILE")}/Life Tracker Studio")) else it } }
+/** Windows keeps what a Store app writes to AppData in a private place and deletes it with the app. So the Store version keeps its data in the user's own folder, and starts with a copy of what the other version had. */
+fun moveIn(old: File, new: File): File { if (!new.exists() && old.isDirectory) { val part = File(new.path + ".part"); part.deleteRecursively(); if (runCatching { old.copyRecursively(part) { f, _ -> if (f.name in setOf("lock", "show", "quit")) OnErrorAction.SKIP else OnErrorAction.TERMINATE } }.getOrDefault(false)) part.renameTo(new) else part.deleteRecursively() }; return new }
 
 /** How often each kind of use still counts for an achievement. */
 private val MARKS: Map<String, Int> by lazy { FEATS.filter { it.id.startsWith("m") && it.group in setOf("Exploring", "Secrets") }.groupBy { it.id.drop(1).substringBefore("x" + it.need) }.mapValues { (_, l) -> l.maxOf { it.need } } }
 
 /** Everything the windows show. Data is never changed in place, so undo is just the version before. */
-class Store(val home: File = HOME, private val scope: CoroutineScope) {
+class Store(val home: File = HOME, private val scope: CoroutineScope, /** Which day it is. Tests play through midnight with it. */ private val clock: () -> LocalDate = LocalDate::now) {
     private var mended: String? = null
     private val db = open()
     /** A damaged file is put aside, never deleted, and the newest backup takes its place. */
@@ -27,7 +29,7 @@ class Store(val home: File = HOME, private val scope: CoroutineScope) {
     private fun aside(l: List<BadRow>) { runCatching { File(home, "damaged-entries.json").appendText(l.joinToString("") { it.json().toString() + "\n" }) } }
     private val disk = Dispatchers.IO.limitedParallelism(1)
     private var own = db.read().let { r -> if (r.bad.isNotEmpty()) { aside(r.bad); mended = "${r.bad.size} damaged entries were put aside, in a file next to your data. Everything else is here." }; r.data }
-    var today by mutableStateOf(LocalDate.now().toEpochDay().toInt()); private set
+    var today by mutableStateOf(clock().toEpochDay().toInt()); private set
     var demo by mutableStateOf(db.flag("demo") == "1"); private set
     var data by mutableStateOf(if (demo) sample() else own); private set
     var snap by mutableStateOf<Snap?>(null); private set
@@ -52,7 +54,7 @@ class Store(val home: File = HOME, private val scope: CoroutineScope) {
     /** Achievements just earned, waiting to be shown. */ val fresh = mutableStateListOf<Feat>()
     fun seen(f: Feat) { fresh.remove(f) }
     /** Changes that undo doesn't touch. */
-    private fun quiet(f: (AppData) -> AppData) { val old = data; val new = f(old); if (new == old) return; data = new; recompute(); if (!demo) { own = new; store(old, new) } }
+    @Synchronized private fun quiet(f: (AppData) -> AppData) { val old = data; val new = f(old); if (new == old) return; data = new; recompute(); if (!demo) { own = new; store(old, new) } }
     /** Hands out what was earned, at the phone's pace. In sample data everything earned is spread over the year. */
     private fun award(s: Snap, earned: List<Feat>) { if (s.data !== data || !s.data.featsOn) return; if (demo) { if (s.data.feats.isEmpty() && earned.isNotEmpty()) quiet { a -> a.copy(feats = earned.withIndex().associate { (i, f) -> f.id to today - (i * 37) % 380 }) }; return }; val l = s.wins.let { it.waiting.take(it.today) }; if (l.isEmpty()) return; fresh.addAll(l); quiet { a -> a.copy(feats = a.feats + l.associate { it.id to today }) } }
 
@@ -64,7 +66,8 @@ class Store(val home: File = HOME, private val scope: CoroutineScope) {
     /** What takes [new] back to [old]. Achievements are never taken back. */
     private fun undoOf(old: AppData, new: AppData) = changes(new, old).filterKeys { !it.startsWith("feat/") && !it.startsWith("mark/") }
     private fun step(a: ArrayDeque<Map<String, String?>>, z: ArrayDeque<Map<String, String?>>) { val c = a.removeLastOrNull() ?: return; val old = data; val new = patch(old, c); z.addLast(undoOf(old, new)); set(new); marks() }
-    fun edit(f: (AppData) -> AppData) { val new = f(data); if (new == data) return; back.addLast(undoOf(data, new)); if (back.size > 200) back.removeFirst(); fore.clear(); set(new); marks() }
+    /** One change at a time, so none is built on data that another one just replaced. */
+    @Synchronized fun edit(f: (AppData) -> AppData) { val new = f(data); if (new == data) return; back.addLast(undoOf(data, new)); if (back.size > 200) back.removeFirst(); fore.clear(); set(new); marks() }
     /** Counts something for the achievements, the way the phone does. Undo doesn't take it back. */
     fun mark(k: String) { if (demo || !data.featsOn) return; val top = MARKS[k] ?: 0; if ((data.marks[k] ?: 0) < top) quiet { it.copy(marks = it.marks + (k to min(top, (it.marks[k] ?: 0) + 1))) } }
     /** Writes down regular payments that fell due. With a phone connected the phone does it, so only one side keeps count. */
@@ -86,6 +89,13 @@ class Store(val home: File = HOME, private val scope: CoroutineScope) {
     fun keepBranch(b: Branch) { if (!demo) later { db.keep(b) } }
     fun dropBranch(id: String) { if (!demo) later { db.dropBranch(id) } }
     fun flag(k: String): String? = db.flag(k)
+    /** Whether the pet walks over the taskbar while the window is closed. */ var petOutside by mutableStateOf(db.flag("petout") == "1"); private set
+    fun petOut(on: Boolean) { petOutside = on; flag("petout", if (on) "1" else "0"); if (on) stayInTray(true) }
+    private var petPick by mutableStateOf(db.flag("pet"))
+    /** The one who keeps you company. Chosen once, it is the same one on the phone. */
+    val pet: Pet get() = petOf(if (demo) petPick else data.prefs["pet"] ?: petPick)
+    private var petTried: Pet? = null
+    fun choosePet(p: Pet) { petPick = p.key; flag("pet", p.key); if (demo) petTried = p else edit { it.copy(prefs = it.prefs + ("pet" to p.key)) } }
     fun flag(k: String, v: String) { later { db.flag(k, v) } }
     val shelf: Shelf? by derivedStateOf { snap?.let(::Shelf) }
     // ---------- themes ----------
@@ -109,8 +119,8 @@ class Store(val home: File = HOME, private val scope: CoroutineScope) {
     fun saveTheme(t: Theme, f: File) { try { val o = t.json(); if (t.picture.isNotEmpty() && File(t.picture).exists()) o.put("image", Base64.getEncoder().encodeToString(File(t.picture).readBytes())).put("imageType", File(t.picture).extension); (if (f.name.endsWith(".json")) f else File(f.path + ".theme.json")).writeText(o.toString(1)) } catch (x: Exception) { error = "The theme could not be saved: ${x.message}" } }
     fun openTheme(f: File) { try { val o = JSONObject(f.readText()); var t = Theme.of(o); if (o.has("image")) { val p = File(home, "pictures").apply { mkdirs() }.let { File(it, "${newId()}.${o.optString("imageType", "png").filter(Char::isLetterOrDigit).take(5)}") }; val b = Base64.getDecoder().decode(o.getString("image")); org.jetbrains.skia.Image.makeFromEncoded(b).close(); p.writeBytes(b); t = t.copy(picture = p.path) } else t = t.copy(picture = "", backdrop = if (t.backdrop == Backdrop.PICTURE) Backdrop.PLAIN else t.backdrop)
         val n = generateSequence(1) { it + 1 }.map { if (it == 1) t.name else "${t.name} $it" }.first { x -> named(x) == null }; t = t.copy(name = n); themes = (themes + t).sortedBy { it.name }; pick(t); val k = t; later { db.keep(k) } } catch (x: Exception) { error = "This is not a theme file: ${x.message}" } }
-    fun showSample(on: Boolean) { if (on == demo) return; demo = on; back.clear(); fore.clear(); marks(); data = if (on) sample() else own; snap = null; recompute(); later { db.flag("demo", if (on) "1" else "0") } }
-    fun tick() { due(); daily(); val t = LocalDate.now().toEpochDay().toInt(); if (t != today) { today = t; if (demo) data = sample(); recompute(); renew() } }
+    fun showSample(on: Boolean) { if (on == demo) return; demo = on; back.clear(); fore.clear(); marks(); data = if (on) sample() else own; snap = null; recompute(); later { db.flag("demo", if (on) "1" else "0") }; if (!on) petTried?.let { petTried = null; if (it !== pet) choosePet(it) } }
+    fun tick() { due(); daily(); val t = clock().toEpochDay().toInt(); if (t != today) { today = t; if (demo) data = sample(); recompute(); renew() } }
 
     /** A backup made by the phone app. What was here before is kept as a file first, and undo brings it back. */
     fun bringIn(f: File, password: String? = null, /** Asks first when there is something to lose. */ ask: Boolean = false) { try { val raw = f.readText(); if (com.lifetracker.app.sync.Vault.locked(raw) && password == null) { locked = f; return }; val got = openBackup(if (password != null) com.lifetracker.app.sync.Vault.unlock(raw, password) else raw); val a = got.data; locked = null; if (ask && hasOwn) { coming = Coming(f, password, a); return }; coming = null; if (got.bad.isNotEmpty()) error = "${got.bad.size} things in this backup could not be read and were left out."; showSample(false); keepCopy(); edit { a }; renew() } catch (x: Exception) { error = "This backup could not be read: ${x.message}" } }
@@ -125,7 +135,7 @@ class Store(val home: File = HOME, private val scope: CoroutineScope) {
     fun meet(ask: JSONObject, phone: String, last: Long): Pair<JSONObject, Int> = runBlocking { val gone = ArrayList<Lost>(); var written = true; val (answer, c) = withContext(disk) { if (ask.optBoolean("first") || ask.getJSONArray("ch").length() > 300) keepCopy(side.data, "before-sync"); val was = side.data; val r = side.merge(ask, phone, System.currentTimeMillis(), last, { unsaved += it }, gone::add); written = commit(); if (written && gone.isNotEmpty()) db.lost(gone); Triple(r, was, side.data) }.let { (r, was, now) -> r to Triple(was, now, changes(was, now)) }
         withContext(scope.coroutineContext.minusKey(Job)) { arrive(c.first, c.second, c.third); if (gone.isNotEmpty()) lost = db.lost().map { it.second } }; if (!written) throw java.io.IOException("not saved yet"); answer to c.third.size }
     /** Adds what came in to what's on screen, which may already be a step further. */
-    private fun arrive(was: AppData, now: AppData, c: Map<String, String?>) { if (c.isEmpty()) return; own = if (own === was) now else patch(own, c); if (!demo) { data = own; recompute() } }
+    @Synchronized private fun arrive(was: AppData, now: AppData, c: Map<String, String?>) { if (c.isEmpty()) return; own = if (own === was) now else patch(own, c); if (!demo) { data = own; recompute() } }
     fun bringBack(x: Lost) { edit { patch(it, mapOf(x.key to x.value)) }; lost = lost.filter { it !== x }; later { db.found(x.key, x.at) } }
     fun syncForget() { lost = emptyList(); later { db.forget() } }
 
@@ -140,7 +150,7 @@ class Store(val home: File = HOME, private val scope: CoroutineScope) {
     fun backupTo(p: String) { backupFolder = p; flag("folder", p); if (p.isNotEmpty()) daily(true) }
     private var dailyDone = 0
     /** Today's copy. Written once when the app opens and again when it closes. */
-    private fun daily(again: Boolean = false) { val a = own; if (a.days.isEmpty() && a.txs.isEmpty() || dailyDone == today && !again) return; dailyDone = today; val name = "auto-${LocalDate.now()}.json"; scope.launch { try { withContext(disk) { val t = AppData.backup(a); fun put(d: File) { d.mkdirs(); val x = File(d, "tmp"); x.writeText(t); java.nio.file.Files.move(x.toPath(), File(d, name).toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING); d.listFiles { q -> Regex("auto-\\d{4}-\\d\\d-\\d\\d\\.json").matches(q.name) }.orEmpty().sortedByDescending { it.name }.drop(20).forEach { it.delete() } }; put(File(home, "backups")); if (backupFolder.isNotEmpty()) put(File(backupFolder)) }; saved++ } catch (x: Exception) { error = "The daily backup failed: ${x.message}" } } }
+    private fun daily(again: Boolean = false) { val a = own; if (a.days.isEmpty() && a.txs.isEmpty() || dailyDone == today && !again) return; dailyDone = today; val name = "auto-${clock()}.json"; scope.launch { try { withContext(disk) { val t = AppData.backup(a); fun put(d: File) { d.mkdirs(); val x = File(d, "tmp"); x.writeText(t); java.nio.file.Files.move(x.toPath(), File(d, name).toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING); d.listFiles { q -> Regex("auto-\\d{4}-\\d\\d-\\d\\d\\.json").matches(q.name) }.orEmpty().sortedByDescending { it.name }.drop(20).forEach { it.delete() } }; put(File(home, "backups")); if (backupFolder.isNotEmpty()) put(File(backupFolder)) }; saved++ } catch (x: Exception) { error = "The daily backup failed: ${x.message}" } } }
     fun write(f: File, text: String) { scope.launch { try { withContext(disk) { f.writeText("\uFEFF".takeIf { f.name.endsWith(".csv") }.orEmpty() + text) }; saved++ } catch (x: Exception) { error = "The file could not be written: ${x.message}" } } }
     fun saveBackup(f: File) = write(if (f.name.contains('.')) f else File(f.path + ".json"), AppData.backup(own))
     /** A backup only the password opens, here and on the phone. The password is not kept anywhere. */

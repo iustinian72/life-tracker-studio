@@ -8,19 +8,19 @@ import kotlin.math.*
  * What a series does next if nothing changes: the usual value for each weekday, plus how far off it is right now, fading day by day (an AR(1) on weekday-adjusted days).
  * Tomorrow uses the phone's own forecast where there is one, so both apps say the same.
  */
-class Ahead(v: DoubleArray, first: Int, val lo: Double = Double.NaN, val hi: Double = Double.NaN, private val next: Fc? = null) {
+class Ahead(v: DoubleArray, first: Int, val lo: Double = Double.NaN, val hi: Double = Double.NaN, private val next: Fc? = null, /** What a coming event usually does on that day. */ private val push: (Int) -> Double = { 0.0 }) {
     private val today = first + v.size - 1; private val week = DoubleArray(8) { Double.NaN }; private var phi = 0.0; private var sd = Double.NaN; private var off = 0.0; val ok: Boolean
     init { val r = (max(0, v.size - 84) until v.size).filter { v[it].ok }; val mean = if (r.isEmpty()) Double.NaN else r.sumOf { v[it] } / r.size
         for (w in 1..7) { val l = r.filter { Fmt.wd(first + it) == w }; week[w] = if (l.isEmpty()) mean else (l.sumOf { v[it] } + mean * 2) / (l.size + 2) }
         ok = r.size >= 14; if (ok) { val d = DoubleArray(v.size) { if (v[it].ok) v[it] - week[Fmt.wd(first + it)] else Double.NaN }; val p = r.filter { it > 0 && d[it - 1].ok }; val c = p.sumOf { d[it] * d[it - 1] }; val q = p.sumOf { d[it - 1] * d[it - 1] }; phi = if (q > 0) (c / q).coerceIn(0.0, .95) else 0.0
             val e = p.map { d[it] - phi * d[it - 1] }; sd = if (e.size > 5) sqrt(e.sumOf { it * it } / (e.size - 1)) else sqrt(r.sumOf { d[it] * d[it] } / r.size); val last = r.last(); off = d[last] * phi.pow(v.size - 1 - last) } }
     private fun cut(x: Double) = x.let { if (lo.ok) max(lo, it) else it }.let { if (hi.ok) min(hi, it) else it }
-    fun mean(d: Int): Double { val h = d - today; if (!ok || h < 1) return Double.NaN; if (h == 1 && next != null && next.value.ok) return next.value; return cut(week[Fmt.wd(d)] + off * phi.pow(h)) }
+    fun mean(d: Int): Double { val h = d - today; if (!ok || h < 1) return Double.NaN; if (h == 1 && next != null && next.value.ok) return next.value; return cut(week[Fmt.wd(d)] + off * phi.pow(h) + push(d)) }
     /** Half the width that holds the real value [z] standard deviations out. */
-    fun half(d: Int, z: Double): Double { val h = d - today; if (h == 1 && next != null && next.lo.ok) return (next.hi - next.lo) / 2 * z / 1.2816; return z * sd * if (phi < .001) 1.0 else sqrt((1 - phi.pow(2 * h)) / (1 - phi * phi)) }
+    fun half(d: Int, z: Double): Double { val h = d - today; if (h == 1 && next != null && next.lo.ok) return (next.hi - next.lo) / 2 * z / 1.2816; val w = z * sd * if (phi < .001) 1.0 else sqrt((1 - phi.pow(2 * h)) / (1 - phi * phi)); return if (next != null && next.lo.ok) max(w, (next.hi - next.lo) / 2 * z / 1.2816) else w }
     fun low(d: Int, z: Double = 1.2816) = cut(mean(d) - half(d, z))
         fun high(d: Int, z: Double = 1.2816) = cut(mean(d) + half(d, z)) }
-fun ahead(s: Series, sn: Snap): Ahead { val st = S.entries.firstOrNull { "S:${it.name}" == s.key }; return Ahead(s.v, s.first, if (s.lo >= 0 && (s.cat != null || s.key == "S:LIFE") && s.key != "S:BED") 0.0 else Double.NaN, when { st?.f == "0" || st == S.FOCUS -> 100.0; st?.f == "1" && st != S.COUNTER -> 10.0; st?.f == "yn" || s.key.startsWith("H:") -> 1.0; else -> Double.NaN }, st?.let { x -> if (x in sn.fc.series) runCatching { sn.fc[x] }.getOrNull() else null }) }
+fun ahead(s: Series, sn: Snap): Ahead { val st = S.entries.firstOrNull { "S:${it.name}" == s.key }; return Ahead(s.v, s.first, if (s.lo >= 0 && (s.cat != null || s.key == "S:LIFE") && s.key != "S:BED") 0.0 else Double.NaN, when { st?.f == "0" || st == S.FOCUS -> 100.0; st?.f == "1" && st != S.COUNTER -> 10.0; st?.f == "yn" || s.key.startsWith("H:") -> 1.0; else -> Double.NaN }, st?.let { x -> if (x in sn.fc.series) runCatching { sn.fc[x] }.getOrNull() else null }) { d -> st?.let { sn.fc.push(it, d) } ?: 0.0 } }
 
 /** One thing you can plan: how to read it from a day and how to make a day have it. */
 class Lever(val stat: S, val step: Double, val get: (DayLog) -> Double?, val set: (DayLog, Double) -> DayLog)
@@ -28,7 +28,7 @@ private fun h(m: Int?) = m?.let { it / 60.0 }
 private fun m(h: Double) = (h * 60).roundToInt().coerceIn(0, 1439)
 val LEVERS: Map<S, Lever> = listOf(
     Lever(S.WAKE, 1 / 12.0, { h(it.wake) }) { l, v -> l.copy(wake = Math.floorMod((v * 60).roundToInt(), 1440)) },
-    Lever(S.SLEEP, 1 / 12.0, { l -> if (l.bed != null && l.wake != null) Math.floorMod(l.wake!! - l.bed!!, 1440) / 60.0 else null }) { l, v -> val w = l.wake ?: 420; l.copy(wake = w, bed = Math.floorMod(w - (v * 60).roundToInt(), 1440)) },
+    Lever(S.SLEEP, 1 / 12.0, { l -> if (l.bed != null && l.wake != null) Math.floorMod(l.wake!! - l.bed!!, 1440) / 60.0 /* the coming nights, not a certain date */ else null }) { l, v -> val w = l.wake ?: 420; l.copy(wake = w, bed = Math.floorMod(w - (v * 60).roundToInt(), 1440)) },
     Lever(S.BED, 1 / 12.0, { l -> h(l.bed)?.let { if (it < 12) it + 24 else it } }) { l, v -> l.copy(bed = Math.floorMod((v * 60).roundToInt(), 1440)) },
     Lever(S.STEPS, 100.0, { it.steps }) { l, v -> l.copy(steps = v) }, Lever(S.EXER, 1 / 12.0, { h(it.workoutMin) }) { l, v -> l.copy(workoutMin = m(v), workout = v > 0) }, Lever(S.WEIGHT, .1, { it.weight }) { l, v -> l.copy(weight = v) },
     Lever(S.KCAL, 10.0, { it.kcal }) { l, v -> l.copy(kcal = v) }, Lever(S.CARBS, 1.0, { it.carbs }) { l, v -> l.copy(carbs = v) }, Lever(S.FATS, 1.0, { it.fats }) { l, v -> l.copy(fats = v) }, Lever(S.PROTEIN, 1.0, { it.protein }) { l, v -> l.copy(protein = v) }, Lever(S.WATER, 50.0, { it.water }) { l, v -> l.copy(water = v) },

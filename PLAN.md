@@ -170,3 +170,14 @@ After changing a library: `gradle createDistributable`, then `python tools/licen
 `Store.renew` waits (`jump`) when more than 60 days passed since the last use. `bringIn(ask = true)` shows a `Coming` first. `newer` compares versions; the third number only stands for repairs, so data may go back from 3.4.2 to 3.4.0 but not from 3.5 to 3.4. The installer writes a file `quit` into the data folder, and `Only.asked` makes the app save and leave. `Stage.render` throws when a page breaks, so every test that draws notices it. `gradle test -Pplace=ar-SA-u-nu-arab` runs everything as if Windows spoke another language.
 
 Java finds its own files through Windows' old letter table, so the app did not start from `C:\Users\Ștefan`. `tools/letters.py` adds `activeCodePage` UTF-8 to the manifest of the program and `-Dsun.jnu.encoding=UTF-8` to its settings; `release.py` runs it and installs into a folder with such letters to prove it. Without it, only English and most western letters work.
+
+## 16. New in 4.0
+Together with Android 1.17. New files: `LabRoom.kt` (the laboratory and the opening of an answer), `Ask.kt` (questions to your own days, and which of two things comes first), `PetRoom.kt` (Tsar and Jenica: `Pup` is their life in steps of time, `Ledges` the card edges they can stand on, `PetLayer` what is drawn), `Guide.kt` (every feature with a button; a new one is finished when it stands there). The pet layer must never listen to the mouse as a whole: whatever lies on top keeps every click from the page. The pointer is watched in `Shell.kt`.
+
+Logging happens only on the Log page. `Desk.logTo` opens it at a card, `Desk.typed` puts words into its line, `entries` in `Command.kt` turns words into data. The table (`Page.SHEET`) is a second view of the same page and not in the side bar (`ROOMS`).
+
+For the Microsoft Store: `tools/store.py` makes the package with the packaging service of Windows itself (`tools/store/Pack.cs`), registers it for a moment, runs the self-test as a Store app and removes it. `Windows.store` is true there; the data is then in the user folder (`moveIn` in `Store.kt`).
+
+Forecasts: `Forecast.kt` measures its misses for each of the next seven days separately (`wide`), takes the range from them (`reachOf`), and counts how often real values landed inside the range they had been given before (`hit` of `tried`). `push` adds what a coming event's kind did before, reduced by its noise. Studio's own `Ahead` uses both, so the two apps agree.
+
+`PetOut.kt` is the pet on the taskbar: two small windows without focus, one as large as he is and one for his words. It is only there while the main window is closed or minimised, and it hides while something fills the screen (`Watch.busy`).

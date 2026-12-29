@@ -1,12 +1,12 @@
 # Privacy policy of Life Tracker Studio
 
-Last changed: 28 December 2026, for version 3.4.
+Last changed: 29 December 2026, for version 4.0.
 
 Life Tracker Studio is a free personal project. It has no account, no ads, no analytics and no server. Whatever you log stays on your PC.
 
 ## What the app keeps, and where
 
-Everything is in one folder of your Windows account, `%APPDATA%\Life Tracker Studio`. Settings, This app, has a button that opens it.
+Everything is in one folder of your Windows account, `%APPDATA%\Life Tracker Studio`. The version from the Microsoft Store uses `Life Tracker Studio` in your user folder instead, because Windows would delete the other place together with the app. Settings, This app, has a button that opens it.
 
 - **Your data** is in `studio.db`. It is not encrypted, so anyone who can use your Windows account can read it.
 - **Backups** are in `backups`: one a day, and one before every import, reset and first sync. The newest 20 of each kind are kept. If you choose a second folder, a copy goes there too.
