@@ -28,7 +28,7 @@ There is also a portable `.zip` that needs no installation. **To update,** insta
 
 | Studio | Works with Android |
 |---|---|
-| 4.2, Mac 1.0 | 1.19 |
+| 5.0, Mac 1.0 | 2.0 |
 | 4.1 | 1.18 |
 | 4.0 | 1.17 |
 | 3.2 to 3.4 | 1.16 |
@@ -36,7 +36,7 @@ There is also a portable `.zip` that needs no installation. **To update,** insta
 
 ### On a Mac
 
-The first Mac version is **1.0**. It does everything the Windows version 4.1 does, with ⌘ instead of Ctrl. It needs macOS 12 or newer.
+The first Mac version is **1.0**. It does everything the Windows version 5.0 does, with ⌘ instead of Ctrl. It needs macOS 12 or newer.
 
 1. Look at the Apple menu, *About This Mac*. If it names an Apple chip (M1 or newer), take the `apple` file, otherwise the `intel` one. Both are under [Releases](https://github.com/iustinian72/life-tracker-studio/releases).
 2. Open the `.dmg` and drag Life Tracker Studio to Applications.
@@ -92,12 +92,12 @@ Your rocket starts bare and gains a visible part with every stage, 16 mission pa
 | **By the clock** | A small panel for mood, water, habits and purchases, and an evening question |
 | **Your year in pictures** | Any year or month as a story you can save |
 | **Finishing a day** | Every category lights up a note higher, runs into your score, and you see what was special about the day |
-| **Profile and friends** | A level from your own days, a shelf for your best medals, your scores as a web. Friends swap a short code in any messenger: no account, no messages |
+| **Profile and friends** | In the corner of every page. Over 130 pictures, frames, backgrounds, titles, three numbers of your choice, a shelf for medals, and eleven cards to share as a picture. Friends swap a short code in any messenger: no account, no messages |
 | **Panels for the desktop** | Nine small ones: score, habits, money, focus, water, the next event, a sticky note, the day and your streak |
 | **Lock in** | A black, sharp look, and a screen with nothing but the clock and your one thing |
-| **Moonshot** | One personal focus for 30 to 90 days, flown to the Moon: engines that carry you, a tree of ten stages, a log of every change and what came after, and its own journal |
+| **Moonshot** | One personal focus, flown to the space station (2 to 3 weeks), the Moon (1 to 3 months) or Mars (4 to 6 months). 18 missions, each with its own tree of stages and ready-made objectives, a log of every change and what came after, and its own journal |
 | **Icarus** | The alerts: they say something before you fly too close to the sun |
-| **Levels** | Eleven tiers, a level for every category, weekly quests, and all formulas written out with your own numbers in them |
+| **Levels** | 24 tiers, a level for every category, weekly quests, and all formulas written out with your own numbers in them |
 | **Goals** | A line you pull through your last 90 days, which tells at once how often you would have met it |
 | **Workouts** | 114 sports in ten groups, with how often you did each |
 | **Confirm** | Changes to goals, limits, budgets and lists wait until you say yes |
