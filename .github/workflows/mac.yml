@@ -3,7 +3,7 @@ name: Mac
 
 on:
   push:
-    branches: [mac]
+    branches: [mac-build]
   workflow_dispatch:
 
 permissions:
@@ -19,7 +19,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: macos-latest, chip: apple }
+          - { os: macos-15, chip: apple }
+          - { os: macos-14, chip: apple-14 }
           - { os: macos-15-intel, chip: intel }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
