@@ -62,6 +62,18 @@ Nothing is stored and nothing is hidden: the same days always give the same leve
 
 Weekly quests bring 35 to 60 points each, experiments 80, and achievements 20 to 200.
 
+## How a Moonshot counts
+
+**Altitude = 50% engines + 30% stages + 20% good burns.**
+
+- **Engines** are the numbers you chose. Each counts how far it came from your usual value before the start (30 days) to your target, measured over the last ten days.
+- **Stages** are ideas you held on enough days. For a flight of 45 days, five of them count as all.
+- **A good burn** is a day on which at least half of your engines reached their line. The line starts where you were and moves to the target over the first two thirds, so it never asks for everything at once.
+
+Your rocket starts bare and gains a visible part with every stage, 16 mission patches mark what you reached, a flight report sums up every week, and you can refit names, targets and the length on the way. You can add stages of your own.
+
+40% is an orbit around the Earth, 65% one around the Moon, and 85% lands on it. For every change you write down, the app compares the ten days before with the days since. That shows what came after, not what caused it. To find out what causes something, use the laboratory.
+
 ## What it does
 
 <img src="docs/timeline.png" alt="The timeline with tracks for Life Score, sleep, steps, study, mood and more, and a forecast">
@@ -82,6 +94,9 @@ Weekly quests bring 35 to 60 points each, experiments 80, and achievements 20 to
 | **Finishing a day** | Every category lights up a note higher, runs into your score, and you see what was special about the day |
 | **Profile and friends** | A level from your own days, a shelf for your best medals, your scores as a web. Friends swap a short code in any messenger: no account, no messages |
 | **Panels for the desktop** | Nine small ones: score, habits, money, focus, water, the next event, a sticky note, the day and your streak |
+| **Lock in** | A black, sharp look, and a screen with nothing but the clock and your one thing |
+| **Moonshot** | One personal focus for 30 to 90 days, flown to the Moon: engines that carry you, a tree of ten stages, a log of every change and what came after, and its own journal |
+| **Icarus** | The alerts: they say something before you fly too close to the sun |
 | **Levels** | Eleven tiers, a level for every category, weekly quests, and all formulas written out with your own numbers in them |
 | **Goals** | A line you pull through your last 90 days, which tells at once how often you would have met it |
 | **Workouts** | 114 sports in ten groups, with how often you did each |

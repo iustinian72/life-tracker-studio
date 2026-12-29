@@ -19,13 +19,13 @@ data class Theme(
     /** Health, nutrition, productivity, mood, screen, habits, finances. */ val cats: List<Color>,
     /** Not scored, then far from goal to beyond goal. */ val levels: List<Color> = SCALE,
     val backdrop: Backdrop = Backdrop.PLAIN, val picture: String = "", val font: String = "Segoe UI", val signs: String = "Bahnschrift", val text: Float = 1f, val dense: Float = 1f, val corner: Float = 6f,
-    val trace: Trace = Trace.LINE, val stroke: Float = 1.6f, val glow: Float = 0f, val fog: Float = .5f, val motion: Float = 1f, /** Where the accent runs to on buttons and other bright things. */ val accent2: Color = accent,
+    val trace: Trace = Trace.LINE, val stroke: Float = 1.6f, val glow: Float = 0f, val fog: Float = .5f, val motion: Float = 1f, /** Where the accent runs to on buttons and other bright things. */ val accent2: Color = accent, /** Serious: no play, no pets and no sparks unless somebody asked for them. */ val stern: Boolean = false,
 ) {
     /** Round themes float their panels, colour their buttons and draw curves. The square ones stay flat and calm. */ val soft get() = corner >= 14f
     val shine: Brush get() = Brush.linearGradient(listOf(accent, accent2))
     /** Letters on [shine]. */ val onShine: Color get() { val c = lerp(accent, accent2, .5f); return if (contrast(c, Color.White) >= 4.2f) Color.White else if (dark) lerp(bg, Color.Black, .3f) else ink }
     fun cat(c: Cat?) = if (c == null) ink else cats[c.ordinal]
-    fun json() = JSONObject().put("name", name).put("dark", dark).put("backdrop", backdrop.name).put("picture", picture).put("font", font).put("signs", signs).put("trace", trace.name).apply {
+    fun json() = JSONObject().put("name", name).put("dark", dark).put("backdrop", backdrop.name).put("picture", picture).put("font", font).put("signs", signs).put("trace", trace.name).put("stern", stern).apply {
         colours().forEach { (k, v) -> put(k, v.hex()) }; put("cats", JSONArray(cats.map { it.hex() })); put("levels", JSONArray(levels.map { it.hex() })); sizes().forEach { (k, v) -> put(k, v.toDouble()) } }
     fun colours() = mapOf("bg" to bg, "bg2" to bg2, "panel" to panel, "sunk" to sunk, "ink" to ink, "dim" to dim, "line" to line, "accent" to accent, "accent2" to accent2)
     fun sizes() = mapOf("text" to text, "dense" to dense, "corner" to corner, "stroke" to stroke, "glow" to glow, "fog" to fog, "motion" to motion)
@@ -35,7 +35,7 @@ data class Theme(
             fun f(k: String, lo: Float, hi: Float) = o.getDouble(k).toFloat().coerceIn(lo, hi)
             fun l(k: String, n: Int) = o.getJSONArray(k).let { a -> List(n) { a.getString(it).colour() } }
             return Theme(o.getString("name").take(60), o.getBoolean("dark"), c("bg"), c("bg2"), c("panel"), c("sunk"), c("ink"), c("dim"), c("line"), c("accent"), l("cats", Cat.entries.size), l("levels", 7), Backdrop.valueOf(o.getString("backdrop")), o.optString("picture"),
-                o.getString("font"), o.getString("signs"), f("text", .8f, 1.6f), f("dense", .7f, 1.5f), f("corner", 0f, 24f), Trace.valueOf(o.getString("trace")), f("stroke", .5f, 5f), f("glow", 0f, 1f), f("fog", 0f, 1f), f("motion", 0f, 1f), if (o.has("accent2")) c("accent2") else c("accent")) }
+                o.getString("font"), o.getString("signs"), f("text", .8f, 1.6f), f("dense", .7f, 1.5f), f("corner", 0f, 24f), Trace.valueOf(o.getString("trace")), f("stroke", .5f, 5f), f("glow", 0f, 1f), f("fog", 0f, 1f), f("motion", 0f, 1f), if (o.has("accent2")) c("accent2") else c("accent"), o.optBoolean("stern")) }
     }
 }
 fun Color.hex() = "#%08X".format(toArgb())
@@ -58,7 +58,10 @@ fun Theme.words(c: Color): Color { if (contrast(c, panel) >= 4.5f) return c; for
 /** The font itself where this Windows has it. "Segoe UI Variable" came with Windows 11; before that it was plain "Segoe UI". */
 fun haveFont(n: String, there: (String) -> Boolean = { f -> org.jetbrains.skia.FontMgr.default.matchFamily(f).use { it.count() > 0 } }): String = if (runCatching { there(n) }.getOrDefault(false)) n else if (!Host.mac) "Segoe UI" else when { "Mono" in n || n == "Consolas" -> "Menlo"; n == "Bahnschrift" || "Display" in n -> "Avenir Next"; else -> "Helvetica Neue" }
 fun Theme.lively(to: Color) = copy(accent2 = to, backdrop = Backdrop.AURORA, corner = 22f, glow = .6f, stroke = 2.2f, trace = Trace.AREA, font = "Segoe UI Variable Text", signs = "Segoe UI Variable Display")
+/** Quiet, cold steps of the seven hues, for a page where the numbers should speak. */
+val COLD = cols(0xFF8D93C8, 0xFF5FA98A, 0xFF5E8FD6, 0xFFC77F93, 0xFFB08A5B, 0xFFA986B8, 0xFF5AA0AE)
 val PRESETS = listOf(
+    t("Lock in", true, 0xFF060708, 0xFF060708, 0xFF0D0F12, 0xFF15181C, 0xFFF4F6F8, 0xFF9098A1, 0xFF22262C, 0xFF3D6BFF, COLD).copy(font = "Segoe UI Variable Text", signs = "Bahnschrift", corner = 8f, stroke = 1.8f, stern = true),
     t("Afterglow", true, 0xFF0E0B1F, 0xFF1B1238, 0xFF1D1940, 0xFF120F2A, 0xFFF6F3FF, 0xFFB3ABD6, 0xFF352E62, 0xFFFF6B7A, BRIGHT).lively(Color(0xFFFFA94D)),
     t("Lagoon", true, 0xFF061A22, 0xFF0A2A33, 0xFF0E2C38, 0xFF08202A, 0xFFEAFBFF, 0xFF9CC3CC, 0xFF1E4A58, 0xFF35E0C2, BRIGHT).lively(Color(0xFF4DA3FF)),
     t("Ember", true, 0xFF1A0C11, 0xFF2C1118, 0xFF2B161C, 0xFF180A0F, 0xFFFFF2EC, 0xFFD3ACA6, 0xFF56303A, 0xFFFF9A3D, BRIGHT).lively(Color(0xFFFF4D6D)),
