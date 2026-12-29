@@ -56,7 +56,7 @@ Nothing is stored and nothing is hidden: the same days always give the same leve
 | **Bonus** | 1 + 0.5 · (1 − e<sup>−(days − 1) / 30</sup>) | Days in a row add up to half as much again |
 | **A level** | begins at 50 · (level − 1)<sup>1.8</sup> | Each one is a little longer than the one before |
 | **A skill** | Σ 10 · (score / 100)<sup>1.5</sup> | Every category adds up its own days |
-| **Form** | form + 0.125 · (score − form) | Recent days weigh more |
+| **Form** | form + (score − form) / 8 | Recent days weigh more |
 | **Steadiness** | 100 · e<sup>−3 · spread / average</sup> | How little your days jump about |
 | **Balance** | 100 · geometric mean / average | Drops when one category is left behind |
 
