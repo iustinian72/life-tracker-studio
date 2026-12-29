@@ -77,7 +77,7 @@ fun Lane.shape(s: Series, t: Theme) = trace ?: if (s.trace == Trace.LINE) t.trac
             when (ev.type) {
                 PointerEventType.Scroll -> { val s = c.scrollDelta; val k = ev.keyboardModifiers; val y = s.y
                     if (k.isShiftPressed || abs(s.x) > abs(y)) desk.look(w.pan((if (abs(s.x) > abs(y)) s.x else y) * w.days * .06))
-                    else if (desk.wheel == Wheel.SIDE && !k.isCtrlPressed) desk.look(w.pan(y * w.days * .06)) else if ((desk.wheel == Wheel.TRACKS) == k.isCtrlPressed) desk.zoomBy(1.18.pow(y.toDouble()), d, smooth = abs(y) >= 1)
+                    else if (desk.wheel == Wheel.SIDE && !k.cmd) desk.look(w.pan(y * w.days * .06)) else if ((desk.wheel == Wheel.TRACKS) == k.cmd) desk.zoomBy(1.18.pow(y.toDouble()), d, smooth = abs(y) >= 1)
                     else scroll?.dispatchRawDelta(y * 48.dp.toPx()); c.consume() }
                 PointerEventType.Press -> if (ev.buttons.isPrimaryPressed && select && !space.value) { from = d
                         if (ev.keyboardModifiers.isShiftPressed && desk.pick != null) { val p = desk.pick!!; desk.pick = min(p.first, day)..max(p.last, day) }
