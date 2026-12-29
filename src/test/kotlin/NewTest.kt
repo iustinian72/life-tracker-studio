@@ -31,3 +31,7 @@ class SceneryTest {
     @Test fun everyTierHasItsStone() = Rig(look = "Afterglow", w = 1500, h = 1000).use { r -> r.desk.page = Page.PROFILE; r.st.fx(Fx.entries.toSet()); r.draw(8); r.wheel(700f, 600f, 40f); r.draw(6); r.at(700f, 500f, PointerEventType.Move, PointerButtons()); r.draw(4) }
     @Test fun loggingSparks() = Rig(look = "Afterglow").use { r -> r.st.fx(setOf(Fx.LOGGED)); r.desk.page = Page.TODAY; r.draw(3); r.at(500f, 400f, PointerEventType.Move, PointerButtons()); r.draw(2); r.st.setDay(r.st.today) { it.copy(note = it.note.ifBlank { "x" }, habits = if (it.note.isBlank()) it.habits else it.habits.let { h -> (0..19).first { s -> s !in h }.let { s -> h + s } }) }; r.draw(3); assertTrue(r.desk.motes.l.isNotEmpty()) }
 }
+class WarTest {
+    @Test fun thePageShowsPlansAndEnds() = Rig(look = "Afterglow", w = 1500, h = 1000).use { r -> r.desk.page = Page.MOONSHOT; r.draw(8); val c = assertNotNull(r.st.data.conquest()); val g = Campaign(r.st.snap!!, c); val q = g.atWork.first(); r.st.edit { it.tick(c.id, q.idea.id, r.st.today) }; r.settle(); r.draw(4); r.st.edit { it.put(c.copy(over = r.st.today)) }; r.settle(); r.draw(6); assertNull(r.st.data.conquest()); r.st.edit { it.dropConquest(c.id) }; r.settle(); r.draw(6) }
+    @Test fun itFitsASmallWindow() = Rig(look = "Paper", w = 900, h = 700).use { r -> r.desk.page = Page.MOONSHOT; r.draw(6); r.wheel(500f, 400f, 60f); r.desk.page = Page.LOG; r.draw(4); r.desk.page = Page.JOURNAL; r.draw(4) }
+}
