@@ -15,6 +15,7 @@ Together with Android 1.19, and for the first time on the Mac.
 - Changes to goals, limits, weights, budgets and lists wait for Confirm, one or many. Cancel puts everything back, and Ctrl + S confirms.
 - Ten new effects, each with its own switch: ribbons of light, pages that glide, sparks when you log, a tide as high as your score, comets, light of the hour and more.
 - Search ignores accents, and goals explain themselves in plain words.
+- A change you make right after a sync is now always listed under Changed on both, when the phone changed the same thing.
 
 ## 4.1.0
 Together with Android 1.18.
