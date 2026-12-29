@@ -69,6 +69,7 @@ class ShotTest {
         board("wide-3", 1916, 986, 1, st, desk, listOf("awards" to go(Page.AWARDS), "award" to go(Page.AWARDS) { desk.feat = FEATS.first { it.name == "Week One, Done" } }), 1f, 1500)
         board("wide-4", 1916, 986, 2, st, desk, listOf("timeline" to go(Page.TIMELINE) { desk.pick = st.today - 1..st.today - 1 }, "sheet" to go(Page.SHEET), "money" to go(Page.MONEY), "habits" to go(Page.HABITS)), .62f, 1500) }
     /** The big pictures of Money, Journal and Awards. */
+    @Test fun oneSentence() { if (!wanted("sentence")) return; val (st, desk) = sample(); st.pick(PRESETS[0]); board("sentence", 1500, 950, 2, st, desk, listOf("typed" to { desk.page = Page.LOG; desk.logDay = st.today; desk.typed = "slept 7, 9k steps, 35 lunch and coffee, gym an hour, mood 7, blue sky" }, "habits" to { desk.page = Page.HABITS }), .8f, 2200) }
     @Test fun pictures() { if (!wanted("pictures")) return; val (st, desk) = sample(); val r = java.util.Random(4); st.edit { a -> a.copy(days = a.days.mapValues { (d, l) -> if (r.nextInt(6) == 0) l.copy(note = "A page about day $d. #friends") else l }) }; Thread.sleep(900); fun go(p: Page, f: () -> Unit = {}): () -> Unit = { desk.page = p; desk.pick = null; f() }
         board("pictures", 1440, 900, 2, st, desk, listOf("money" to go(Page.MONEY), "journal" to go(Page.JOURNAL) { desk.pick = st.today - 9..st.today - 9 }, "awards" to go(Page.AWARDS), "calm" to { st.pick(PRESETS.first { it.name == "Paper" }); desk.page = Page.AWARDS }), .8f, 1500) }
     /** Every kind of story, and the pages with charts. */

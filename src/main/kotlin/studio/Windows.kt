@@ -4,7 +4,7 @@ import java.io.*
 import java.nio.channels.FileLock
 import java.util.concurrent.TimeUnit
 
-const val VERSION = "5.0.0"
+const val VERSION = "5.1.0"
 /** What only Windows knows. */
 object Windows {
     /** The installed program, or null while it runs from the build. */
