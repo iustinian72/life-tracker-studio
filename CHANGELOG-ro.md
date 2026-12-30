@@ -1,5 +1,18 @@
 # Noutăți
 
+## 5.4.0
+Împreună cu Android 2.4.
+- Fiecare copac de focusuri are forma lui: un drum lung, o pânză, niște scări, un seif cu trei lacăte, patru insule fără pod. Un zbor deja pornit păstrează ce a terminat.
+- Trei misiuni noi: Supernovă (fă ceva al tău), Semnal clar (pune ordine în viața ta digitală) și În afara rutei (fă lucruri pe care nu le-ai făcut niciodată). Acum sunt 21.
+- Se vede ce pe ce închide: fiecare cale stă pe o zonă colorată, cu un SAU roșu între ele. Plusul arată ramurile care țin împreună, iar 1/2 spune că ajunge una din două.
+- Mai puțină muncă după fiecare modificare, așa că jurnalele mari se mișcă mai ușor.
+
+## 5.3.0
+Împreună cu Android 2.3.
+- Moneda ta: 36 din care să alegi, în Setări, Aplicația. Apare peste tot, și pe telefon. Sumele deja notate își păstrează cifrele, nimic nu se convertește.
+- Extrasele de cont, propoziția pentru o zi și rândurile scurte ca 12 € prânz sunt înțelese în moneda aleasă.
+- Antrenamentele adăugate pe telefon și pe PC înainte să se întâlnească rămân amândouă. Până acum rămânea doar lista mai nouă.
+
 ## 5.2.2
 Împreună cu Android 2.2.2.
 - Conectare cu Google: o copie de rezervă în propriul tău Google Drive în fiecare zi în care folosești aplicația, fără alt program. În Setări, Date. Te conectezi la Google în browserul tău, iar aplicația vede doar copia pe care o face acolo, nimic altceva din Drive.

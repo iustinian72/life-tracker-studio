@@ -52,10 +52,10 @@ suspend fun PointerInputScope.roam(can: (Offset) -> Boolean, go: (Offset, Offset
 
 private const val UX = 84f; private const val UY = 142f; private const val PW = 158f; private const val PH = 62f; private const val PAD = 26f
 /** The ground each side of a choice stands on, one unit to a dp. Whatever lies outside belongs to everybody. */
-private fun grounds(l: List<Focal>, lo: Float): Map<String, Path> { val by = l.associateBy { it.id }; fun x(q: Focal) = PAD + (q.x.toFloat() - lo) * UX
+private fun grounds(l: List<Focal>, lo: Float): Map<String, Path> { val by = l.associateBy { it.id }; val ties = lines(l); fun x(q: Focal) = PAD + (q.x.toFloat() - lo) * UX
     fun y(q: Focal) = PAD + q.y.toFloat() * UY
-    return territories(l).filter { it.value.size > 1 }.mapValues { (_, ids) -> var p = Path(); fun add(a: Float, b: Float, c: Float, d: Float) { val n = Path().apply { addRoundRect(RoundRect(a, b, c, d, CornerRadius(22f))) }; p = Path.combine(PathOperation.Union, p, n) }
-        for (id in ids) { val q = by.getValue(id); add(x(q) - 14, y(q) - 10, x(q) + PW + 14, y(q) + 34 + PH + 12); for (b in q.all + q.any) if (b in ids) { val f = by.getValue(b); add(x(f) - 14, y(f) + 20, x(f) + PW + 14, y(q) - 12); add(min(x(f), x(q)) - 14, y(q) - 46, max(x(f), x(q)) + PW + 14, y(q) + 30) } }; p } }
+    return territories(l).filter { it.value.size > 1 }.mapValues { (_, ids) -> var p = Path(); fun add(a: Float, b: Float, c: Float, d: Float) { val n = Path().apply { addRoundRect(RoundRect(a, b, c, d, CornerRadius(16f))) }; p = Path.combine(PathOperation.Union, p, n) }
+        for (id in ids) { val q = by.getValue(id); add(x(q) - 5, y(q) - 10, x(q) + PW + 5, y(q) + 34 + PH + 12); for (b in ties.getValue(id).let { it.first + it.second }) if (b in ids) { val f = by.getValue(b); add(x(f) - 5, y(f) + 20, x(f) + PW + 5, y(q) - 12); add(min(x(f), x(q)) - 5, y(q) - 38, max(x(f), x(q)) + PW + 5, y(q) + 30) } }; p } }
 /** What a knot says: + all of them are needed, 1/2 one of two is enough. */ private fun knot(q: Focal, all: Int, some: Int) = (if (all > 1 || all > 0 && some > 0) "+" else "") + (if (some > 0) "${q.many}/${q.any.size}" else "")
 
 /** The tree. Dragging moves it, two fingers or the buttons zoom, and a tap picks a focus. [way] lights a route. */

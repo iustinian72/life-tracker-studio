@@ -111,6 +111,7 @@ After that, both keep each other up to date whenever they're on the same Wi-Fi. 
 
 | Studio | Android |
 |---|---|
+| 5.3 | 2.3 |
 | 5.2 | 2.2 |
 | 5.1 | 2.1 |
 | 5.0 | 2.0 |

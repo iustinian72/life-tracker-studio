@@ -27,6 +27,7 @@
 ## Money
 
 - **Money:** First in line: what you can still spend today, budgets, bills, pots, a bank statement import (CSV), ring charts and "Can I afford it?".
+- **Your currency:** 36 to choose from, the same on phone and PC. Nothing is converted.
 
 ## Focus and play
 

@@ -1,5 +1,18 @@
 # Changelog
 
+## 5.4.0
+Together with Android 2.4.
+- Every focus tree has a shape of its own: a long road, a web, stairs, a vault with three locks, four islands without a bridge. A flight that is already on its way keeps what it finished.
+- Three new missions: Supernova (make something of your own), Clear Signal (tidy your digital life) and Off Course (do things you've never done). That makes 21.
+- You can see what shuts out what: each path stands on a coloured area, with a red OR between them. A plus shows branches that belong together, and 1/2 says that one of two is enough.
+- Less work after every edit, so large logs feel lighter.
+
+## 5.3.0
+Together with Android 2.3.
+- Your own currency: 36 to choose from, under Settings, This app. It shows everywhere, also on your phone. Sums you already logged keep their numbers, nothing is converted.
+- Bank statements, the sentence for a day and quick lines like €12 lunch are understood in it.
+- Workouts added on the phone and on the PC before they met both stay. Until now only the newer list did.
+
 ## 5.2.2
 Together with Android 2.2.2.
 - Connect with Google: a backup in your own Google Drive every day you use the app, without any extra program. Under Settings, Data. You sign in with Google in your browser, and the app can only see the backup file it makes there, nothing else in your Drive.
