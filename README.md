@@ -162,6 +162,10 @@ A borzoi who quotes studies, and a cat who tells hard truths. They walk over you
 
 <p align="center"><img src="docs/pets.png" width="80%" alt="Tsar, a black and white borzoi, and Jenica, a white and orange cat, in several poses"></p>
 
+### Keep a backup in your Google Drive
+
+Connect once under *Settings, Data*, and a copy goes to your own Drive every day you use the app. You sign in with Google in your browser. The app sees only the backup it makes there, nothing else in your Drive, and you can lock the copy with a password.
+
 **That's not all of it:** [every feature, in one list](docs/features.md).
 
 ## Privacy

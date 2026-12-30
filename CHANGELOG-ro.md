@@ -1,5 +1,11 @@
 # Noutăți
 
+## 5.2.2
+Împreună cu Android 2.2.2.
+- Conectare cu Google: o copie de rezervă în propriul tău Google Drive în fiecare zi în care folosești aplicația, fără alt program. În Setări, Date. Te conectezi la Google în browserul tău, iar aplicația vede doar copia pe care o face acolo, nimic altceva din Drive.
+- Dacă vrei, o parolă pe copie, ca nici Google să n-o poată citi.
+- Pe un PC nou te conectezi o dată și aduci copia înapoi.
+
 ## 5.2.1
 Împreună cu Android 2.2.2.
 - Bifele făcute pe telefon și pe PC înainte să se întâlnească rămân toate. Până acum rămânea doar cea mai nouă, la zilele unui focus și la zilele lăsate afară dintr-un experiment.
