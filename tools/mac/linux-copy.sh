@@ -27,18 +27,19 @@ old=$(basename "$lib"/skiko-awt-runtime-macos-x64-*.jar); s=$(sed -E 's/.*x64-([
 get "$lib/$new" "https://repo1.maven.org/maven2/org/jetbrains/skiko/skiko-awt-runtime-macos-arm64/$s/$new"
 echo "$(curl -fsSL "https://repo1.maven.org/maven2/org/jetbrains/skiko/skiko-awt-runtime-macos-arm64/$s/$new.sha1" | cut -c1-40)  $lib/$new" | sha1sum -c
 grep -qF "$old" "$lib/Life Tracker Studio.cfg"; sed -i "s|$old|$new|" "$lib/Life Tracker Studio.cfg"; rm "$lib/$old" "$lib"/libskiko-macos-x64*
-unzip -o -q "$lib/$new" 'libskiko*' -d "$lib"; ls -l "$lib" | grep -i skiko; cat "$lib/Life Tracker Studio.cfg"
+unzip -o -q "$lib/$new" 'libskiko-macos-arm64*' -d "$lib"; ls -l "$lib" | grep -i skiko; grep java-options "$lib/Life Tracker Studio.cfg"
 chmod -R u+rwX,go+rX "$app"; chmod 755 "$exe" "$run/Home/lib/jspawnhelper"
 
 # signed without an account: an Apple chip starts nothing unsigned
 r=apple-codesign-0.29.0-x86_64-unknown-linux-musl.tar.gz; b=https://github.com/indygreg/apple-platform-rs/releases/download/apple-codesign/0.29.0
 (cd work && get $r "$b/$r" && get $r.sha256 "$b/$r.sha256" && echo "$(cut -c1-64 $r.sha256)  $r" | sha256sum -c && tar xf $r); sign=$(find work -name rcodesign -type f)
 find "$app" -type f -print0 | xargs -0 file | grep 'Mach-O' | sed 's/: *Mach-O.*//' | grep -vF "$exe" | while read -r f; do "$sign" sign "$f" >/dev/null 2>work/s.txt || { cat work/s.txt; exit 1; }; done
-"$sign" sign "$app" 2>&1 | tail -30
-echo "== signature"; "$sign" print-signature-info "$exe" | head -60; "$sign" verify "$exe" || true
+"$sign" sign "$app" 2>&1 | tail -4
+echo "== signature"; "$sign" print-signature-info "$exe" | grep -E "flags:|identifier|slot:|runtime_version"; echo "== what it may do"; "$sign" extract entitlements "$exe" || "$sign" extract --help
+echo "== its libraries and the Java inside"; for f in "$lib/libskiko-macos-arm64.dylib" "$run/Home/lib/server/libjvm.dylib" "$run/MacOS/libjli.dylib"; do "$sign" print-signature-info "$f" | grep -E "flags:|identifier"; done; find "$app" -path "*_CodeSignature*" -type f
 
 echo "== every program and library"
-find "$app" -type f -print0 | xargs -0 file | grep 'Mach-O' | sed "s|$app/||" > out/parts.txt; cat out/parts.txt; if grep -v arm64 out/parts.txt; then echo "AN INTEL PART IS LEFT"; exit 1; fi
+find "$app" -type f -print0 | xargs -0 file | grep 'Mach-O' | sed "s|$app/||" > out/parts.txt; if grep -v arm64 out/parts.txt; then echo "AN INTEL PART IS LEFT"; exit 1; fi
 echo "$(wc -l < out/parts.txt) parts, all for Apple chips"; test "$(wc -l < out/parts.txt)" -gt 20
 echo "== every jar the app asks for is there"; grep -o 'APPDIR/[^ ]*\.jar' "$lib/Life Tracker Studio.cfg" | cut -c8- | while read -r j; do test -f "$lib/$j" || { echo "MISSING $j"; exit 1; }; done; echo yes
 echo "== Apple-chip libraries in the jars"; for j in jna-5 sqlite skiko-awt-runtime; do unzip -l "$lib/$j"*.jar | grep -iE '(aarch64|arm64)' | grep -iE 'darwin|mac' ; done
