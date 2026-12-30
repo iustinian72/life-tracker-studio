@@ -15,7 +15,7 @@
 <img src="https://img.shields.io/badge/languages-English%20%7C%20Rom%C3%A2n%C4%83-555" alt="English and Romanian">
 </p>
 
-<p align="center"><img src="docs/today.png" alt="The Today page: a year as a wheel of days, a story card, today's conclusion as a dot chart, and the seven categories"></p>
+<p align="center"><img src="docs/today.png" alt="The Today page: your ship, how far it is to the Moon, and what the day asks for"></p>
 
 <p align="center">
 <a href="#install">Install</a> &nbsp;•&nbsp; <a href="#linux">Linux</a> &nbsp;•&nbsp; <a href="#if-windows-blocks-it">If Windows blocks it</a> &nbsp;•&nbsp; <a href="#connect-your-phone">Connect your phone</a> &nbsp;•&nbsp; <a href="#what-you-can-do-with-it">What it does</a> &nbsp;•&nbsp; <a href="#privacy">Privacy</a> &nbsp;•&nbsp; <a href="#help">Help</a>
@@ -177,7 +177,7 @@ The hours and programs of this PC, once you switch it on, and a focus timer whos
 
 55 pixel characters, scenes for your profile, over 60 themes with an editor, and 648 achievements.
 
-<img src="docs/profile.png" alt="The profile page with a level, the month as The Scholar and quests of the week">
+<img src="docs/profile.png" alt="The profile page with your own ship, flight hours, the month as The Scholar and your career">
 
 <img src="docs/awards.png" alt="Achievements by group, with the ones you are close to">
 
