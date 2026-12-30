@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.*
 import androidx.compose.ui.text.style.TextAlign
 import com.lifetracker.app.engine.*
+import com.lifetracker.app.engine.Streak
 import kotlin.math.*
 
 /** What a card about one part of life may say. Never weight, notes, names of habits, what somebody is quitting, or an amount of money. */
