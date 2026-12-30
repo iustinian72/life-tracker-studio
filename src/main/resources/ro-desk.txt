@@ -2191,3 +2191,4 @@ You reached the ending. => Ai ajuns la final.
 I'll navigate. You tell me how the days were. => Eu navighez. Tu îmi spui cum au fost zilele.
 Tsar comes along => Vine și Tsar
 He reads your days and tells you what he sees. You can send him away any time. => Îți citește zilele și îți spune ce vede. Îl poți trimite de aici oricând.
+A picture for friends => O imagine pentru prieteni
