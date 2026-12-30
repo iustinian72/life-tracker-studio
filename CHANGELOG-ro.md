@@ -8,12 +8,10 @@
 - Profilul arată nava, cariera ta pe o singură linie și câte o emblemă pentru fiecare aterizare, desenată din zilele tale.
 - Tsar e acum navigatorul și îți spune ce citește în jurnalul tău. Jenica rămâne în pozele tuturor celor care au ales-o.
 - Un aspect nou, Noapte: negru, un singur portocaliu și stelele adevărate de deasupra casei tale. Aspectul vechi e tot la Aspect.
-
-## 5.4.0
-Împreună cu Android 2.4.
 - Fiecare copac de focusuri are forma lui: un drum lung, o pânză, niște scări, un seif cu trei lacăte, patru insule fără pod. Un zbor deja pornit păstrează ce a terminat.
 - Trei misiuni noi: Supernovă (fă ceva al tău), Semnal clar (pune ordine în viața ta digitală) și În afara rutei (fă lucruri pe care nu le-ai făcut niciodată). Acum sunt 21.
 - Se vede ce pe ce închide: fiecare cale stă pe o zonă colorată, cu un SAU roșu între ele. Plusul arată ramurile care țin împreună, iar 1/2 spune că ajunge una din două.
+- Temele noi de pe telefon sunt și aici, luminoase și întunecate: Ziar, Apă adâncă, Livada de măslini și Smochin.
 - Mai puțină muncă după fiecare modificare, așa că jurnalele mari se mișcă mai ușor.
 
 ## 5.3.0

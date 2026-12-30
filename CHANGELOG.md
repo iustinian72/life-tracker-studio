@@ -8,12 +8,10 @@ Together with Android 3.0.
 - Your profile shows your ship, your career on one line and a patch for every landing, drawn from your own days.
 - Tsar is the navigator now and tells you what he reads in your log. Jenica stays in the pictures of everybody who chose her.
 - A new look called Night: black, one orange, and the real stars over your house. Your old look is still under Look.
-
-## 5.4.0
-Together with Android 2.4.
 - Every focus tree has a shape of its own: a long road, a web, stairs, a vault with three locks, four islands without a bridge. A flight that is already on its way keeps what it finished.
 - Three new missions: Supernova (make something of your own), Clear Signal (tidy your digital life) and Off Course (do things you've never done). That makes 21.
 - You can see what shuts out what: each path stands on a coloured area, with a red OR between them. A plus shows branches that belong together, and 1/2 says that one of two is enough.
+- The new themes of the phone are here too, in light and dark: Newsprint, Deep Water, Olive Grove and Fig.
 - Less work after every edit, so large logs feel lighter.
 
 ## 5.3.0
