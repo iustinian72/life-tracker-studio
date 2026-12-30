@@ -4,7 +4,7 @@
 
 ## How levels work
 
-Nothing is stored and nothing is hidden: the same days always give the same level, on the phone and on Windows.
+Nothing is stored and nothing is hidden: the same days always give the same level, on the phone and on the computer.
 
 | | Formula | In words |
 |---|---|---|

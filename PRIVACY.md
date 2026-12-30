@@ -1,6 +1,6 @@
 # Privacy policy of Life Tracker Studio
 
-Last changed: 30 December 2026, for version 5.2.2 and Linux 1.0.
+Last changed: 30 December 2026, for version 5.2.2 and Linux 1.0.2.
 
 Life Tracker Studio is a free personal project. It has no account, no ads, no analytics and no server. Whatever you log stays on your PC.
 
