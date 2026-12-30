@@ -17,7 +17,7 @@ java { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaV
 sourceSets {
     if (onLinux) main { resources.srcDir(".linux") } // two fonts, from tools/linux/fonts.py
     // The phone's engine tests that need nothing from Android run here too.
-    test { kotlin.srcDir("$phone/test/java/com/lifetracker/app"); kotlin.exclude("HelpTest.kt", "CalmTest.kt", "EditionTest.kt", "ExportTest.kt", "EyesTest.kt", "FuzzTest.kt", "HeavyTest.kt", "FeatTest.kt", "LangTest.kt", "LiteTest.kt", "OddTest.kt", "PlanTest.kt", "ShareTest.kt", "SimpleTest.kt", "VersusTest.kt", "YearTest.kt") }
+    test { kotlin.srcDir("$phone/test/java/com/lifetracker/app"); kotlin.exclude("HelpTest.kt", "CalmTest.kt", "CatCardTest.kt", "EditionTest.kt", "ExportTest.kt", "EyesTest.kt", "FuzzTest.kt", "HeavyTest.kt", "FeatTest.kt", "LangTest.kt", "LiteTest.kt", "OddTest.kt", "PlainlyTest.kt", "PlanTest.kt", "ShareTest.kt", "SimpleTest.kt", "VersusTest.kt", "YearTest.kt") }
 }
 dependencies {
     implementation(compose.desktop.currentOs); implementation(compose.material3); implementation(compose.materialIconsExtended)
@@ -40,7 +40,7 @@ compose.desktop.application {
     mainClass = "com.lifetracker.studio.MainKt"; jvmArgs("-Xmx512m", "-XX:+UseG1GC", "-XX:G1PeriodicGCInterval=10000", "-XX:MinHeapFreeRatio=10", "-XX:MaxHeapFreeRatio=20", "-Dskiko.buffering=DOUBLE"); if (onLinux) jvmArgs("--add-opens=java.desktop/sun.awt.X11=ALL-UNNAMED") // gives memory back while idle: about 210 MB instead of 1 GB, measured
     // While developing, data stays in the project folder. The installed app uses %APPDATA%.
     if (gradle.startParameter.taskNames.any { it.endsWith("run") }) jvmArgs("-Dlt.home=${file(".data")}")
-    nativeDistributions { packageName = if (onLinux) "life-tracker-studio" else "Life Tracker Studio"; packageVersion = "5.3.0"; copyright = "© 2026 Iustinian Stefanescu"; modules("java.sql", "java.naming", "java.management", "jdk.unsupported", "jdk.crypto.ec", "jdk.accessibility"); if (onLinux) modules("jdk.security.auth"); vendor = "Iustinian Stefanescu"; description = "Life Tracker Studio"; windows { iconFile.set(project.file("icon.ico")) }; linux { iconFile.set(project.file("src/main/resources/icon.png")) }
+    nativeDistributions { packageName = if (onLinux) "life-tracker-studio" else "Life Tracker Studio"; packageVersion = "6.0.0"; copyright = "© 2026 Iustinian Stefanescu"; modules("java.sql", "java.naming", "java.management", "jdk.unsupported", "jdk.crypto.ec", "jdk.accessibility"); if (onLinux) modules("jdk.security.auth"); vendor = "Iustinian Stefanescu"; description = "Life Tracker Studio"; windows { iconFile.set(project.file("icon.ico")) }; linux { iconFile.set(project.file("src/main/resources/icon.png")) }
         macOS { packageVersion = "1.0.0"; dmgPackageVersion = "1.0.0"; bundleID = "com.lifetracker.studio"; dockName = "Life Tracker Studio"; minimumSystemVersion = "12.0"; appCategory = "public.app-category.productivity"; if (onMac) targetFormats(org.jetbrains.compose.desktop.application.dsl.TargetFormat.Dmg); file("build/icon.icns").let { if (it.exists()) iconFile.set(it) } } }
 }
 

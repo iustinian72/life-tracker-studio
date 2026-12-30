@@ -1,5 +1,6 @@
 import androidx.compose.ui.input.key.*
 import com.lifetracker.app.engine.*
+import com.lifetracker.studio.Kind
 import com.lifetracker.studio.*
 import kotlin.test.*
 

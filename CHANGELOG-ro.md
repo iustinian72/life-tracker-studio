@@ -1,5 +1,19 @@
 # Noutăți
 
+## 6.0.0
+Împreună cu Android 3.0.
+- Zilele tale duc o navă. Pagina Azi începe cu ea: cât mai e, ce ai de făcut azi, exact când e îndeplinit și un buton pe care îl ții apăsat.
+- Toate cele 647 de sarcini au ținta lor și o variantă mai mică pentru zilele grele. Dacă faci mai mult decât era nevoie, contează și asta.
+- Orele de zbor iau locul nivelurilor și punctelor. Nu scad niciodată, iar nava trece prin 24 de corpuri, de la Hârtie la Singularitate. O rotești cu mouse-ul.
+- Profilul arată nava, cariera ta pe o singură linie și câte o emblemă pentru fiecare aterizare, desenată din zilele tale.
+- Tsar e acum navigatorul și îți spune ce citește în jurnalul tău. Jenica rămâne în pozele tuturor celor care au ales-o.
+- Un aspect nou, Noapte: negru, un singur portocaliu și cele mai strălucitoare stele acolo unde sunt cu adevărat la ora asta, văzute din România. Aspectul vechi e tot la Aspect.
+- Fiecare copac de focusuri are forma lui: un drum lung, o pânză, niște scări, un seif cu trei lacăte, patru insule fără pod. Un zbor deja pornit păstrează ce a terminat.
+- Trei misiuni noi: Supernovă (fă ceva al tău), Semnal clar (pune ordine în viața ta digitală) și În afara rutei (fă lucruri pe care nu le-ai făcut niciodată). Acum sunt 21.
+- Se vede ce pe ce închide: fiecare cale stă pe o zonă colorată, cu un SAU roșu între ele. Plusul arată ramurile care țin împreună, iar 1/2 spune că ajunge una din două.
+- Temele noi de pe telefon sunt și aici, luminoase și întunecate: Ziar, Apă adâncă, Livada de măslini și Smochin.
+- Mai puțină muncă după fiecare modificare, așa că jurnalele mari se mișcă mai ușor.
+
 ## 5.3.0
 Împreună cu Android 2.3.
 - Moneda ta: 36 din care să alegi, în Setări, Aplicația. Apare peste tot, și pe telefon. Sumele deja notate își păstrează cifrele, nimic nu se convertește.
