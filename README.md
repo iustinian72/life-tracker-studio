@@ -160,7 +160,7 @@ Pull a line through your last 90 days and see at once how often you would have m
 
 ### Fly to the Moon
 
-One personal goal for a few weeks or months. Each of the 18 missions has a tree of 31 focuses, and you hold one at a time.
+One personal goal for a few weeks or months. Each of the 21 missions has a focus tree of its own shape, from a long road to four islands, and you hold one focus at a time.
 
 <img src="docs/moonshot.png" alt="Moonshot: a rocket between the Earth and the Moon, today's focus and the focus tree">
 

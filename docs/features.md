@@ -32,7 +32,7 @@
 
 - **PC time and focus:** The hours and programs of this PC, once you switch it on, and a Pomodoro timer whose minutes count as study.
 - **Lock in:** A black, sharp look, and a screen with nothing but the clock and your one thing.
-- **Moonshot:** One personal focus, flown to the space station (2 to 3 weeks), the Moon (1 to 3 months) or Mars (4 to 6 months). 18 missions, each with a focus tree: one focus at a time, two paths that shut each other out, effects that last as long as you keep them, conditions your log opens, and three tiers with focuses and endings of their own. A flight can fail, and a debrief shows why. With a star map that keeps every ending, a log of every change and what came after, and its own journal.
+- **Moonshot:** One personal focus, flown to the space station (2 to 3 weeks), the Moon (1 to 3 months) or Mars (4 to 6 months). 21 missions, each with a focus tree of its own shape: one focus at a time, some paths that shut each other out and some that belong together, effects that last as long as you keep them, conditions your log opens, and three tiers with focuses and endings of their own. A flight can fail, and a debrief shows why. With a star map that keeps every ending, a log of every change and what came after, and its own journal.
 - **Levels:** 24 tiers, a level for every category, weekly quests, and all formulas written out with your own numbers in them.
 - **Profile and friends:** In the corner of every page. 55 pixel characters in the style of Tsar and Jenica, frames, pixel scenes, titles, three numbers of your choice, a shelf for medals, and eleven cards to share as a picture. Friends swap a short code in any messenger: no account, no messages.
 

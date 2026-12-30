@@ -20,10 +20,12 @@ Weekly quests bring 35 to 60 points each, experiments 80, and achievements 20 to
 
 ## How a Moonshot works
 
-Every one of the 18 missions has a **focus tree**: 31 focuses, written by hand, each with something to do every day and the reason why it comes at that point.
+Every one of the 21 missions has a **focus tree**: 22 to 39 focuses, written by hand, each with something to do every day and the reason why it comes at that point.
 
 - **One focus at a time.** It takes a number of held days, usually three to nine. Where your log can answer, it does.
-- **Two paths that shut each other out.** Guard the evening or guard the morning, cold turkey or the fence. Everything below the other one closes for this flight, and each path has its own ending.
+- **Every tree has a shape of its own.** A long road that only splits at the end, a web where everything can be reached from two sides, stairs where nothing ever closes, a vault with three locks, four islands without a bridge.
+- **Paths that shut each other out.** Guard the evening or guard the morning, cold turkey or the fence. Each path stands on a coloured area, with a red OR between them. If you take one, the other area closes for this flight.
+- **Branches that belong together.** Where branches join, a plus means that all of them are needed, and 1/2 means that one of the two is enough.
 - **A finished focus changes the rest of the flight.** It shortens others, forgives a missed day, loosens conditions or opens a chart. It works as long as you keep it; after a few days without, it goes dark.
 - **Conditions come from your log.** "Bedtime on target on 5 of the last 7 days" opens a focus. What you already do is skipped.
 - **Decisions.** After three dark days, ten in a row or halfway and behind, something happens and you choose. A bad stretch opens a hidden focus.
