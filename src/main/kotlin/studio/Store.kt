@@ -189,7 +189,7 @@ class Store(val home: File = HOME, private val scope: CoroutineScope, /** Which 
     /** Goals, weights and target scores as they were on the first day. */
     fun resetGoals() { if (!guarded()) return; edit { a -> a.copy(goals = emptyMap(), nums = a.nums.filterKeys { k -> !k.startsWith("l_") && !k.startsWith("w_") && !k.startsWith("t_") && k !in setOf("shareAvg", "shareMin", "easy") }) }; mark("anew") }
     /** The colours of the season, every effect as at the start. Themes you made stay in the list. */
-    fun resetLook() { followWith(Follow.SEASON); fx(Fx.USUAL); loud(.6f); mark("anew") }
+    fun resetLook() { pick(PRESETS[0]); fx(Fx.USUAL); loud(.6f); mark("anew") }
     private fun guarded(always: Boolean = false): Boolean = try { if (!demo || always) keepCopy(why = "before-reset"); true } catch (x: Exception) { error = "Nothing was cleared, because the backup before it failed: ${x.message}"; false }
     /** Counts up when the app was put back to its first day, so windows can let go of what they remember. */ var born by mutableStateOf(0); private set
     /** As on the day it was installed: no data, no plans, no themes of your own, no settings. Backups stay. The welcome comes next. */
