@@ -27,6 +27,7 @@ There is also a portable `.zip` that needs no installation. **To update,** insta
 
 | Studio | Works with Android |
 |---|---|
+| 5.2 | 2.2 |
 | 5.1 | 2.1 |
 | 5.0 | 2.0 |
 | 4.1 | 1.18 |
@@ -54,23 +55,25 @@ Nothing is stored and nothing is hidden: the same days always give the same leve
 
 Weekly quests bring 35 to 60 points each, experiments 80, and achievements 20 to 200.
 
-## How a Moonshot counts
+## How a Moonshot works
 
-**Altitude = 50% engines + 30% stages + 20% good burns.**
+Every one of the 18 missions has a **focus tree**: 31 focuses, written by hand, each with something to do every day and the reason why it comes at that point.
 
-- **Engines** are the numbers you chose. Each counts how far it came from your usual value before the start (30 days) to your target, measured over the last ten days.
-- **Stages** are ideas you held on enough days. The app works out how many a perfect pilot could finish in the time you chose, and never asks for more.
-- **A good burn** is a day on which at least half of your engines reached their line. The line starts where you were and moves to the target over the first two thirds, so it never asks for everything at once.
+- **One focus at a time.** It takes a number of held days, usually three to nine. Where your log can answer, it does.
+- **Two paths that shut each other out.** Guard the evening or guard the morning, cold turkey or the fence. Everything below the other one closes for this flight, and each path has its own ending.
+- **A finished focus changes the rest of the flight.** It shortens others, forgives a missed day, loosens conditions or opens a chart. It works as long as you keep it; after a few days without, it goes dark.
+- **Conditions come from your log.** "Bedtime on target on 5 of the last 7 days" opens a focus. What you already do is skipped.
+- **Decisions.** After three dark days, ten in a row or halfway and behind, something happens and you choose. A bad stretch opens a hidden focus.
 
-| | Stages | Targets | A missed day | A good burn needs | Moon, 45 days |
+| | Held days it takes | A missed day | Conditions | In the tree | Moon, 45 days |
 |---|---|---|---|---|---|
-| **Tier I** | 5 to 21 days | your best fifth | costs time | half of the engines | 570 points |
-| **Tier II** | a quarter longer, one more | your best tenth | two in a row start the stage over | three out of five | 1,440 points |
-| **Tier III** | half as long again, two more | your best twentieth | a single one starts it over | three out of four | 3,100 points |
+| **Tier I** | about 6 out of 10 | the first is free, then one day back | two days milder | the basic tree | 570 points |
+| **Tier II** | 3 out of 4 | one day back | one day milder | three more focuses, harder tasks | 1,440 points |
+| **Tier III** | nearly 9 out of 10 | two days back, and nothing new while two old ones are dark | as written | two more, the hardest tasks, endings of its own | 3,100 points |
 
-Your rocket starts bare and gains a visible part with every stage, 16 mission patches mark what you reached, a flight report sums up every week, and you can refit names, targets and the length on the way. You can add stages of your own.
+The number of days is worked out from the shortest way through the tree, so every mission, path and length asks for the same share. A test flies all of them.
 
-40% is an orbit around the Earth, 65% one around the Moon, and 85% lands on it. **Only a landing is a success** and opens the next tier. Between 65% and 85% you get a third of the points, below that the mission has failed, and turning back early brings none. The debrief lists what cost most height, taken from your own days. For every change you write down, the app compares the ten days before with the days since. That shows what came after, not what caused it. To find out what causes something, use the laboratory.
+**Only reaching an ending in time is a landing** and opens the next tier. From 65% of the way you get a third of the points, below that the mission has failed, and turning back early brings none. The debrief shows what cost you most days, taken from your own log. For every change you write down, the app compares the ten days before with the days since. That shows what came after, not what caused it. To find out what causes something, use the laboratory.
 
 ## What it does
 
@@ -79,9 +82,10 @@ Your rocket starts bare and gains a visible part with every stage, 16 mission pa
 | | |
 |---|---|
 | **One place to log** | The whole day in one sentence, "slept 7, 35 lunch, gym an hour, mood 7", in English or Romanian. Or go down the cards, or fill a table. Every other page only leads here |
+| **Bring your past** | Days from Daylio, Loop Habit Tracker, StayFree, ActivityWatch or a table with one row a day. Only empty fields are filled |
 | **First domino** | The habit that pulls the others along, tested against luck |
 | **Money** | First in line: what you can still spend today, budgets, bills, pots, a bank statement import (CSV), ring charts and "Can I afford it?" |
-| **Laboratory** | "Does no phone after 22:00 help my sleep?" Chance picks the days. A curve shows what your plan can find, the answer stays in a sealed envelope, and at the end you watch chance try to do the same |
+| **Laboratory** | "Does no phone after 22:00 help my sleep?" Chance picks the days. A curve shows what your plan can find, the answer stays in a sealed envelope, and at the end you watch chance try to do the same. Every answer lands in your own tier list from S to F, next to an x-ray of where the change begins, what studies say, and a score for how solid your experiment was |
 | **Ask your own days** | "How is my mood on days with 7 hours of sleep or more?" Two averages, every day as a dot, and how likely it is to be luck |
 | **Timeline** | Every stat, habit and leu as tracks, from ten years down to one day. Select any stretch to see what was different in it |
 | **Plan ahead** | Paint the coming weeks and see where they lead |
@@ -91,10 +95,10 @@ Your rocket starts bare and gains a visible part with every stage, 16 mission pa
 | **By the clock** | A small panel for mood, water, habits and purchases, and an evening question |
 | **Your year in pictures** | Any year or month as a story you can save |
 | **Finishing a day** | Every category lights up a note higher, runs into your score, and you see what was special about the day |
-| **Profile and friends** | In the corner of every page. Over 130 pictures, frames, backgrounds, titles, three numbers of your choice, a shelf for medals, and eleven cards to share as a picture. Friends swap a short code in any messenger: no account, no messages |
+| **Profile and friends** | In the corner of every page. 55 pixel characters in the style of Tsar and Jenica, frames, pixel scenes, titles, three numbers of your choice, a shelf for medals, and eleven cards to share as a picture. Friends swap a short code in any messenger: no account, no messages |
 | **Panels for the desktop** | Nine small ones: score, habits, money, focus, water, the next event, a sticky note, the day and your streak |
 | **Lock in** | A black, sharp look, and a screen with nothing but the clock and your one thing |
-| **Moonshot** | One personal focus, flown to the space station (2 to 3 weeks), the Moon (1 to 3 months) or Mars (4 to 6 months). 18 missions in four groups, each with its own tree of stages, ready-made objectives and three tiers that open one after the other. A flight can fail: only 85% on the last day is a landing, and a debrief shows why it fell short. With a log of every change and what came after, and its own journal |
+| **Moonshot** | One personal focus, flown to the space station (2 to 3 weeks), the Moon (1 to 3 months) or Mars (4 to 6 months). 18 missions, each with a focus tree: one focus at a time, two paths that shut each other out, effects that last as long as you keep them, conditions your log opens, and three tiers with focuses and endings of their own. A flight can fail, and a debrief shows why. With a star map that keeps every ending, a log of every change and what came after, and its own journal |
 | **Icarus** | The alerts: they say something before you fly too close to the sun |
 | **Levels** | 24 tiers, a level for every category, weekly quests, and all formulas written out with your own numbers in them |
 | **Goals** | A line you pull through your last 90 days, which tells at once how often you would have met it |
@@ -104,11 +108,11 @@ Your rocket starts bare and gains a visible part with every stage, 16 mission pa
 | **Google Drive** | A copy in your own Drive every day you use the app, through the folder of *Google Drive for desktop* |
 | **Start over** | Reset the look, goals, achievements, data or everything. A backup is made first |
 | **Guide** | Every feature in a few lines, with a button that goes there |
-| **Also** | A new conclusion every day, a journal, 621 achievements, alerts, over 60 themes with an editor, English and Romanian |
+| **Also** | A new conclusion every day, a journal, 648 achievements, alerts, over 60 themes with an editor, English and Romanian |
 
 <img src="docs/profile.png" alt="The profile page: a picture in a turning emerald, level 36, quests of the week and the road of all points">
 
-<img src="docs/moonshot.png" alt="Moonshot: a rocket between the Earth and the Moon, 43 percent of the way, with bars for engines, stages, burns and flight time">
+<img src="docs/moonshot.png" alt="Moonshot: a rocket between the Earth and the Moon, 43 percent of the way, with the days still needed and to spare, today's focus and the focus tree">
 
 <img src="docs/lockin.png" alt="Lock in: a black screen with nothing but a large clock, one thing to do, and three numbers">
 

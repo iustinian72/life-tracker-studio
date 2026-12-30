@@ -44,6 +44,8 @@ fun contrast(a: Color, b: Color): Float { val x = a.luminance() + .05f; val y = 
 
 private fun cols(vararg c: Long) = c.map { Color(it) }
 /** The document's scale: grey, red, orange, yellow, light green, green, blue. */
+/** Brown over orange to blue: stays apart for all common kinds of colour blindness. */ val APART = cols(0xFF9AA8A6, 0xFF6E1F0A, 0xFFC8541B, 0xFFF0A83C, 0xFFB9D3E6, 0xFF5B9BD0, 0xFF1F4FA8)
+/** On when the six levels use [APART]. */ object Eyes { var on by androidx.compose.runtime.mutableStateOf(false) }
 val SCALE = cols(0xFF9AA8A6, 0xFFE5484D, 0xFFF2762E, 0xFFF2B90C, 0xFF8CCB3F, 0xFF2FA84F, 0xFF2F7DEB)
 /** The phone's hues in steps that stay apart on dark for colour-blind eyes too. Checked: lightness band, chroma, contrast, neighbours at least 8.8 apart. */
 val BRIGHT = cols(0xFF9479D1, 0xFF0CAD6A, 0xFF6092D3, 0xFFFE5589, 0xFFB77004, 0xFFF548A2, 0xFF0298AF)
@@ -103,4 +105,4 @@ class SafeClip(private val real: androidx.compose.ui.platform.Clipboard) : andro
     private suspend fun <T> tries(f: suspend () -> T): T? { repeat(12) { try { return f() } catch (_: IllegalStateException) { kotlinx.coroutines.delay(40) } catch (_: java.io.IOException) { return null } }; return null }
     override suspend fun getClipEntry() = tries { real.getClipEntry() }
     override suspend fun setClipEntry(clipEntry: androidx.compose.ui.platform.ClipEntry?) { tries { real.setClipEntry(clipEntry) } } }
-@Composable fun Themed(t: Theme, f: @Composable () -> Unit) = CompositionLocalProvider(androidx.compose.ui.platform.LocalClipboard provides androidx.compose.ui.platform.LocalClipboard.current.let { b -> remember(b) { SafeClip(Outside.board ?: b) } }, LocalTheme provides t, LocalType provides remember(t.font, t.signs, t.text) { Type(t) }) { key(Speech.ro) { f() } }
+@Composable fun Themed(t: Theme, f: @Composable () -> Unit) = CompositionLocalProvider(androidx.compose.ui.platform.LocalClipboard provides androidx.compose.ui.platform.LocalClipboard.current.let { b -> remember(b) { SafeClip(Outside.board ?: b) } }, LocalTheme provides (if (Eyes.on) remember(t) { t.copy(levels = APART) } else t), LocalType provides remember(t.font, t.signs, t.text) { Type(t) }) { key(Speech.ro) { f() } }

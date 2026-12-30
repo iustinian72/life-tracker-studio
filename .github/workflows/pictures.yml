@@ -5,6 +5,10 @@ on:
   push:
     branches: [mac]
   workflow_dispatch:
+    inputs:
+      boards:
+        description: Which pages
+        default: newer rocket
 
 permissions:
   contents: read
@@ -28,7 +32,7 @@ jobs:
           gradle-version: 8.14.3
       - run: python tools/phone.py
       - shell: bash
-        run: mkdir -p .overnight && echo "newer rocket" > .overnight/boards && gradle test -Ponly=ShotTest --console=plain
+        run: mkdir -p .overnight && echo "${{ inputs.boards || 'newer rocket' }}" > .overnight/boards && gradle test -Ponly=ShotTest --console=plain
       - uses: actions/upload-artifact@v4
         if: always()
         with:

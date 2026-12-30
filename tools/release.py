@@ -3,11 +3,11 @@ import hashlib, os, re, shutil, subprocess, sys, tempfile, time, zipfile
 from pathlib import Path
 R = Path(__file__).resolve().parent.parent; OUT = R / "release"; BOX = R / ".overnight"; BOX.mkdir(exist_ok=True); OUT.mkdir(exist_ok=True)
 V = re.search(r'packageVersion = "([\d.]+)"', (R / "build.gradle.kts").read_text("utf8"))[1]; NAME = "Life Tracker Studio"
-CSC = r"C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe"; env = {**os.environ, "JAVA_HOME": r"C:\Program Files\Microsoft\jdk-21.0.8.9-hotspot"}
+CSC = r"C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe"; env = {**os.environ, "JAVA_HOME": os.environ.get("JAVA_HOME") or r"C:\Program Files\Microsoft\jdk-21.0.8.9-hotspot"}
 def go(cmd, limit, log, **k):
     with open(BOX / log, "wb") as f: c = subprocess.run(cmd, stdout=f, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, timeout=limit, **k).returncode
     if c: print((BOX / log).read_text("utf8", "replace")[-1500:]); sys.exit(f"stopped: {log} said {c}")
-t = time.time(); go([r"C:\Users\iusti\Android\gradle-8.14.3\bin\gradle.bat", f"-Dorg.gradle.daemon.registry.base={BOX / 'daemon'}", "--console=plain", "createDistributable"], 420, "package.log", cwd=R, env=env)
+t = time.time(); go([shutil.which("gradle.bat") or shutil.which("gradle") or r"C:\Users\iusti\Android\gradle-8.14.3\bin\gradle.bat", f"-Dorg.gradle.daemon.registry.base={BOX / 'daemon'}", "--console=plain", "createDistributable"], 1200, "package.log", cwd=R, env=env)
 app = R / "build/compose/binaries/main/app" / NAME; assert (app / f"{NAME}.exe").exists(); print(f"packaged, {time.time() - t:.0f} s")
 go([sys.executable, str(R / "tools/letters.py"), str(app)], 60, "letters.log")  # starts from folders like C:\\Users\\Ștefan, too
 def test(d, what):

@@ -1,5 +1,22 @@
 # Changelog
 
+## 5.2.0
+Together with Android 2.2.
+- Moonshot has focus trees. Each of the 18 missions got one with 31 focuses, written by hand: one focus at a time, two paths that shut each other out, effects that last as long as you keep them, and conditions that your log opens. It replaces engines, stages, good burns and stages of your own.
+- Every tier has its own focuses and harder tasks, and Tier III has its own endings: 90 endings in all.
+- Things happen on the way and you decide: after three dark days, ten in a row, or halfway and behind.
+- Every held day, every finished focus, every path and every landing gets its moment, with light and sound.
+- The star map is a real map: drag it, zoom it, and see what every flight left behind and which endings are still waiting.
+- The Laboratory is new: a tier list of everything you tested, an x-ray that shows where a change begins, the science behind 27 ideas, a score for how solid each experiment was, and an opening with five steps.
+- The colours of the season are the default now. A theme you picked yourself stays.
+- 55 pixel characters for your profile, drawn like Tsar and Jenica, and four pixel scenes behind it.
+- Every month gets a name from your own days: the Night Owl, the Wanderer, the Rock and more. Ten logged days are enough.
+- Bring your past: Daylio, Loop Habit Tracker, StayFree, ActivityWatch, or a table with one row a day. Only empty fields are filled.
+- Habits can tick themselves, once the number they are linked to is there.
+- Colours you can tell apart: orange to blue instead of red to green, for colour blindness. Under Settings, Look.
+- What you named yourself, such as an event or a habit, is never translated any more.
+- A letter about your week in the weekly review, and the next stop on Today: one small thing worth doing, with the reason.
+
 ## 5.1.0
 Together with Android 2.1.
 - The whole day in one sentence: slept 7, 9k steps, 35 lunch, gym an hour, mood 7. You see what was understood, leave out what you don't want, and log the rest at once. In English and Romanian, without the internet.

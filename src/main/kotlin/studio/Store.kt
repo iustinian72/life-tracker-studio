@@ -32,6 +32,7 @@ class Store(val home: File = HOME, private val scope: CoroutineScope, /** Which 
     private val disk = Dispatchers.IO.limitedParallelism(1)
     private var own = db.read().let { r -> if (r.bad.isNotEmpty()) { aside(r.bad); mended = "${r.bad.size} damaged entries were put aside, in a file next to your data. Everything else is here." }; r.data }
     var today by mutableStateOf(clock().toEpochDay().toInt()); private set
+    init { Eyes.on = db.flag("eyes") == "1" }
     var demo by mutableStateOf(db.flag("demo") == "1"); private set
     var data by mutableStateOf(if (demo) sample() else own); private set
     var snap by mutableStateOf<Snap?>(null); private set
@@ -60,7 +61,7 @@ class Store(val home: File = HOME, private val scope: CoroutineScope, /** Which 
     /** Hands out what was earned, at the phone's pace. In sample data everything earned is spread over the year. */
     private fun award(s: Snap, earned: List<Feat>) { if (s.data !== data || !s.data.featsOn) return; if (demo) { if (s.data.feats.isEmpty() && earned.isNotEmpty()) quiet { a -> a.copy(feats = earned.withIndex().associate { (i, f) -> f.id to today - (i * 37) % 380 }) }; return }; val l = s.wins.let { it.waiting.take(it.today) }; if (l.isEmpty()) return; fresh.addAll(l); quiet { a -> a.copy(feats = a.feats + l.associate { it.id to today }) } }
 
-    private fun recompute() { job?.cancel(); val a = data; val t = today
+    private fun recompute() { job?.cancel(); val a = data; val t = today; com.lifetracker.app.engine.Lang.mine(a)
         job = scope.launch { val s = withContext(Dispatchers.Default) { val at = System.nanoTime(); Snap(a, t).also { it.w.open; it.ins.topLaws } to (System.nanoTime() - at) / 1_000_000 }; snap = s.first; took = s.second; val l = withContext(Dispatchers.Default) { if (!a.featsOn) emptyList() else if (demo) (if (a.feats.isEmpty()) earned(Deeds(s.first)) else emptyList()) else { s.first.wins; emptyList() } }; award(s.first, l) } }
     private fun set(new: AppData) { val old = data; data = new; recompute(); if (demo) return; own = new; store(old, new) }
     private fun marks() { canUndo = back.isNotEmpty(); canRedo = fore.isNotEmpty() }
@@ -77,12 +78,16 @@ class Store(val home: File = HOME, private val scope: CoroutineScope, /** Which 
     /** The last day the app was used, when so much time went by that the PC's clock may be wrong. Payments wait for an answer. */ var jump by mutableStateOf<Int?>(null); private set
     fun rightDate() { flag("seen", "$today"); jump = null; scope.launch { withContext(disk) { }; renew() } }
     fun wrongDate() { jump = null }
+    /** Habits with a rule that had to wait for the end of the day. */
+    fun selfTick() { if (demo) return; val new = data.selfDue(today); if (new.isNotEmpty()) quiet { it.copy(days = it.days + new) } }
+    /** What another app knew. Only blanks are filled, a copy is made first, and undo takes it back. */
+    fun bring(p: Past): Boolean = try { if (!demo) keepCopy(why = "before-import"); edit { it.bring(p, today) }; mark("past"); true } catch (x: Exception) { error = "Nothing was brought in, because the backup before it failed: ${x.message}"; false }
     fun day(d: Int) = data.days[d] ?: DayLog()
     /** Days that can be filled in: from the first day until today. Sample data has no limits. */
     fun canLog(d: Int) = d <= today && (demo || d >= data.start)
     /** Changes to settings that wait for a yes. */ val draft = Draft(this); val shown: AppData get() = draft.over(data)
     /** The day whose sports are being chosen, or null. */ var sporting by mutableStateOf<Int?>(null)
-    fun setDay(d: Int, f: (DayLog) -> DayLog) = edit { a -> val old = a.days[d] ?: DayLog(); val l = f(old).owned(old); if (l == old) a else a.copy(days = if (l.blank) a.days - d else a.days + (d to l)) }
+    fun setDay(d: Int, f: (DayLog) -> DayLog) = edit { a -> val old = a.days[d] ?: DayLog(); val l = a.selfTicked(d, f(old).owned(old), today); if (l == old) a else a.copy(days = if (l.blank) a.days - d else a.days + (d to l)) }
     /** A value that comes in by itself, such as measured PC time. Undo leaves it alone. */
     fun fill(d: Int, f: (DayLog) -> DayLog) { if (canLog(d)) quiet { a -> val l = f(a.days[d] ?: DayLog()); a.copy(days = if (l.blank) a.days - d else a.days + (d to l)) } }
     fun undo() = step(back, fore)
@@ -116,7 +121,7 @@ class Store(val home: File = HOME, private val scope: CoroutineScope, /** Which 
     /** Your card as others see it. */ fun me(): Side? = snap?.let { sideOf(it, account(), VERSION) }
     val shelf: Shelf? by derivedStateOf { snap?.let(::Shelf) }
     // ---------- themes ----------
-    var follow by mutableStateOf(Follow.entries.firstOrNull { it.name == db.flag("follow") } ?: Follow.ONE); private set
+    var follow by mutableStateOf(Follow.entries.firstOrNull { it.name == db.flag("follow") } ?: if (db.flag("theme") == null) Follow.SEASON else Follow.ONE); private set
     var dayTheme by mutableStateOf(db.flag("day") ?: "Paper"); private set
     var nightTheme by mutableStateOf(db.flag("night") ?: "Graphite"); private set
     private fun named(n: String) = (PRESETS + themes + PHONE_THEMES).firstOrNull { it.name == n }
@@ -137,7 +142,7 @@ class Store(val home: File = HOME, private val scope: CoroutineScope, /** Which 
     fun openTheme(f: File) { try { val o = JSONObject(f.readText()); var t = Theme.of(o); if (o.has("image")) { val p = File(home, "pictures").apply { mkdirs() }.let { File(it, "${newId()}.${o.optString("imageType", "png").filter(Char::isLetterOrDigit).take(5)}") }; val b = Base64.getDecoder().decode(o.getString("image")); org.jetbrains.skia.Image.makeFromEncoded(b).close(); p.writeBytes(b); t = t.copy(picture = p.path) } else t = t.copy(picture = "", backdrop = if (t.backdrop == Backdrop.PICTURE) Backdrop.PLAIN else t.backdrop)
         val n = generateSequence(1) { it + 1 }.map { if (it == 1) t.name else "${t.name} $it" }.first { x -> named(x) == null }; t = t.copy(name = n); themes = (themes + t).sortedBy { it.name }; pick(t); val k = t; later { db.keep(k) } } catch (x: Exception) { error = "This is not a theme file: ${x.message}" } }
     fun showSample(on: Boolean) { if (on == demo) return; demo = on; back.clear(); fore.clear(); marks(); data = if (on) sample() else own; snap = null; recompute(); later { db.flag("demo", if (on) "1" else "0") }; if (!on) petTried?.let { petTried = null; if (it !== pet) choosePet(it) } }
-    fun tick() { due(); daily(); val t = clock().toEpochDay().toInt(); if (t != today) { today = t; if (demo) data = sample(); recompute(); renew() } }
+    fun tick() { due(); daily(); val t = clock().toEpochDay().toInt(); if (t != today) { today = t; if (demo) data = sample(); recompute(); renew(); selfTick() } }
 
     /** A backup made by the phone app. What was here before is kept as a file first, and undo brings it back. */
     fun bringIn(f: File, password: String? = null, /** Asks first when there is something to lose. */ ask: Boolean = false) { try { val raw = f.readText(); if (com.lifetracker.app.sync.Vault.locked(raw) && password == null) { locked = f; return }; val got = openBackup(if (password != null) com.lifetracker.app.sync.Vault.unlock(raw, password) else raw); val a = got.data; locked = null; if (ask && hasOwn) { coming = Coming(f, password, a); return }; coming = null; if (got.bad.isNotEmpty()) error = "${got.bad.size} things in this backup could not be read and were left out."; showSample(false); keepCopy(); edit { a }; renew() } catch (x: Exception) { error = "This backup could not be read: ${x.message}" } }
@@ -181,12 +186,12 @@ class Store(val home: File = HOME, private val scope: CoroutineScope, /** Which 
     fun resetFeats() { if (!guarded()) return; fresh.clear(); quiet { it.copy(feats = emptyMap(), marks = emptyMap(), prefs = it.prefs - setOf("pf.pins", "pf.title")) }; mark("anew") }
     /** Goals, weights and target scores as they were on the first day. */
     fun resetGoals() { if (!guarded()) return; edit { a -> a.copy(goals = emptyMap(), nums = a.nums.filterKeys { k -> !k.startsWith("l_") && !k.startsWith("w_") && !k.startsWith("t_") && k !in setOf("shareAvg", "shareMin", "easy") }) }; mark("anew") }
-    /** The first theme, every effect as at the start. Themes you made stay in the list. */
-    fun resetLook() { pick(PRESETS[0]); fx(Fx.USUAL); loud(.6f); mark("anew") }
+    /** The colours of the season, every effect as at the start. Themes you made stay in the list. */
+    fun resetLook() { followWith(Follow.SEASON); fx(Fx.USUAL); loud(.6f); mark("anew") }
     private fun guarded(always: Boolean = false): Boolean = try { if (!demo || always) keepCopy(why = "before-reset"); true } catch (x: Exception) { error = "Nothing was cleared, because the backup before it failed: ${x.message}"; false }
     /** Counts up when the app was put back to its first day, so windows can let go of what they remember. */ var born by mutableStateOf(0); private set
     /** As on the day it was installed: no data, no plans, no themes of your own, no settings. Backups stay. The welcome comes next. */
-    fun factory() { if (!guarded(true)) return; /* a theme that is just being saved must not come back */ keeping?.cancel(); unlink(); cloud.disconnect(); showSample(false); edit { AppData() }; back.clear(); fore.clear(); marks(); fresh.clear(); themes = emptyList(); follow = Follow.ONE; theme = PRESETS[0]; dayTheme = "Paper"; nightTheme = "Graphite"; fx = Fx.USUAL; loud(.6f); toss = 0; petSize = 1f; petPick = null; petOutside = false; backupFolder = ""; tray = false; jump = null; runCatching { File(home, "pc-time.json").delete() }; runCatching { File(home, "pictures").deleteRecursively() }; welcomed = false; born++; later { db.blank() } }
+    fun factory() { if (!guarded(true)) return; /* a theme that is just being saved must not come back */ keeping?.cancel(); unlink(); cloud.disconnect(); showSample(false); edit { AppData() }; back.clear(); fore.clear(); marks(); fresh.clear(); themes = emptyList(); follow = Follow.SEASON; due(); dayTheme = "Paper"; nightTheme = "Graphite"; fx = Fx.USUAL; loud(.6f); toss = 0; petSize = 1f; petPick = null; petOutside = false; backupFolder = ""; tray = false; jump = null; runCatching { File(home, "pc-time.json").delete() }; runCatching { File(home, "pictures").deleteRecursively() }; welcomed = false; born++; later { db.blank() } }
     fun reset() { try { keepCopy(why = "before-reset") } catch (x: Exception) { error = "Nothing was cleared, because the backup before it failed: ${x.message}"; return }; unlink(); showSample(false); edit { AppData() } }
     /** Waits until everything is on disk, with a last copy of the day. */
     suspend fun settle() { daily(true); keeping?.join(); yield(); withContext(disk) { }; yield(); withContext(disk) { if (behind) commit() }; if (cloud.on) withTimeoutOrNull(3000) { while (cloud.busy) delay(50) } }
@@ -201,7 +206,7 @@ class Store(val home: File = HOME, private val scope: CoroutineScope, /** Which 
     /** Runs [f] once things have been quiet for a moment, for sliders. */
     fun later(k: String, f: () -> Unit) { waiting[k]?.cancel(); waiting[k] = scope.launch { delay(250); f() } }
 
-    init { flag("version", VERSION); recompute(); due(); daily(); renew(); mended?.let { error = it } } // last, once everything above exists
+    init { flag("version", VERSION); recompute(); due(); daily(); renew(); selfTick(); mended?.let { error = it } } // last, once everything above exists
 }
 
 /** The data was last used by a later version, which may keep things this one would drop. */

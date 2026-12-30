@@ -3,7 +3,8 @@ name: Tests
 
 on:
   push:
-    branches: [main, mac]
+    branches: [main, mac, night]
+  workflow_dispatch:
   pull_request:
 
 permissions:

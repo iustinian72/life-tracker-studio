@@ -41,4 +41,8 @@ class AskTest {
     private fun press(s: Stage, k: Key) { s.scene.sendKeyEvent(androidx.compose.ui.input.key.KeyEvent(k, androidx.compose.ui.input.key.KeyEventType.KeyDown)) }
     @Test fun aNewPersonIsShownIn() { val home = Swept.later(java.io.File.createTempFile("hello", "").apply { delete(); mkdirs() }); val sc = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Unconfined); val st = Store(home, sc); val desk = Desk(st, sc); for ((w, h) in listOf(1500 to 900, 760 to 560)) { st.welcomed.let { assertFalse(it) }; val s = Stage(w, h) { Themed(st.theme) { Studio(st, desk) { null } } }; var t = 0L; fun run(n: Int) = repeat(n) { t += 90_000_000; s.render(t) }
         run(4); repeat(6) { press(s, Key.Enter); run(8) }; if (h == 560) { press(s, Key.DirectionLeft); run(6) }; s.close() }; st.close() }
+
+    /** A button at the bottom of a page stays readable: he may walk past it, but he rests somewhere else. */
+    @Test fun heDoesNotRestOnButtons() { for (p in PETS) { val free = Pup({ emptyList() }, { p }, { "home" }, { emptyMap() }, busy = { listOf(Rect(380f, 640f, 620f, 690f), Rect(700f, 640f, 820f, 690f)) }); free.u = 2f; var on = 0; var n = 0
+        repeat(6000) { free.live(.05f, 1400f, 700f, false, false, null); if (free.pose.startsWith("sit") || free.pose == "stand" || free.pose == "blink") { n++; val a = free.x + free.w * .15f; val b = free.x + free.w * .85f; if (a < 620f && b > 380f || a < 820f && b > 700f) on++ } }; assertTrue(n > 1000, "$n"); assertTrue(on < n * .06, "${p.name}: $on of $n") } }
 }
