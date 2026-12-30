@@ -22,6 +22,7 @@ data class Theme(
     val trace: Trace = Trace.LINE, val stroke: Float = 1.6f, val glow: Float = 0f, val fog: Float = .5f, val motion: Float = 1f, /** Where the accent runs to on buttons and other bright things. */ val accent2: Color = accent, /** Serious: no play, no pets and no sparks unless somebody asked for them. */ val stern: Boolean = false,
 ) {
     /** Round themes float their panels, colour their buttons and draw curves. The square ones stay flat and calm. */ val soft get() = corner >= 14f
+    /** Nothing but black, white and grey. Then pictures and pets lose their colour too. */ val grey get() = (cats + levels + accent + accent2 + bg + panel + ink).all { c -> maxOf(c.red, c.green, c.blue) - minOf(c.red, c.green, c.blue) < .06f }
     val shine: Brush get() = Brush.linearGradient(listOf(accent, accent2))
     /** Letters on [shine]. */ val onShine: Color get() { val c = lerp(accent, accent2, .5f); return if (contrast(c, Color.White) >= 4.2f) Color.White else if (dark) lerp(bg, Color.Black, .3f) else ink }
     fun cat(c: Cat?) = if (c == null) ink else cats[c.ordinal]
