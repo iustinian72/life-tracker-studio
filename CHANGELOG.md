@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.2.1
+Together with Android 2.2.2.
+- Ticks made on the phone and on the PC before they met all stay. Until now only the newer one did, for the days of a focus and for days left out of an experiment.
+- If phone and PC had both begun a flight or an experiment, both stayed open. Now the one that began first goes on, and the other is ended and kept in the list.
+- On a slow disk, the show at the end of a day could come twice. What the app notes down counts at once now.
+
 ## 5.2.0
 Together with Android 2.2.
 - Moonshot has focus trees. Each of the 18 missions got one with 31 focuses, written by hand: one focus at a time, two paths that shut each other out, effects that last as long as you keep them, and conditions that your log opens. It replaces engines, stages, good burns and stages of your own.
