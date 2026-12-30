@@ -2,7 +2,7 @@
 
 ## 6.0.0
 Împreună cu Android 3.0.
-- Zilele tale duc o navă. Pagina Azi începe cu ea: cât mai e, ce ai de făcut azi, când se pune și un buton pe care îl ții apăsat.
+- Zilele tale duc o navă. Pagina Azi începe cu ea: cât mai e, ce ai de făcut azi, exact când e îndeplinit și un buton pe care îl ții apăsat.
 - Toate cele 647 de sarcini au ținta lor și o variantă mai mică pentru zilele grele. Dacă faci mai mult decât era nevoie, contează și asta.
 - Orele de zbor iau locul nivelurilor și punctelor. Nu scad niciodată, iar nava trece prin 24 de corpuri, de la Hârtie la Singularitate. O rotești cu mouse-ul.
 - Profilul arată nava, cariera ta pe o singură linie și câte o emblemă pentru fiecare aterizare, desenată din zilele tale.
