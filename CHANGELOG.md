@@ -13,6 +13,8 @@ Together with Android 2.2.
 - Every month gets a name from your own days: the Night Owl, the Wanderer, the Rock and more. Ten logged days are enough.
 - Bring your past: Daylio, Loop Habit Tracker, StayFree, ActivityWatch, or a table with one row a day. Only empty fields are filled.
 - Habits can tick themselves, once the number they are linked to is there.
+- Colours you can tell apart: orange to blue instead of red to green, for colour blindness. Under Settings, Look.
+- What you named yourself, such as an event or a habit, is never translated any more.
 - A letter about your week in the weekly review, and the next stop on Today: one small thing worth doing, with the reason.
 
 ## 5.1.0

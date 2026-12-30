@@ -13,6 +13,8 @@
 - Fiecare lună primește un nume din zilele tale: Bufnița, Hoinarul, Stânca și altele. Zece zile notate ajung.
 - Adu-ți trecutul: Daylio, Loop Habit Tracker, StayFree, ActivityWatch sau un tabel cu un rând pe zi. Se completează doar ce e gol.
 - Obiceiurile se pot bifa singure, când apare numărul de care sunt legate.
+- Culori pe care le deosebești: de la portocaliu la albastru în loc de roșu și verde, pentru daltonism. În Setări, Aspect.
+- Ce ai numit tu, cum ar fi un eveniment sau un obicei, nu se mai traduce.
 - O scrisoare despre săptămâna ta în recapitularea săptămânii, și următoarea oprire pe pagina Azi: un lucru mic care merită făcut, cu motivul lui.
 
 ## 5.1.0
