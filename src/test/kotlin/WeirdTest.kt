@@ -1,4 +1,5 @@
 import com.lifetracker.app.engine.*
+import com.lifetracker.studio.Kind
 import com.lifetracker.studio.*
 import kotlinx.coroutines.*
 import java.io.File

@@ -1,22 +1,22 @@
-# How levels and Moonshots work
+# How flight hours and Moonshots work
 
 [Back to the front page](../README.md)
 
-## How levels work
+## How flight hours work
 
-Nothing is stored and nothing is hidden: the same days always give the same level, on the phone and on the computer.
+Nothing is stored and nothing is hidden: the same days always give the same hours, on the phone and on the computer. They count what you wrote down, never how good it was, and they never go down.
 
-| | Formula | In words |
+| | Hours | In words |
 |---|---|---|
-| **A day** | (12 + 18 · (score / 100)<sup>1.5</sup>) · bonus | Being there is worth 12. Good days count extra |
-| **Bonus** | 1 + 0.5 · (1 − e<sup>−(days − 1) / 30</sup>) | Days in a row add up to half as much again |
-| **A level** | begins at 50 · (level − 1)<sup>1.8</sup> | Each one is a little longer than the one before |
-| **A skill** | Σ 10 · (score / 100)<sup>1.5</sup> | Every category adds up its own days |
-| **Form** | form + (score − form) / 8 | Recent days weigh more |
-| **Steadiness** | 100 · e<sup>−3 · spread / average</sup> | How little your days jump about |
-| **Balance** | 100 · geometric mean / average | Drops when one category is left behind |
+| **Your task, held** | 12 | The focus of the day. The smaller version for a hard day brings 6 |
+| **The numbers of your mission** | up to 6 | For writing them down, whatever they say |
+| **The rest of the day** | up to 6 | The more of your log is filled in, the more |
+| **Beyond** | 2 | You did more than you had to. There is no more to get after that |
+| **A landing** | 40, 120 or 400 | Station, Moon or Mars. Half as much again on Tier II, twice on Tier III |
 
-Weekly quests bring 35 to 60 points each, experiments 80, and achievements 20 to 200.
+Without a mission, your one thing for the day takes the place of its numbers, and the day's log the place of the task.
+
+A new hull comes at 0, 24, 72, 150, 250, 380, 540, 730, 950, 1200, 1480, 1790, 2130, 2500, 2900, 3330, 3800, 4300, 4850, 5450, 6100, 6900, 7900, 8760 hours: from Paper over Titanium to Singularity. Nobody starts lower than the stone they already had.
 
 ## How a Moonshot works
 

@@ -4,6 +4,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.pointer.*
 import com.lifetracker.app.engine.*
+import com.lifetracker.studio.Kind
 import com.lifetracker.studio.*
 import java.io.File
 import kotlin.math.*

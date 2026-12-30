@@ -160,7 +160,7 @@ Pull a line through your last 90 days and see at once how often you would have m
 
 ### Fly to the Moon
 
-One personal goal for a few weeks or months. Each of the 21 missions has a focus tree of its own shape, from a long road to four islands, and you hold one focus at a time.
+One personal goal for two weeks to six months, and one small task a day that leads there. Today opens with your ship: how far it is, what the day asks for, and when it counts. Every logged day brings flight hours, and with them 24 new hulls.
 
 <img src="docs/moonshot.png" alt="Moonshot: a rocket between the Earth and the Moon, today's focus and the focus tree">
 
@@ -180,9 +180,9 @@ The hours and programs of this PC, once you switch it on, and a focus timer whos
 
 <img src="docs/awards.png" alt="Achievements by group, with the ones you are close to">
 
-### Meet Tsar and Jenica
+### Meet Tsar
 
-A borzoi who quotes studies, and a cat who tells hard truths. They walk over your pages, sit on cards, and can be stroked, thrown and sent after a ball. They can also stay in a corner, or leave.
+A borzoi with a very long nose, and the navigator on board. He tells you what he reads in your log, walks over your pages, and can be stroked, thrown and sent after a ball. He can also stay in a corner, or leave.
 
 <p align="center"><img src="docs/pets.png" width="80%" alt="Tsar, a black and white borzoi, and Jenica, a white and orange cat, in several poses"></p>
 
@@ -207,7 +207,7 @@ Everything stays on your PC. The app connects only to the phone that you pair, a
 
 **Want to know more?**
 
-- [How levels and Moonshots work](docs/how-it-works.md), with all formulas
+- [How flight hours and Moonshots work](docs/how-it-works.md), with all formulas
 - [How the score and the statistics work](https://github.com/iustinian72/life-tracker/blob/main/docs/how-it-works.md), the same on phone and PC
 - [For developers](docs/developers.md): how it's tested, and how to build it
 
