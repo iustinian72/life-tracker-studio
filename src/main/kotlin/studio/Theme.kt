@@ -10,7 +10,7 @@ import com.lifetracker.app.engine.*
 import org.json.*
 import kotlin.math.*
 
-enum class Backdrop { PLAIN, GRADIENT, AURORA, GRID, DOTS, PICTURE }
+enum class Backdrop { PLAIN, GRADIENT, AURORA, GRID, DOTS, PICTURE, STARS }
 enum class Trace { LINE, AREA, BARS, DOTS, HEAT }
 
 /** Everything a theme can change. Drawing reads colours and shapes only from here, so a new theme is only data. */
@@ -68,6 +68,8 @@ fun Theme.lively(to: Color) = copy(accent2 = to, backdrop = Backdrop.AURORA, cor
 /** Quiet, cold steps of the seven hues, for a page where the numbers should speak. */
 val COLD = cols(0xFF8D93C8, 0xFF5FA98A, 0xFF5E8FD6, 0xFFC77F93, 0xFFB08A5B, 0xFFA986B8, 0xFF5AA0AE)
 val PRESETS = listOf(
+    // black, thin lines, one orange and the stars of tonight: what everybody gets who never chose one
+    t("Night", true, 0xFF07090D, 0xFF07090D, 0xFF10141B, 0xFF1A2029, 0xFFF2F4F7, 0xFF9AA4B5, 0xFF262E3A, 0xFFFF6A3D, COLD).copy(font = "Segoe UI Variable Text", signs = "Bahnschrift", corner = 10f, stroke = 1.8f, stern = true, backdrop = Backdrop.STARS),
     t("Lock in", true, 0xFF060708, 0xFF060708, 0xFF0D0F12, 0xFF15181C, 0xFFF4F6F8, 0xFF9098A1, 0xFF22262C, 0xFF3D6BFF, COLD).copy(font = "Segoe UI Variable Text", signs = "Bahnschrift", corner = 8f, stroke = 1.8f, stern = true),
     t("Afterglow", true, 0xFF0E0B1F, 0xFF1B1238, 0xFF1D1940, 0xFF120F2A, 0xFFF6F3FF, 0xFFB3ABD6, 0xFF352E62, 0xFFFF6B7A, BRIGHT).lively(Color(0xFFFFA94D)),
     t("Lagoon", true, 0xFF061A22, 0xFF0A2A33, 0xFF0E2C38, 0xFF08202A, 0xFFEAFBFF, 0xFF9CC3CC, 0xFF1E4A58, 0xFF35E0C2, BRIGHT).lively(Color(0xFF4DA3FF)),

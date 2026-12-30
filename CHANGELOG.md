@@ -1,5 +1,14 @@
 # Changelog
 
+## 6.0.0
+Together with Android 3.0.
+- Your days fly a ship. Today opens with it: how far it is, what today asks for, when it counts, and a button to press and hold.
+- All 647 tasks have a goal of their own, and a smaller version for hard days. If you do more than you had to, that counts too.
+- Flight hours take the place of levels and points. They never go down, and 24 hulls lead from Paper to Singularity. Drag the ship to turn it.
+- Your profile shows your ship, your career on one line and a patch for every landing, drawn from your own days.
+- Tsar is the navigator now and tells you what he reads in your log. Jenica stays in the pictures of everybody who chose her.
+- A new look called Night: black, one orange, and the real stars over your house. Your old look is still under Look.
+
 ## 5.4.0
 Together with Android 2.4.
 - Every focus tree has a shape of its own: a long road, a web, stairs, a vault with three locks, four islands without a bridge. A flight that is already on its way keeps what it finished.

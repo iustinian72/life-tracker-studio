@@ -123,7 +123,7 @@ class Store(val home: File = HOME, private val scope: CoroutineScope, /** Which 
     /** Your card as others see it. */ fun me(): Side? = snap?.let { sideOf(it, account(), VERSION) }
     val shelf: Shelf? by derivedStateOf { snap?.let(::Shelf) }
     // ---------- themes ----------
-    var follow by mutableStateOf(Follow.entries.firstOrNull { it.name == db.flag("follow") } ?: if (db.flag("theme") == null) Follow.SEASON else Follow.ONE); private set
+    var follow by mutableStateOf(Follow.entries.firstOrNull { it.name == db.flag("follow") } ?: Follow.ONE); private set
     var dayTheme by mutableStateOf(db.flag("day") ?: "Paper"); private set
     var nightTheme by mutableStateOf(db.flag("night") ?: "Graphite"); private set
     private fun named(n: String) = (PRESETS + themes + PHONE_THEMES).firstOrNull { it.name == n }
