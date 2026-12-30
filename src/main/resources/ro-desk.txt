@@ -2160,3 +2160,6 @@ Ten logged days give your month a name, like the Night Owl or the Rock. => După
 The file is read on this PC. Nothing you typed is changed. => Fișierul e citit pe acest PC. Nimic din ce ai scris nu se schimbă.
 The colours follow the season and the holidays by themselves until you pick one. => Culorile urmează singure anotimpul și sărbătorile, până alegi tu una.
 More than 60 themes, and an editor that builds one from a single colour. => Peste 60 de teme și un editor care face una dintr-o singură culoare.
+Days from Daylio, Loop Habit Tracker, StayFree, ActivityWatch, or any table with a date in each row. Patterns then don't have to wait for months. => Zile din Daylio, Loop Habit Tracker, StayFree, ActivityWatch sau orice tabel cu o dată pe fiecare rând. Așa, tiparele nu mai așteaptă luni întregi.
+Daylio, Loop Habit Tracker, StayFree, ActivityWatch, or any table with one row a day. => Daylio, Loop Habit Tracker, StayFree, ActivityWatch sau orice tabel cu un rând pe zi.
+ActivityWatch: Raw Data, Export all buckets as JSON. Only the hours per day are kept, never which programs. => ActivityWatch: Raw Data, Export all buckets as JSON. Se păstrează doar orele pe zi, niciodată programele.

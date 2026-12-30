@@ -5,7 +5,7 @@ Together with Android 2.2.
 - The colours of the season are the default now. A theme you picked yourself stays.
 - 55 pixel characters for your profile, drawn like Tsar and Jenica, and four pixel scenes behind it.
 - Every month gets a name from your own days: the Night Owl, the Wanderer, the Rock and more. Ten logged days are enough.
-- Bring your past: Daylio, Loop Habit Tracker, StayFree, or a table with one row a day. Only empty fields are filled.
+- Bring your past: Daylio, Loop Habit Tracker, StayFree, ActivityWatch, or a table with one row a day. Only empty fields are filled.
 - Habits can tick themselves, once the number they are linked to is there.
 - A letter about your week in the weekly review, and the next stop on Today: one small thing worth doing, with the reason.
 

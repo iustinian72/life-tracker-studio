@@ -5,7 +5,7 @@
 - Culorile anotimpului sunt acum aspectul de la început. O temă aleasă de tine rămâne.
 - 55 de personaje din pixeli pentru profil, desenate ca Țar și Jenică, și patru peisaje din pixeli în spatele lui.
 - Fiecare lună primește un nume din zilele tale: Bufnița, Hoinarul, Stânca și altele. Zece zile notate ajung.
-- Adu-ți trecutul: Daylio, Loop Habit Tracker, StayFree sau un tabel cu un rând pe zi. Se completează doar ce e gol.
+- Adu-ți trecutul: Daylio, Loop Habit Tracker, StayFree, ActivityWatch sau un tabel cu un rând pe zi. Se completează doar ce e gol.
 - Obiceiurile se pot bifa singure, când apare numărul de care sunt legate.
 - O scrisoare despre săptămâna ta în recapitularea săptămânii, și următoarea oprire pe pagina Azi: un lucru mic care merită făcut, cu motivul lui.
 

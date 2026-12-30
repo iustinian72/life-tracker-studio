@@ -80,7 +80,7 @@ Your rocket starts bare and gains a visible part with every stage, 16 mission pa
 | | |
 |---|---|
 | **One place to log** | The whole day in one sentence, "slept 7, 35 lunch, gym an hour, mood 7", in English or Romanian. Or go down the cards, or fill a table. Every other page only leads here |
-| **Bring your past** | Days from Daylio, Loop Habit Tracker, StayFree or a table with one row a day. Only empty fields are filled |
+| **Bring your past** | Days from Daylio, Loop Habit Tracker, StayFree, ActivityWatch or a table with one row a day. Only empty fields are filled |
 | **First domino** | The habit that pulls the others along, tested against luck |
 | **Money** | First in line: what you can still spend today, budgets, bills, pots, a bank statement import (CSV), ring charts and "Can I afford it?" |
 | **Laboratory** | "Does no phone after 22:00 help my sleep?" Chance picks the days. A curve shows what your plan can find, the answer stays in a sealed envelope, and at the end you watch chance try to do the same. Every answer lands in your own tier list from S to F, next to an x-ray of where the change begins, what studies say, and a score for how solid your experiment was |
