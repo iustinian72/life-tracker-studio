@@ -2,7 +2,7 @@
 
 Last changed: 30 December 2026, for version 5.2.2 and Linux 1.0.
 
-Life Tracker Studio is a free personal project. It has no account, no ads, no analytics and no server. Whatever you log stays on your PC.
+Life Tracker Studio is a free personal project by Iustinian Stefanescu, reachable at hello@lifetracker.dev. It has no account, no ads, no analytics and no server. Whatever you log stays on your PC.
 
 ## What the app keeps, and where
 
@@ -38,4 +38,4 @@ The app describes your own numbers. It doesn't diagnose anything and doesn't rep
 
 ## Questions
 
-[Open an issue](https://github.com/iustinian72/life-tracker-studio/issues). Please don't post personal data there.
+Write to hello@lifetracker.dev or [open an issue](https://github.com/iustinian72/life-tracker-studio/issues). Issues are public, so please don't post personal data there.
