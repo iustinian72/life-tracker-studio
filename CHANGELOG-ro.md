@@ -2,6 +2,7 @@
 
 ## 5.1.0
 Împreună cu Android 2.1.
+- Laboratorul e nou: un clasament cu tot ce ai testat, o radiografie care arată unde începe o schimbare, știința din spatele a 27 de idei, un scor pentru cât de solid a fost fiecare experiment și o dezvăluire în cinci pași.
 - Toată ziua într-o propoziție: am dormit 7 ore, 9000 de pași, 35 prânz, sală o oră, stare 7. Vezi ce s-a înțeles, lași deoparte ce nu vrei și notezi restul dintr-o dată. În română și engleză, fără internet.
 - Primul tău domino: obiceiul care le trage după el pe celelalte, cu piese care cad și cifrele din spate. La Obiceiuri, după ce trece testul norocului.
 - Întoarcerea după zile goale face acum parte din încheierea zilei.

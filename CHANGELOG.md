@@ -3,6 +3,7 @@
 ## 5.1.0
 Together with Android 2.1.
 - The whole day in one sentence: slept 7, 9k steps, 35 lunch, gym an hour, mood 7. You see what was understood, leave out what you don't want, and log the rest at once. In English and Romanian, without the internet.
+- The Laboratory is new: a tier list of everything you tested, an x-ray that shows where a change begins, the science behind 27 ideas, a score for how solid each experiment was, and an opening with five steps.
 - Your first domino: the one habit that pulls the others along, with falling stones and the numbers behind it. Under Habits, once it holds up against luck.
 - Coming back after empty days is part of finishing a day now.
 - The Journal keeps the name of the day whole in narrow windows.
