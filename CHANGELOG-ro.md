@@ -7,7 +7,7 @@
 - Orele de zbor iau locul nivelurilor și punctelor. Nu scad niciodată, iar nava trece prin 24 de corpuri, de la Hârtie la Singularitate. O rotești cu mouse-ul.
 - Profilul arată nava, cariera ta pe o singură linie și câte o emblemă pentru fiecare aterizare, desenată din zilele tale.
 - Tsar e acum navigatorul și îți spune ce citește în jurnalul tău. Jenica rămâne în pozele tuturor celor care au ales-o.
-- Un aspect nou, Noapte: negru, un singur portocaliu și stelele adevărate de deasupra casei tale. Aspectul vechi e tot la Aspect.
+- Un aspect nou, Noapte: negru, un singur portocaliu și cele mai strălucitoare stele acolo unde sunt cu adevărat la ora asta, văzute din România. Aspectul vechi e tot la Aspect.
 - Fiecare copac de focusuri are forma lui: un drum lung, o pânză, niște scări, un seif cu trei lacăte, patru insule fără pod. Un zbor deja pornit păstrează ce a terminat.
 - Trei misiuni noi: Supernovă (fă ceva al tău), Semnal clar (pune ordine în viața ta digitală) și În afara rutei (fă lucruri pe care nu le-ai făcut niciodată). Acum sunt 21.
 - Se vede ce pe ce închide: fiecare cale stă pe o zonă colorată, cu un SAU roșu între ele. Plusul arată ramurile care țin împreună, iar 1/2 spune că ajunge una din două.

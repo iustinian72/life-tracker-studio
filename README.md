@@ -110,6 +110,7 @@ After that, both keep each other up to date whenever they're on the same Wi-Fi. 
 
 | Studio | Android |
 |---|---|
+| 6.0 | 3.0 |
 | 5.3 | 2.3 |
 | 5.2 | 2.2 |
 | 5.1 | 2.1 |
@@ -184,7 +185,7 @@ The hours and programs of this PC, once you switch it on, and a focus timer whos
 
 A borzoi with a very long nose, and the navigator on board. He tells you what he reads in your log, walks over your pages, and can be stroked, thrown and sent after a ball. He can also stay in a corner, or leave.
 
-<p align="center"><img src="docs/pets.png" width="80%" alt="Tsar, a black and white borzoi, and Jenica, a white and orange cat, in several poses"></p>
+<p align="center"><img src="docs/pets.png" width="80%" alt="Tsar, a black and white borzoi, in several poses"></p>
 
 ### Keep a backup in your Google Drive
 
