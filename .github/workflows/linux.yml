@@ -1,0 +1,121 @@
+# Builds the Linux version, tests it, installs it on several distributions and starts it on a real desktop. Nothing is published.
+name: Linux
+
+on:
+  push:
+    branches: [linux]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: linux-${{ github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: 8.14.3 }
+      - run: python3 tools/phone.py && python3 tools/linux/fonts.py
+      - run: gradle createDistributable --console=plain
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends rpm imagemagick >/dev/null && python3 tools/linux/pack.py
+      - uses: actions/upload-artifact@v4
+        with: { name: packages, path: release, retention-days: 14 }
+
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix: { part: [0, 1, 2] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: 8.14.3 }
+      - run: python3 tools/phone.py && python3 tools/linux/fonts.py
+      - name: Unpack the graphics library once, before four tests want it at the same time
+        run: gradle test -Ponly=HelpTest --console=plain
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends xvfb xauth libxss1 >/dev/null && xvfb-run -a -s "-screen 0 1600x1000x24" gradle test -Ppart=${{ matrix.part }}/3 --continue --console=plain
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "tests-${{ matrix.part }}", path: build/reports/tests/test, retention-days: 7 }
+
+  pictures:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: 8.14.3 }
+      - run: python3 tools/phone.py && python3 tools/linux/fonts.py
+      - run: gradle test -Ponly=ShotTest.shots --console=plain
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: pictures, path: build/shots, retention-days: 7 }
+
+  install:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { on: "ubuntu:22.04", as: ubuntu22 }
+          - { on: "ubuntu:24.04", as: ubuntu24 }
+          - { on: "ubuntu:26.04", as: ubuntu26 }
+          - { on: "debian:12", as: debian12 }
+          - { on: "debian:13", as: debian13 }
+          - { on: "fedora:latest", as: fedora }
+          - { on: "opensuse/tumbleweed", as: opensuse }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: packages, path: release }
+      - run: docker run --rm -v "$PWD:/w" ${{ matrix.on }} bash /w/tools/linux/smoke.sh /w/release /w/out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "on-${{ matrix.as }}", path: out, retention-days: 7 }
+
+  desktop:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: packages, path: release }
+      - run: sudo apt-get update -qq; sudo apt-get install -y -qq --no-install-recommends ./release/*.deb xvfb xauth xfce4-panel xfwm4 xfdesktop4 xfce4-settings xfconf xterm xdotool x11-utils imagemagick libglib2.0-bin dbus-daemon dbus-x11 adwaita-icon-theme >/dev/null
+      - name: On XFCE, unpacked from the .tar.gz
+        run: mkdir app && tar xzf release/*.tar.gz -C app && xvfb-run -a -s "-screen 0 1600x1000x24" dbus-run-session bash tools/linux/desktop.sh "$PWD/app/life-tracker-studio/bin/life-tracker-studio" "$PWD/out"
+      - name: Choosing and saving a file
+        if: always()
+        run: xvfb-run -a -s "-screen 0 1600x1000x24" dbus-run-session bash tools/linux/dialog.sh "$PWD/app/life-tracker-studio" "$PWD/out/dialog"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: desktop, path: out, retention-days: 7 }
+
+  gnome:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: packages, path: release }
+      - run: sudo apt-get update -qq; sudo apt-get install -y -qq --no-install-recommends ./release/*.deb gnome-shell gnome-shell-extension-appindicator xwayland gsettings-desktop-schemas dbus-daemon libglib2.0-bin adwaita-icon-theme-full fonts-ubuntu >/dev/null
+      - run: dbus-run-session bash tools/linux/gnome.sh /usr/bin/life-tracker-studio "$PWD/out"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: gnome, path: out, retention-days: 7 }

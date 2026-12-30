@@ -8,27 +8,31 @@ import java.util.concurrent.TimeUnit
 /** Which computer this is, and everything that differs between them. Pages ask here and never look at the system themselves. */
 object Host {
     private val name = System.getProperty("os.name").orEmpty()
-    val windows = name.startsWith("Windows"); val mac = name.startsWith("Mac")
+    val windows = name.startsWith("Windows"); val mac = name.startsWith("Mac"); val linux = name.startsWith("Linux")
     /** The first Mac version has its own number. Data and sync follow [VERSION] on both. */
-    const val MAC = "1.0"
-    fun version(onMac: Boolean = mac) = if (onMac) "$MAC for Mac, same as $VERSION for Windows" else VERSION
+    const val MAC = "1.0"; /** And so has the first one for Linux. */ const val LINUX = "1.0"
+    fun version(onMac: Boolean = mac, onLinux: Boolean = linux) = if (onMac) "$MAC for Mac, same as $VERSION for Windows" else if (onLinux) "$LINUX for Linux, same as $VERSION for Windows" else VERSION
+    /** The number people know it by here. */ val short get() = if (mac) MAC else if (linux) LINUX else VERSION
     /** Where new versions are: "latest" is always the one for Windows. */
-    val downloads get() = if (mac) "$SITE/releases" else "$SITE/releases/latest"
+    val downloads get() = if (!windows) "$SITE/releases" else "$SITE/releases/latest"
     /** The program it was installed as, or null while it runs from the build. */
     val exe: String? get() = Windows.exe
     /** A shop looks after updates and after starting by itself. */
     val store: Boolean get() = windows && Windows.store
     /** Whether it can start together with the computer at all. */
-    val canStart: Boolean get() = exe != null && (windows || mac)
-    fun starts() = if (mac) Mac.starts() else windows && Windows.starts()
-    fun start(on: Boolean) = if (mac) Mac.start(on) else windows && Windows.start(on)
+    val canStart: Boolean get() = exe != null && (windows || mac || linux)
+    fun starts() = if (mac) Mac.starts() else if (linux) Linux.starts() else windows && Windows.starts()
+    fun start(on: Boolean) = if (mac) Mac.start(on) else if (linux) Linux.start(on) else windows && Windows.start(on)
     fun startPage() { if (windows) Windows.startPage() }
-    fun pictures(): File = if (windows) Windows.pictures() else File(System.getProperty("user.home"), "Pictures")
+    fun pictures(): File = if (windows) Windows.pictures() else if (linux) Linux.pictures() else File(System.getProperty("user.home"), "Pictures")
     /** Where the data lives when nobody said otherwise. */
     fun home(): File = when { windows -> File("${System.getenv("APPDATA")}/Life Tracker Studio").let { if (Windows.store) moveIn(it, File("${System.getenv("USERPROFILE")}/Life Tracker Studio")) else it }
-        mac -> File(System.getProperty("user.home"), "Library/Application Support/Life Tracker Studio"); else -> File(System.getProperty("user.home"), ".local/share/life-tracker-studio") }
+        mac -> File(System.getProperty("user.home"), "Library/Application Support/Life Tracker Studio"); else -> Linux.data() }
     /** What the texts say on this computer. They are written for Windows. */
-    fun words(s: String, onMac: Boolean = mac): String = if (!onMac || s.isEmpty()) s else SWAPS.fold(s) { a, (from, to) -> if (from.containsMatchIn(a)) from.replace(a, to) else a }
+    fun words(s: String, onMac: Boolean = mac, onLinux: Boolean = linux): String = if (!onMac && !onLinux || s.isEmpty()) s else (if (onMac) SWAPS else TUX).fold(s) { a, (from, to) -> if (from.containsMatchIn(a)) from.replace(a, to) else a }
+    private val TUX = listOf("""\bodat\u0103 cu Windows\b""" to "odat\u0103 cu calculatorul", """\bdesktopul Windows\b""" to "desktop", """\bdac\u0103 Windows \u00eentreab\u0103 de re\u021bea, permite\b""" to "Dac\u0103 un firewall o blocheaz\u0103, permite aplica\u021bia", """\bCa \u00een Windows\b""" to "Ca pe calculator",
+        """\bif Windows asks about the network, allow it\b""" to "If a firewall blocks it, allow the app", """\bstart with Windows\b""" to "Start with the computer", """\bsame as Windows\b""" to "Same as the computer", """\bthe Windows desktop\b""" to "the desktop", """\bWindows desktop\b""" to "desktop",
+        """\bwalks over the taskbar\b""" to "Walks along the bottom of the screen", """\bwalk over the taskbar\b""" to "walk along the bottom of the screen", """\bpe bara de activit\u0103\u021bi\b""" to "pe marginea de jos a ecranului").map { (a, b) -> Regex(a, RegexOption.IGNORE_CASE) to b }
     private val SWAPS = listOf(
         """\bCtrl \+ """ to "\u2318 ", """\bCtrl\b""" to "\u2318", """\b([Tt]his|[Yy]our) PC\b""" to "$1 Mac", """\bPC-(ul|ului)\b""" to "Mac-$1", """\bacest PC\b""" to "acest Mac", """\bacestui PC\b""" to "acestui Mac",
         """\bodat\u0103 cu Windows\b""" to "odat\u0103 cu Mac-ul", """\bdesktopul Windows\b""" to "desktopul Mac-ului", """\bdac\u0103 Windows\b""" to "dac\u0103 Mac-ul", """\bCa \u00een Windows\b""" to "Ca pe Mac", """\b([Ss]tart with|[Ii]f|[Ss]ame as) Windows\b""" to "$1 the Mac", """\bWindows desktop\b""" to "Mac desktop",
@@ -61,7 +65,7 @@ object Mac {
     fun front(line: String): String = Regex("""=\s*"([^"]*)"""").find(line)?.groupValues?.get(1).orEmpty()
     private fun run(vararg a: String, give: String? = null): String? = runCatching { val p = ProcessBuilder(*a).redirectError(ProcessBuilder.Redirect.DISCARD).start(); if (give != null) p.outputStream.use { it.write(give.toByteArray()) } else p.outputStream.close(); val o = p.inputStream.readBytes().decodeToString(); if (p.waitFor(8, TimeUnit.SECONDS) && p.exitValue() == 0) o.trim() else null }.getOrNull()
     /** One key in the Keychain locks everything the app has to keep secret. It is made once, and never leaves the Mac. */
-    private val key: ByteArray? by lazy { val b = java.util.Base64.getDecoder()
+    val key: ByteArray? by lazy { val b = java.util.Base64.getDecoder()
         (run("/usr/bin/security", "find-generic-password", "-s", ID, "-a", "studio", "-w") ?: run { val k = java.util.Base64.getEncoder().encodeToString(ByteArray(32).also { java.security.SecureRandom().nextBytes(it) }); if (run("/usr/bin/security", "-i", give = "add-generic-password -U -s $ID -a studio -w $k\n") != null) k else null })?.let { runCatching { b.decode(it) }.getOrNull() }?.takeIf { it.size == 32 } }
     fun lock(b: ByteArray, k: ByteArray? = key): ByteArray { checkNotNull(k) { "The Keychain can't be opened" }; val iv = ByteArray(12).also { java.security.SecureRandom().nextBytes(it) }; return iv + cipher(1, k, iv).doFinal(b) }
     fun open(b: ByteArray, k: ByteArray? = key): ByteArray { checkNotNull(k) { "The Keychain can't be opened" }; return cipher(2, k, b.copyOf(12)).doFinal(b, 12, b.size - 12) }

@@ -24,7 +24,7 @@ import kotlin.math.*
 
 private val WHITE = Color(0xFFF4F6F8); private val GREY = Color(0xFF7C848D); private val HAIR = Color(0xFF23272D)
 /** The wide, narrow letters of the big numbers. */
-@Composable private fun digits(size: TextUnit, w: FontWeight = FontWeight.SemiBold) = TextStyle(fontFamily = FontFamily(haveFont("Bahnschrift")), fontSize = size, lineHeight = size * 1.02f, fontWeight = w, fontFeatureSettings = "tnum")
+@Composable private fun digits(size: TextUnit, w: FontWeight = FontWeight.SemiBold) = TextStyle(fontFamily = if (Host.linux) typeface(haveFont("Bahnschrift")) else FontFamily(haveFont("Bahnschrift")), fontSize = size, lineHeight = size * 1.02f, fontWeight = w, fontFeatureSettings = "tnum")
 /** How much study there is today, and the goal, in minutes. */
 private fun studied(st: Store): Pair<Int, Int> { val l = st.day(st.today); val goal = listOf(G.SCHOOL, G.OUTSIDE).sumOf { st.data.goal(it, st.today) ?: 0.0 }; return ((l.school ?: 0) + (l.outside ?: 0)) to (goal * 60).roundToInt() }
 

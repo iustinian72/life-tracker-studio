@@ -4,7 +4,7 @@
 
 ## Build and test
 
-You need JDK 21, Gradle 8.14.3 and Python 3 on Windows.
+You need JDK 21, Gradle 8.14.3 and Python 3, on Windows or Linux.
 
 ```
 python tools/phone.py          the engine of the phone app, at the commit in phone.lock
@@ -12,6 +12,8 @@ gradle run                     opens the app
 gradle test                    runs the tests
 gradle createDistributable     the app as a folder
 ```
+
+On Linux, `python3 tools/linux/fonts.py` gets the two fonts first, and `python3 tools/linux/pack.py` makes the packages. `.github/workflows/linux.yml` shows every step, and tries the packages on seven distributions.
 
 The calculations and the sync are the phone app's own code, so both always agree. How it is built: [PLAN.md](../PLAN.md).
 

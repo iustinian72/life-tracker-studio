@@ -58,7 +58,12 @@ private fun t(name: String, dark: Boolean, bg: Long, bg2: Long, panel: Long, sun
 /** A colour for small words on a panel: closer to the ink until it reads well, 4.5 to 1 as the accessibility rules ask. */
 fun Theme.words(c: Color): Color { if (contrast(c, panel) >= 4.5f) return c; for (i in 1..20) lerp(c, ink, i / 20f).let { if (contrast(it, panel) >= 4.5f) return it }; return ink }
 /** The font itself where this Windows has it. "Segoe UI Variable" came with Windows 11; before that it was plain "Segoe UI". */
-fun haveFont(n: String, there: (String) -> Boolean = { f -> org.jetbrains.skia.FontMgr.default.matchFamily(f).use { it.count() > 0 } }): String = if (runCatching { there(n) }.getOrDefault(false)) n else if (!Host.mac) "Segoe UI" else when { "Mono" in n || n == "Consolas" -> "Menlo"; n == "Bahnschrift" || "Display" in n -> "Avenir Next"; else -> "Helvetica Neue" }
+fun haveFont(n: String, there: (String) -> Boolean = { f -> org.jetbrains.skia.FontMgr.default.matchFamily(f).use { it.count() > 0 } }): String = if (runCatching { there(n) }.getOrDefault(false)) n else if (Host.linux) (if ("Mono" in n || n == "Consolas") listOf("DejaVu Sans Mono", "Liberation Mono", "Noto Sans Mono") else if (n in SERIF) listOf("Gelasio", "Noto Serif", "Liberation Serif", "DejaVu Serif") else emptyList()).firstOrNull { runCatching { there(it) }.getOrDefault(false) } ?: if (n == "Bahnschrift" || "Mono" in n || n == "Consolas") FONT_HEAD else FONT_TEXT else if (!Host.mac) "Segoe UI" else when { "Mono" in n || n == "Consolas" -> "Menlo"; n == "Bahnschrift" || "Display" in n -> "Avenir Next"; else -> "Helvetica Neue" }
+private val SERIF = setOf("Georgia", "Cambria", "Constantia", "Palatino Linotype", "Sitka Text")
+/** Two free fonts travel with the app on Linux, where nobody can know what is installed. One is as wide as Segoe UI, letter by letter. */
+const val FONT_TEXT = "Selawik"; const val FONT_HEAD = "Barlow Semi Condensed"
+/** A font by its name, from the computer or from the app itself. */
+fun typeface(n: String, weights: List<FontWeight> = listOf(FontWeight.Normal, FontWeight.SemiBold, FontWeight.Bold)): FontFamily = if (Host.linux && (n == FONT_TEXT || n == FONT_HEAD)) FontFamily(weights.map { androidx.compose.ui.text.platform.Font("fonts/${n.replace(" ", "")}-${if (it == FontWeight.Bold) "Bold" else if (it == FontWeight.SemiBold) "SemiBold" else "Regular"}.ttf", it) }) else FontFamily(weights.map { SystemFont(n, it) })
 fun Theme.lively(to: Color) = copy(accent2 = to, backdrop = Backdrop.AURORA, corner = 22f, glow = .6f, stroke = 2.2f, trace = Trace.AREA, font = "Segoe UI Variable Text", signs = "Segoe UI Variable Display")
 /** Quiet, cold steps of the seven hues, for a page where the numbers should speak. */
 val COLD = cols(0xFF8D93C8, 0xFF5FA98A, 0xFF5E8FD6, 0xFFC77F93, 0xFFB08A5B, 0xFFA986B8, 0xFF5AA0AE)
@@ -90,7 +95,7 @@ val PRESETS = listOf(
 )
 
 class Type(t: Theme) {
-    private fun family(n0: String): FontFamily { val n = haveFont(n0); return FontFamily(listOf(FontWeight.Normal, FontWeight.SemiBold, FontWeight.Bold).map { SystemFont(n, it) }) }
+    private fun family(n0: String): FontFamily = typeface(haveFont(n0))
     private val read = family(t.font); private val sign = family(t.signs); private val k = t.text
     private fun st(f: FontFamily, s: Float, w: FontWeight, h: Float) = TextStyle(fontFamily = f, fontSize = (s * k).sp, lineHeight = (s * h * k).sp, fontWeight = w, fontFeatureSettings = "tnum")
     val big = st(sign, 34f, FontWeight.Bold, 1.1f); val head = st(sign, 20f, FontWeight.Bold, 1.25f); /** Names of cards. */ val title = st(sign, 17f, FontWeight.Bold, 1.25f); val label = st(sign, 14.5f, FontWeight.SemiBold, 1.3f); val num = st(sign, 15f, FontWeight.Bold, 1.3f)
