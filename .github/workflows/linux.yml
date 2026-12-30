@@ -15,8 +15,14 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-24.04
+    runs-on: ${{ matrix.on }}
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { on: ubuntu-24.04, files: packages }
+          - { on: ubuntu-24.04-arm, files: packages-arm }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -27,7 +33,7 @@ jobs:
       - run: gradle createDistributable --console=plain
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends rpm imagemagick >/dev/null && python3 tools/linux/pack.py
       - uses: actions/upload-artifact@v4
-        with: { name: packages, path: release, retention-days: 14 }
+        with: { name: "${{ matrix.files }}", path: release, retention-days: 14 }
 
   tests:
     runs-on: ubuntu-24.04
@@ -119,3 +125,101 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: gnome, path: out, retention-days: 7 }
+
+  kde:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: packages, path: release }
+      - run: sudo apt-get update -qq; sudo apt-get install -y -qq --no-install-recommends ./release/*.deb plasma-desktop plasma-workspace kwin-x11 kded5 breeze-icon-theme xvfb xauth xterm xdotool x11-utils imagemagick libglib2.0-bin dbus-daemon >/dev/null
+      - run: DESK=kde xvfb-run -a -s "-screen 0 1600x1000x24" dbus-run-session bash tools/linux/desktop.sh /usr/bin/life-tracker-studio "$PWD/out"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: kde, path: out, retention-days: 7 }
+
+  network:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: packages, path: release }
+      - name: A phone and a computer find each other on a network of their own
+        run: |
+          mkdir app && tar xzf release/*.tar.gz -C app && docker network create home
+          run() { docker run --rm --network home -v "$PWD:/w" "${@:2}" eclipse-temurin:21 java -cp "/w/app/life-tracker-studio/lib/app/*" /w/tools/linux/Probe.java "$1"; }
+          docker pull -q eclipse-temurin:21; run pc > pc.txt 2>&1 & sleep 6; run phone; sleep 2; cat pc.txt; grep -q "computer done" pc.txt
+
+  arm:
+    needs: build
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { on: "ubuntu:24.04", as: ubuntu24 }
+          - { on: "debian:12", as: debian12 }
+          - { on: "debian:13", as: debian13 }
+          - { on: "fedora:latest", as: fedora }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: packages-arm, path: release }
+      - run: docker run --rm -v "$PWD:/w" ${{ matrix.on }} bash /w/tools/linux/smoke.sh /w/release /w/out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "arm-${{ matrix.as }}", path: out, retention-days: 7 }
+
+  more:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: packages, path: release }
+      - run: sudo apt-get update -qq; sudo apt-get install -y -qq --no-install-recommends ./release/*.deb xvfb xauth xfwm4 xdotool x11-utils x11-xserver-utils imagemagick libglib2.0-bin dbus-daemon desktop-file-utils appstream pulseaudio pulseaudio-utils libasound2-plugins >/dev/null
+      - name: Sound, and starting with the computer
+        run: xvfb-run -a -s "-screen 0 1600x1000x24" dbus-run-session bash tools/linux/more.sh /opt/life-tracker-studio "$PWD/out"
+      - name: A large screen
+        if: always()
+        run: xvfb-run -a -s "-screen 0 3200x2000x24" dbus-run-session bash tools/linux/more.sh /opt/life-tracker-studio "$PWD/out" large
+      - name: Two screens
+        if: always()
+        run: xvfb-run -a -s "-screen 0 2560x800x24" dbus-run-session bash tools/linux/more.sh /opt/life-tracker-studio "$PWD/out" two
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: more, path: out, retention-days: 7 }
+
+  cinnamon:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: packages, path: release }
+      - run: sudo apt-get update -qq; sudo apt-get install -y -qq --no-install-recommends ./release/*.deb cinnamon cinnamon-control-center xapps-common xapp-sn-watcher muffin gir1.2-xapp-1.0 xvfb xauth xterm xdotool x11-utils imagemagick libglib2.0-bin dbus-daemon dbus-x11 >/dev/null
+      - run: DESK=cinnamon xvfb-run -a -s "-screen 0 1600x1000x24" dbus-run-session bash tools/linux/desktop.sh /usr/bin/life-tracker-studio "$PWD/out"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: cinnamon, path: out, retention-days: 7 }
+
+  gnome-plain:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: packages, path: release }
+      - run: sudo apt-get update -qq; sudo apt-get install -y -qq --no-install-recommends ./release/*.deb gnome-shell xwayland gsettings-desktop-schemas dbus-daemon libglib2.0-bin adwaita-icon-theme-full fonts-ubuntu >/dev/null
+      - run: TRAY=no dbus-run-session bash tools/linux/gnome.sh /usr/bin/life-tracker-studio "$PWD/out"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: gnome-plain, path: out, retention-days: 7 }

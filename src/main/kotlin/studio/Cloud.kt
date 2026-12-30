@@ -18,7 +18,7 @@ import java.util.Base64
 
 /** What this build of the app is registered as with Google. Without the file there is no direct sign-in, only the folder of "Google Drive for desktop". */
 class GoogleApp(val client: String, val secret: String, val auth: String = "https://accounts.google.com/o/oauth2/v2/auth", val token: String = "https://oauth2.googleapis.com/token", val api: String = "https://www.googleapis.com") {
-    companion object { /** Tests put a pretend Google here. */ var now: GoogleApp? = runCatching { Windows::class.java.getResourceAsStream("/google.json")?.reader()?.readText()?.let(::JSONObject)?.let { GoogleApp(it.getString("client"), it.optString("secret")) }?.takeIf { it.client.isNotBlank() } }.getOrNull() } }
+    companion object { /** Tests put a pretend Google here. */ var now: GoogleApp? = runCatching { (Windows::class.java.getResourceAsStream("/google.json")?.reader()?.readText() ?: Linux.google())?.let(::JSONObject)?.let { GoogleApp(it.getString("client"), it.optString("secret")) }?.takeIf { it.client.isNotBlank() } }.getOrNull() } }
 class CloudTrouble(m: String, /** The permission is gone: only signing in again helps. */ val over: Boolean = false) : java.io.IOException(m)
 
 /**
