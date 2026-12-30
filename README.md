@@ -27,6 +27,7 @@ There is also a portable `.zip` that needs no installation. **To update,** insta
 
 | Studio | Works with Android |
 |---|---|
+| 5.2 | 2.2 |
 | 5.1 | 2.1 |
 | 5.0 | 2.0 |
 | 4.1 | 1.18 |
@@ -79,6 +80,7 @@ Your rocket starts bare and gains a visible part with every stage, 16 mission pa
 | | |
 |---|---|
 | **One place to log** | The whole day in one sentence, "slept 7, 35 lunch, gym an hour, mood 7", in English or Romanian. Or go down the cards, or fill a table. Every other page only leads here |
+| **Bring your past** | Days from Daylio, Loop Habit Tracker, StayFree or a table with one row a day. Only empty fields are filled |
 | **First domino** | The habit that pulls the others along, tested against luck |
 | **Money** | First in line: what you can still spend today, budgets, bills, pots, a bank statement import (CSV), ring charts and "Can I afford it?" |
 | **Laboratory** | "Does no phone after 22:00 help my sleep?" Chance picks the days. A curve shows what your plan can find, the answer stays in a sealed envelope, and at the end you watch chance try to do the same. Every answer lands in your own tier list from S to F, next to an x-ray of where the change begins, what studies say, and a score for how solid your experiment was |
@@ -91,7 +93,7 @@ Your rocket starts bare and gains a visible part with every stage, 16 mission pa
 | **By the clock** | A small panel for mood, water, habits and purchases, and an evening question |
 | **Your year in pictures** | Any year or month as a story you can save |
 | **Finishing a day** | Every category lights up a note higher, runs into your score, and you see what was special about the day |
-| **Profile and friends** | In the corner of every page. Over 130 pictures, frames, backgrounds, titles, three numbers of your choice, a shelf for medals, and eleven cards to share as a picture. Friends swap a short code in any messenger: no account, no messages |
+| **Profile and friends** | In the corner of every page. 55 pixel characters in the style of Tsar and Jenica, frames, pixel scenes, titles, three numbers of your choice, a shelf for medals, and eleven cards to share as a picture. Friends swap a short code in any messenger: no account, no messages |
 | **Panels for the desktop** | Nine small ones: score, habits, money, focus, water, the next event, a sticky note, the day and your streak |
 | **Lock in** | A black, sharp look, and a screen with nothing but the clock and your one thing |
 | **Moonshot** | One personal focus, flown to the space station (2 to 3 weeks), the Moon (1 to 3 months) or Mars (4 to 6 months). 18 missions in four groups, each with its own tree of stages, ready-made objectives and three tiers that open one after the other. A flight can fail: only 85% on the last day is a landing, and a debrief shows why it fell short. With a log of every change and what came after, and its own journal |
