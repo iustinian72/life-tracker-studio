@@ -2194,3 +2194,4 @@ He reads your days and tells you what he sees. You can send him away any time. =
 A picture for friends => O imagine pentru prieteni
 For the days you wrote down, one by one => Pentru zilele notate, una câte una
 For time well wasted with Tsar => Pentru timpul pierdut frumos cu Tsar
+{0} hours, {1} => {0} ore, {1}
