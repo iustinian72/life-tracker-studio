@@ -62,7 +62,7 @@ class Store(val home: File = HOME, private val scope: CoroutineScope, /** Which 
     /** Hands out what was earned, at the phone's pace. In sample data everything earned is spread over the year. */
     private fun award(s: Snap, earned: List<Feat>) { if (s.data !== data || !s.data.featsOn) return; if (demo) { if (s.data.feats.isEmpty() && earned.isNotEmpty()) quiet { a -> a.copy(feats = earned.withIndex().associate { (i, f) -> f.id to today - (i * 37) % 380 }) }; return }; val l = s.wins.let { it.waiting.take(it.today) }; if (l.isEmpty()) return; fresh.addAll(l); quiet { a -> a.copy(feats = a.feats + l.associate { it.id to today }) } }
 
-    private fun recompute() { job?.cancel(); val a = data; val t = today; com.lifetracker.app.engine.Lang.mine(a)
+    private fun recompute() { job?.cancel(); val a = data; val t = today; com.lifetracker.app.engine.Lang.mine(a); Speech.pay((if (demo) own else a).prefs["coin"])
         job = scope.launch { val s = withContext(Dispatchers.Default) { val at = System.nanoTime(); Snap(a, t).also { it.w.open; it.ins.topLaws } to (System.nanoTime() - at) / 1_000_000 }; snap = s.first; took = s.second; val l = withContext(Dispatchers.Default) { if (!a.featsOn) emptyList() else if (demo) (if (a.feats.isEmpty()) earned(Deeds(s.first)) else emptyList()) else { s.first.wins; emptyList() } }; award(s.first, l) } }
     private fun set(new: AppData) { val old = data; data = new; recompute(); if (demo) return; own = new; store(old, new) }
     private fun marks() { canUndo = back.isNotEmpty(); canRedo = fore.isNotEmpty() }
@@ -105,6 +105,7 @@ class Store(val home: File = HOME, private val scope: CoroutineScope, /** Which 
     /** The one who keeps you company. Chosen once, it is the same one on the phone. */
     val pet: Pet get() = petOf(if (demo) petPick else data.prefs["pet"] ?: petPick)
     private var petTried: Pet? = null
+    /** Sums stay the numbers they are: nothing is converted. Only a click sets it, never a guess, because it reaches the phone. */ fun setCoin(code: String) { val f = { a: AppData -> a.copy(prefs = a.prefs + ("coin" to code)) }; if (demo) { val old = own; own = f(own); store(old, own); recompute() } else edit(f) }
     fun choosePet(p: Pet) { if (petPick != null && petPick != p.key) mark("bothpets"); petPick = p.key; flag("pet", p.key); if (demo) petTried = p else edit { it.copy(prefs = it.prefs + ("pet" to p.key)) } }
     fun flag(k: String, v: String) { val n = Noted(v); noted[k] = n; later { db.flag(k, v); noted.remove(k, n) } }
     /** What is there only for the eye. */ var fx by mutableStateOf(Fx.read(db.flag("fx"))); private set
