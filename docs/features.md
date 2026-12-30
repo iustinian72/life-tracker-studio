@@ -40,7 +40,7 @@
 
 - **Panels for the desktop:** Nine small ones: score, habits, money, focus, water, the next event, a sticky note, the day and your streak.
 - **Effects:** 19, each with its own switch, and sounds for the moments that deserve one.
-- **Google Drive:** A copy in your own Drive every day you use the app, through the folder of *Google Drive for desktop*.
+- **Google Drive:** A backup in your own Drive every day you use the app. You sign in with Google in your browser, and the app sees only the file it makes there. With a password on it, if you want.
 - **Start over:** Reset the look, goals, achievements, data or everything. A backup is made first.
 - **Guide:** Every feature in a few lines, with a button that goes there.
 - **Also:** A new conclusion every day, a journal, 648 achievements, alerts, over 60 themes with an editor, English and Romanian.

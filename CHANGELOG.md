@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.2.2
+Together with Android 2.2.2.
+- Connect with Google: a backup in your own Google Drive every day you use the app, without any extra program. Under Settings, Data. You sign in with Google in your browser, and the app can only see the backup file it makes there, nothing else in your Drive.
+- A password on that copy, if you want, so that not even Google can read it.
+- On a new PC, connect once and bring the copy back.
+
 ## 5.2.1
 Together with Android 2.2.2.
 - Ticks made on the phone and on the PC before they met all stay. Until now only the newer one did, for the days of a focus and for days left out of an experiment.
