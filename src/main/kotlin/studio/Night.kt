@@ -22,6 +22,8 @@ import androidx.compose.ui.text.*
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.*
 import com.lifetracker.app.engine.*
+import com.lifetracker.app.engine.Kind
+import com.lifetracker.app.engine.Look
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import org.jetbrains.skia.Bitmap
