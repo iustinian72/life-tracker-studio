@@ -4,7 +4,7 @@
 
 <p align="center">
 <a href="https://github.com/iustinian72/life-tracker-studio/releases/latest"><img src="https://img.shields.io/badge/Download_for_Windows-Installer-276DF9?style=for-the-badge" alt="Download for Windows" height="42"></a>
-<a href="https://github.com/iustinian72/life-tracker-studio/releases/tag/linux-v1.0.1"><img src="https://img.shields.io/badge/Download_for_Linux-deb%2C_rpm%2C_tar.gz-B8860B?style=for-the-badge&logo=linux&logoColor=white" alt="Download for Linux" height="42"></a>
+<a href="https://github.com/iustinian72/life-tracker-studio/releases/tag/linux-v1.0.2"><img src="https://img.shields.io/badge/Download_for_Linux-deb%2C_rpm%2C_tar.gz-B8860B?style=for-the-badge&logo=linux&logoColor=white" alt="Download for Linux" height="42"></a>
 <a href="https://github.com/iustinian72/life-tracker/releases/latest"><img src="https://img.shields.io/badge/Download_for_Android-APK-0B8A4D?style=for-the-badge&logo=android&logoColor=white" alt="Download for Android" height="42"></a>
 </p>
 
@@ -40,14 +40,14 @@ The computer companion of [Life Tracker for Android](https://github.com/iustinia
 
 ## Linux
 
-Linux 1.0.1 has the same pages and the same sync as Studio 5.2.2 for Windows. It needs a 64-bit Intel or AMD computer.
+Linux 1.0.2 has the same pages and the same sync as Studio 5.2.2 for Windows. It needs a 64-bit computer, with an Intel or AMD processor or with ARM.
 
 | Your Linux | Download | Then, in the folder with the file |
 |---|---|---|
-| Ubuntu 22.04 or newer, Linux Mint 21 or newer, Debian 12 or newer | [.deb](https://github.com/iustinian72/life-tracker-studio/releases/download/linux-v1.0.1/life-tracker-studio_1.0.1_amd64.deb) | `sudo apt install ./life-tracker-studio_1.0.1_amd64.deb` |
-| Fedora | [.rpm](https://github.com/iustinian72/life-tracker-studio/releases/download/linux-v1.0.1/life-tracker-studio-1.0.1.x86_64.rpm) | `sudo dnf install ./life-tracker-studio-1.0.1.x86_64.rpm` |
-| openSUSE | [.rpm](https://github.com/iustinian72/life-tracker-studio/releases/download/linux-v1.0.1/life-tracker-studio-1.0.1.x86_64.rpm) | `sudo zypper install --allow-unsigned-rpm ./life-tracker-studio-1.0.1.x86_64.rpm` |
-| Any other | [.tar.gz](https://github.com/iustinian72/life-tracker-studio/releases/download/linux-v1.0.1/life-tracker-studio-1.0.1-x86_64.tar.gz) | unpack it and start `life-tracker-studio/bin/life-tracker-studio` |
+| Ubuntu 22.04 or newer, Linux Mint 21 or newer, Debian 12 or newer | .deb for [Intel and AMD](https://github.com/iustinian72/life-tracker-studio/releases/download/linux-v1.0.2/life-tracker-studio_1.0.2_amd64.deb) or [ARM](https://github.com/iustinian72/life-tracker-studio/releases/download/linux-v1.0.2/life-tracker-studio_1.0.2_arm64.deb) | `sudo apt install ./life-tracker-studio_*.deb` |
+| Fedora | .rpm for [Intel and AMD](https://github.com/iustinian72/life-tracker-studio/releases/download/linux-v1.0.2/life-tracker-studio-1.0.2.x86_64.rpm) or [ARM](https://github.com/iustinian72/life-tracker-studio/releases/download/linux-v1.0.2/life-tracker-studio-1.0.2.aarch64.rpm) | `sudo dnf install ./life-tracker-studio-*.rpm` |
+| openSUSE | the same .rpm | `sudo zypper install --allow-unsigned-rpm ./life-tracker-studio-*.rpm` |
+| Any other | .tar.gz for [Intel and AMD](https://github.com/iustinian72/life-tracker-studio/releases/download/linux-v1.0.2/life-tracker-studio-1.0.2-x86_64.tar.gz) or [ARM](https://github.com/iustinian72/life-tracker-studio/releases/download/linux-v1.0.2/life-tracker-studio-1.0.2-aarch64.tar.gz) | unpack it and start `life-tracker-studio/bin/life-tracker-studio` |
 
 Afterwards it is in your list of programs. To update, install the newer file the same way. Your data stays in `~/.local/share/life-tracker-studio`.
 

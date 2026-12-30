@@ -24,7 +24,8 @@ object Linux {
     private fun entry(home: File, env: (String) -> String?) = File(config(env, home), "autostart/$ID.desktop")
     fun starts(home: File = user, env: (String) -> String? = System::getenv) = entry(home, env).exists()
     fun start(on: Boolean, home: File = user, exe: String? = Host.exe, env: (String) -> String? = System::getenv): Boolean = runCatching { val f = entry(home, env); if (!on) { f.delete(); return !f.exists() }; if (exe == null) return false; f.parentFile.mkdirs(); f.writeText(desktop(exe)); true }.getOrDefault(false)
-    fun desktop(exe: String) = "[Desktop Entry]\nType=Application\nName=Life Tracker Studio\nExec=${quote(exe)} --quiet\nIcon=$ID\nTerminal=false\nX-GNOME-Autostart-enabled=true\n"
+    /** GNOME looks for the first word of the line before it understands a doubled percent sign, so there "env" comes first. */
+    fun desktop(exe: String) = "[Desktop Entry]\nType=Application\nName=Life Tracker Studio\nExec=${if ('%' in exe) "env " else ""}${quote(exe)} --quiet\nIcon=$ID\nTerminal=false\nX-GNOME-Autostart-enabled=true\n"
     /** A path the way such a file wants it: in quotes, with its own signs escaped twice, and a percent sign doubled. */
     fun quote(s: String) = "\"" + s.replace(Regex("[\"`$\\\\]")) { "\\" + it.value }.replace("\\", "\\\\").replace("%", "%%") + "\""
 
@@ -44,7 +45,9 @@ object Linux {
     /** The registration with Google, which is put next to the finished program and not into its code. */
     fun google(exe: String? = Host.exe): String? = if (!Host.linux || exe == null) null else File(File(exe).canonicalFile.parentFile.parentFile, "lib/app/google.json").takeIf { it.exists() }?.readText()
     /** Before the first window: large screens, which Java only knows from GNOME. */
-    fun before() { if (!Host.linux || System.getProperty("sun.java2d.uiScale") != null || System.getenv("GDK_SCALE") != null) return; val dpi = Screen.dpi() ?: return; if (dpi >= 168) System.setProperty("sun.java2d.uiScale", "${(dpi / 96).toInt().coerceAtLeast(2)}") }
+    fun before() { if (!Host.linux || System.getProperty("sun.java2d.uiScale") != null || System.getenv("GDK_SCALE") != null) return; val (whole, rest) = scale(Screen.dpi() ?: return); if (whole > 1) System.setProperty("sun.java2d.uiScale", "$whole"); more = rest }
+    /** Java only knows whole steps on Linux. What is left of 125 or 150 percent is done by the window itself. */ var more = 1f; private set
+    fun scale(dpi: Double): Pair<Int, Float> { val f = (dpi / 96).coerceIn(1.0, 4.0); val whole = if (f >= 1.75) Math.round(f).toInt() else 1; val rest = (f / whole).toFloat(); return whole to if (rest in .95f..1.1f) 1f else rest }
     /** The name under which the desktop files the window, so it gets the right icon. */
     fun named() { if (Host.linux) runCatching { val k = java.awt.Toolkit.getDefaultToolkit(); k.javaClass.getDeclaredField("awtAppClassName").apply { isAccessible = true }.set(k, ID) } }
 

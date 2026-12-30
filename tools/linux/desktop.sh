@@ -1,8 +1,9 @@
 #!/bin/bash
-# On a real desktop with a panel (XFCE, or KDE with DESK=kde): the icon by the clock, its menu, the small windows, the pet, PC time, start with the computer.  dbus-run-session bash desktop.sh <app> <folder for results>
+# On a real desktop with a panel (XFCE, KDE with DESK=kde, Cinnamon with DESK=cinnamon): the icon by the clock, its menu, the small windows, the pet, PC time, start with the computer.  dbus-run-session bash desktop.sh <app> <folder for results>
 set -u; app=$1; out=$2; mkdir -p "$out"; bad=0; export LT_HOME=/tmp/lt; rm -rf $LT_HOME
 say() { echo "$1  $2"; [ "$1" = ok ] || bad=1; }; shot() { import -window root "$out/$1.png"; }
 if [ "${DESK:-}" = kde ]; then export XDG_CURRENT_DESKTOP=KDE KDE_FULL_SESSION=true KDE_SESSION_VERSION=5 QT_QUICK_BACKEND=software; kwin_x11 >/dev/null 2>&1 & sleep 2; kded5 >/dev/null 2>&1 & sleep 1; plasmashell >/dev/null 2>&1 & sleep 14
+elif [ "${DESK:-}" = cinnamon ]; then export XDG_SESSION_TYPE=x11 XDG_CURRENT_DESKTOP=X-Cinnamon DESKTOP_SESSION=cinnamon LIBGL_ALWAYS_SOFTWARE=1; $(ls /usr/libexec/xapps/xapp-sn-watcher /usr/lib/*/xapps/xapp-sn-watcher /usr/lib/xapps/xapp-sn-watcher 2>/dev/null | head -1) >/dev/null 2>&1 & sleep 1; cinnamon > "$out/cinnamon.txt" 2>&1 & sleep 16
 else export XFCE_PANEL_MIGRATE_DEFAULT=1 XDG_CURRENT_DESKTOP=XFCE; xfsettingsd & sleep 1; xfwm4 --compositor=on >/dev/null 2>&1 & sleep 1; xfdesktop >/dev/null 2>&1 & xfce4-panel >/dev/null 2>&1 & sleep 5; fi
 start() { "$app" "$@" >> "$out/run.txt" 2>&1 & p=$!; }
 flag() { python3 - "$@" <<'P'
