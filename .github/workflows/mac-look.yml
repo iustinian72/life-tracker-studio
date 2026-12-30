@@ -1,0 +1,21 @@
+# Apple's own tool looks at the seal of the Apple-chip test copy. Nothing is published.
+name: Mac test copy, Apple's check
+on:
+  push:
+    branches: [mac-copy]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  look:
+    strategy: { fail-fast: false, matrix: { os: [macos-15-intel, macos-26-intel, macos-15] } }
+    runs-on: "${{ matrix.os }}"
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: mac-apple-copy-linux, run-id: 52729269295, github-token: "${{ github.token }}", path: got }
+      - run: |
+          ditto -x -k got/Life-Tracker-Studio-Mac-Apple-TEST.zip x; app="x/Life Tracker Studio.app"
+          codesign --verify --deep --strict --verbose=2 "$app"; codesign -dv --entitlements - "$app" 2>&1
+          spctl -a -vv "$app" 2>&1 || true
+          if [ "$(uname -m)" = arm64 ]; then mkdir t; "$app/Contents/MacOS/Life Tracker Studio" --selftest "$PWD/t"; cat t/selftest.txt; fi
