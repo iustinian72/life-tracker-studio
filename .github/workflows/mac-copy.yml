@@ -1,0 +1,32 @@
+# Puts together a test copy for Apple chips on an Intel Mac, because GitHub has no free Apple-chip Mac. It can't be started here, only looked over. Nothing is published.
+name: Mac test copy
+
+on:
+  push:
+    branches: [mac-copy]
+
+permissions:
+  contents: read
+
+jobs:
+  copy:
+    runs-on: macos-15-intel
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, architecture: arm64 }
+      - run: echo "ARM=$JAVA_HOME" >> "$GITHUB_ENV"
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, architecture: x64 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: 8.14.3 }
+      - run: python3 tools/phone.py
+      - run: bash tools/mac/icon.sh
+      - name: The app with the graphics library for Apple chips
+        run: gradle createDistributable -Pchip=apple --console=plain
+      - name: Swap the Intel parts for Apple-chip parts
+        run: bash tools/mac/apple-copy.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: mac-apple-copy, path: out, retention-days: 14 }

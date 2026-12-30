@@ -19,7 +19,7 @@ sourceSets {
     test { kotlin.srcDir("$phone/test/java/com/lifetracker/app"); kotlin.exclude("HelpTest.kt", "CalmTest.kt", "EditionTest.kt", "ExportTest.kt", "FeatTest.kt", "LangTest.kt", "LiteTest.kt", "OddTest.kt", "PlanTest.kt", "ShareTest.kt", "SimpleTest.kt", "VersusTest.kt", "YearTest.kt") }
 }
 dependencies {
-    implementation(compose.desktop.currentOs); implementation(compose.material3); implementation(compose.materialIconsExtended)
+    implementation(if (providers.gradleProperty("chip").orNull == "apple") compose.desktop.macos_arm64 else compose.desktop.currentOs); implementation(compose.material3); implementation(compose.materialIconsExtended)
     implementation(project(":engine")); implementation("org.jetbrains.kotlinx:kotlinx-coroutines-swing:1.10.2"); implementation("org.xerial:sqlite-jdbc:3.47.1.0"); implementation("net.java.dev.jna:jna-platform:" + if (onMac) "5.17.0" else "5.6.0") // the older one knows no Apple chips
     testImplementation(kotlin("test-junit"))
 }
