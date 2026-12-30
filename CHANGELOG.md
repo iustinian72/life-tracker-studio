@@ -3,6 +3,11 @@
 ## 5.1.0
 Together with Android 2.1.
 - The whole day in one sentence: slept 7, 9k steps, 35 lunch, gym an hour, mood 7. You see what was understood, leave out what you don't want, and log the rest at once. In English and Romanian, without the internet.
+- Moonshot has focus trees. Each of the 18 missions got one with 31 focuses, written by hand: one focus at a time, two paths that shut each other out, effects that last as long as you keep them, and conditions that your log opens. It replaces engines, stages, good burns and stages of your own.
+- Every tier has its own focuses and harder tasks, and Tier III has its own endings: 90 endings in all.
+- Things happen on the way and you decide: after three dark days, ten in a row, or halfway and behind.
+- Every held day, every finished focus, every path and every landing gets its moment, with light and sound.
+- The star map is a real map: drag it, zoom it, and see what every flight left behind and which endings are still waiting.
 - Your first domino: the one habit that pulls the others along, with falling stones and the numbers behind it. Under Habits, once it holds up against luck.
 - Coming back after empty days is part of finishing a day now.
 - The Journal keeps the name of the day whole in narrow windows.

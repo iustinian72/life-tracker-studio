@@ -3,6 +3,11 @@
 ## 5.1.0
 Împreună cu Android 2.1.
 - Toată ziua într-o propoziție: am dormit 7 ore, 9000 de pași, 35 prânz, sală o oră, stare 7. Vezi ce s-a înțeles, lași deoparte ce nu vrei și notezi restul dintr-o dată. În română și engleză, fără internet.
+- Moonshot are copaci de focusuri. Fiecare dintre cele 18 misiuni a primit unul cu 31 de focusuri, scrise de mână: un singur focus odată, două căi care se exclud, efecte care țin cât timp le păstrezi și condiții pe care le deschide jurnalul tău. Înlocuiește motoarele, etapele, arderile bune și etapele proprii.
+- Fiecare nivel are focusuri proprii și sarcini mai grele, iar Nivelul III are finaluri proprii: 90 de finaluri în total.
+- Pe drum se întâmplă lucruri, iar tu hotărăști: după trei zile ratate, după zece la rând sau la jumătate, când ești în urmă.
+- Fiecare zi ținută, fiecare focus terminat, fiecare cale și fiecare aterizare își are momentul ei, cu lumină și sunet.
+- Harta stelară e o hartă adevărată: o tragi, o mărești și vezi ce a lăsat în urmă fiecare zbor și ce finaluri te mai așteaptă.
 - Primul tău domino: obiceiul care le trage după el pe celelalte, cu piese care cad și cifrele din spate. La Obiceiuri, după ce trece testul norocului.
 - Întoarcerea după zile goale face acum parte din încheierea zilei.
 - Jurnalul păstrează întreg numele zilei și în ferestre înguste.
