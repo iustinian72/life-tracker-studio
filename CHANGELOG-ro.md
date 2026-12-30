@@ -1,5 +1,11 @@
 # Noutăți
 
+## 5.2.1
+Împreună cu Android 2.2.2.
+- Bifele făcute pe telefon și pe PC înainte să se întâlnească rămân toate. Până acum rămânea doar cea mai nouă, la zilele unui focus și la zilele lăsate afară dintr-un experiment.
+- Dacă telefonul și PC-ul începuseră fiecare câte un zbor sau câte un experiment, rămâneau deschise amândouă. Acum merge mai departe cel început primul, iar celălalt se încheie și rămâne în listă.
+- Pe un disc lent, spectacolul de la sfârșitul zilei putea veni de două ori. Ce își notează aplicația contează acum imediat.
+
 ## 5.2.0
 Împreună cu Android 2.2.
 - Moonshot are copaci de focusuri. Fiecare dintre cele 18 misiuni a primit unul cu 31 de focusuri, scrise de mână: un singur focus odată, două căi care se exclud, efecte care țin cât timp le păstrezi și condiții pe care le deschide jurnalul tău. Înlocuiește motoarele, etapele, arderile bune și etapele proprii.

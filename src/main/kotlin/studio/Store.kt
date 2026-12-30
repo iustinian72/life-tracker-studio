@@ -22,6 +22,7 @@ private val MARKS: Map<String, Int> by lazy { FEATS.filter { it.id.startsWith("m
 class Store(val home: File = HOME, private val scope: CoroutineScope, /** Which day it is. Tests play through midnight with it. */ private val clock: () -> LocalDate = LocalDate::now) {
     private var mended: String? = null
     private val db = open()
+    /** On its way to the disk. Read from here until it is there, or a slow disk would answer with what was before. */ private class Noted(val v: String); private val noted = java.util.concurrent.ConcurrentHashMap<String, Noted>()
     /** A new version may bring a theme with a name somebody already used for one of their own. Theirs is renamed once and stays chosen, so neither covers the other. */
     init { val taken = (PRESETS + PHONE_THEMES).map { it.name }.toSet(); val own = db.themes(); own.filter { it.name in taken }.forEach { t -> val n = generateSequence(1) { it + 1 }.map { if (it == 1) "My ${t.name}" else "My ${t.name} $it" }.first { x -> x !in taken && own.none { it.name == x } }; db.keep(t.copy(name = n)); db.dropTheme(t.name); listOf("theme", "day", "night").forEach { k -> if (db.flag(k) == t.name) db.flag(k, n) } } }
     /** A damaged file is put aside, never deleted, and the newest backup takes its place. */
@@ -97,7 +98,7 @@ class Store(val home: File = HOME, private val scope: CoroutineScope, /** Which 
     fun branches(): List<Branch> = if (demo) emptyList() else db.branches()
     fun keepBranch(b: Branch) { if (!demo) later { db.keep(b) } }
     fun dropBranch(id: String) { if (!demo) later { db.dropBranch(id) } }
-    fun flag(k: String): String? = db.flag(k)
+    fun flag(k: String): String? = noted[k]?.v ?: db.flag(k)
     /** Whether the pet walks over the taskbar while the window is closed. */ var petOutside by mutableStateOf(db.flag("petout") == "1"); private set
     fun petOut(on: Boolean) { petOutside = on; flag("petout", if (on) "1" else "0"); if (on) stayInTray(true) }
     private var petPick by mutableStateOf(db.flag("pet"))
@@ -105,7 +106,7 @@ class Store(val home: File = HOME, private val scope: CoroutineScope, /** Which 
     val pet: Pet get() = petOf(if (demo) petPick else data.prefs["pet"] ?: petPick)
     private var petTried: Pet? = null
     fun choosePet(p: Pet) { if (petPick != null && petPick != p.key) mark("bothpets"); petPick = p.key; flag("pet", p.key); if (demo) petTried = p else edit { it.copy(prefs = it.prefs + ("pet" to p.key)) } }
-    fun flag(k: String, v: String) { later { db.flag(k, v) } }
+    fun flag(k: String, v: String) { val n = Noted(v); noted[k] = n; later { db.flag(k, v); noted.remove(k, n) } }
     /** What is there only for the eye. */ var fx by mutableStateOf(Fx.read(db.flag("fx"))); private set
     /** Whether the effects were chosen, or are still as they came. */ var fxOwn by mutableStateOf(db.flag("fx") != null); private set
     fun fx(l: Set<Fx>) { if ((l - fx).isNotEmpty()) mark("effects"); fx = l; fxOwn = true; flag("fx", l.joinToString(",") { it.name }) }
