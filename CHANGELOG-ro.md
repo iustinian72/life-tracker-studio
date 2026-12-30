@@ -1,5 +1,11 @@
 # Noutăți
 
+## 5.3.0
+Împreună cu Android 2.3.
+- Moneda ta: 36 din care să alegi, în Setări, Aplicația. Apare peste tot, și pe telefon. Sumele deja notate își păstrează cifrele, nimic nu se convertește.
+- Extrasele de cont, propoziția pentru o zi și rândurile scurte ca 12 € prânz sunt înțelese în moneda aleasă.
+- Antrenamentele adăugate pe telefon și pe PC înainte să se întâlnească rămân amândouă. Până acum rămânea doar lista mai nouă.
+
 ## 5.2.2
 Împreună cu Android 2.2.2.
 - Conectare cu Google: o copie de rezervă în propriul tău Google Drive în fiecare zi în care folosești aplicația, fără alt program. În Setări, Date. Te conectezi la Google în browserul tău, iar aplicația vede doar copia pe care o face acolo, nimic altceva din Drive.

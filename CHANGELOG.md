@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.3.0
+Together with Android 2.3.
+- Your own currency: 36 to choose from, under Settings, This app. It shows everywhere, also on your phone. Sums you already logged keep their numbers, nothing is converted.
+- Bank statements, the sentence for a day and quick lines like €12 lunch are understood in it.
+- Workouts added on the phone and on the PC before they met both stay. Until now only the newer list did.
+
 ## 5.2.2
 Together with Android 2.2.2.
 - Connect with Google: a backup in your own Google Drive every day you use the app, without any extra program. Under Settings, Data. You sign in with Google in your browser, and the app can only see the backup file it makes there, nothing else in your Drive.
