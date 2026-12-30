@@ -72,7 +72,6 @@ fun DrawScope.banner(id: String, tone: Color, tier: Tier, s: Float = 0f) { val W
         "plain" -> {}
         else -> { drawCircle(Brush.radialGradient(listOf(g.copy(alpha = .28f), Color.Transparent), Offset(W * .85f, 0f), H * 1.2f), H * 1.2f, Offset(W * .85f, 0f)); for (i in 0 until 18) { val x = ((i * .618f + s * .003f * (1 + i % 3)) % 1f) * W; drawCircle(Color.White.copy(alpha = .06f + .1f * abs(sin(s * .7f + i))), (1.5f + i % 4) * density, Offset(x, H * ((i * .377f) % 1f))) } } } }
 
-private val PATHS = java.util.concurrent.ConcurrentHashMap<String, List<Pair<Color, Path>>>()
-/** One of the drawn pictures, round, with its middle at [o]. */
-fun DrawScope.portrait(id: String, o: Offset, r: Float) { val x = portrait(id) ?: return; val l = PATHS.getOrPut(id) { x.shapes.map { (c, d) -> Color(c) to androidx.compose.ui.graphics.vector.PathParser().parsePathString(d).toPath() } }
-    clipPath(Path().apply { addOval(Rect(o, r)) }) { withTransform({ translate(o.x - r, o.y - r); scale(r / 50f, r / 50f, Offset.Zero) }) { l.forEach { (c, p) -> drawPath(p, c) } } } }
+/** One of the cast on a round ground, with its middle at [o]. Neighbours of one colour are drawn together. */
+fun DrawScope.portrait(id: String, o: Offset, r: Float) { val x = portrait(id) ?: return; val q = r * 2 / 36f; val a = Offset(o.x - q * Portrait.SIDE / 2, o.y - q * Portrait.SIDE / 2 + q * (if (x.group == "Animals") 1f else 3.5f))
+    clipPath(Path().apply { addOval(Rect(o, r)) }) { x.rows.forEachIndexed { j, row -> var i = 0; while (i < row.length) { val ch = row[i]; var k = i + 1; while (k < row.length && row[k] == ch) k++; x.colors[ch]?.let { drawRect(Color(it), Offset(a.x + i * q, a.y + j * q), Size(q * (k - i) + q * .04f, q * 1.04f)) }; i = k } } } }

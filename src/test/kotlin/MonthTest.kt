@@ -1,6 +1,5 @@
-package com.lifetracker.studio
-
 import com.lifetracker.app.engine.*
+import com.lifetracker.studio.*
 import kotlin.test.*
 
 /** What came with the first month: the next stop, days from other apps, the letter, habits that tick themselves and the seasons. */
