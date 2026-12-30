@@ -32,6 +32,7 @@ class Store(val home: File = HOME, private val scope: CoroutineScope, /** Which 
     private val disk = Dispatchers.IO.limitedParallelism(1)
     private var own = db.read().let { r -> if (r.bad.isNotEmpty()) { aside(r.bad); mended = "${r.bad.size} damaged entries were put aside, in a file next to your data. Everything else is here." }; r.data }
     var today by mutableStateOf(clock().toEpochDay().toInt()); private set
+    init { Eyes.on = db.flag("eyes") == "1" }
     var demo by mutableStateOf(db.flag("demo") == "1"); private set
     var data by mutableStateOf(if (demo) sample() else own); private set
     var snap by mutableStateOf<Snap?>(null); private set
