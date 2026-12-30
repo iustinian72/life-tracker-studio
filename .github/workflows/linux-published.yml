@@ -24,7 +24,8 @@ jobs:
       - uses: actions/checkout@v4
       - run: gh release download "$TAG" -D release -R "$GITHUB_REPOSITORY" && sha256sum release/*
         env: { GH_TOKEN: "${{ github.token }}" }
-      - run: docker run --rm -v "$PWD:/w" ${{ matrix.on }} bash /w/tools/linux/smoke.sh /w/release /w/out | tee log.txt; grep -q "== fine on" log.txt && grep -q "Connect with Google: yes" log.txt
+      - run: |
+          docker run --rm -v "$PWD:/w" ${{ matrix.on }} bash /w/tools/linux/smoke.sh /w/release /w/out | tee log.txt; grep -q "== fine on" log.txt && grep -q "Connect with Google: yes" log.txt
 
   unpacked:
     runs-on: ubuntu-24.04
@@ -32,4 +33,5 @@ jobs:
     steps:
       - run: gh release download "$TAG" -p "*.tar.gz" -R "$GITHUB_REPOSITORY" && tar xzf *.tar.gz && sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends xvfb xauth libxss1 >/dev/null
         env: { GH_TOKEN: "${{ github.token }}" }
-      - run: mkdir out && xvfb-run -a life-tracker-studio/bin/life-tracker-studio --selftest "$PWD/out"; cat out/selftest.txt; grep -q "Connect with Google: yes" out/selftest.txt && ! grep -q "^FAIL" out/selftest.txt
+      - run: |
+          mkdir out && xvfb-run -a life-tracker-studio/bin/life-tracker-studio --selftest "$PWD/out"; cat out/selftest.txt; grep -q "Connect with Google: yes" out/selftest.txt && ! grep -q "^FAIL" out/selftest.txt
