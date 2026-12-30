@@ -13,7 +13,7 @@ gradle test                    runs the tests
 gradle createDistributable     the app as a folder
 ```
 
-On Linux, `python3 tools/linux/fonts.py` gets the two fonts first, and `python3 tools/linux/pack.py` makes the packages. `.github/workflows/linux.yml` shows every step, and tries the packages on seven distributions.
+On Linux, `python3 tools/linux/fonts.py` gets the two fonts first, and `python3 tools/linux/pack.py` makes the packages. `tools/linux/key.py` then puts the registration with Google into them, on the computer that has it. `.github/workflows/linux.yml` shows every step, and tries the packages on seven distributions.
 
 The calculations and the sync are the phone app's own code, so both always agree. How it is built: [PLAN.md](../PLAN.md).
 

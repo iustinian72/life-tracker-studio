@@ -1,0 +1,35 @@
+# Takes the Linux files from the release page, the way a visitor does, and installs and starts them everywhere.
+name: Linux, as published
+
+on:
+  push:
+    branches: [linux-check]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  TAG: linux-v1.0.1
+
+jobs:
+  install:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        on: ["ubuntu:22.04", "ubuntu:24.04", "ubuntu:26.04", "debian:12", "debian:13", "fedora:latest", "opensuse/tumbleweed"]
+    steps:
+      - uses: actions/checkout@v4
+      - run: gh release download "$TAG" -D release -R "$GITHUB_REPOSITORY" && sha256sum release/*
+        env: { GH_TOKEN: "${{ github.token }}" }
+      - run: docker run --rm -v "$PWD:/w" ${{ matrix.on }} bash /w/tools/linux/smoke.sh /w/release /w/out | tee log.txt; grep -q "== fine on" log.txt && grep -q "Connect with Google: yes" log.txt
+
+  unpacked:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - run: gh release download "$TAG" -p "*.tar.gz" -R "$GITHUB_REPOSITORY" && tar xzf *.tar.gz && sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends xvfb xauth libxss1 >/dev/null
+        env: { GH_TOKEN: "${{ github.token }}" }
+      - run: mkdir out && xvfb-run -a life-tracker-studio/bin/life-tracker-studio --selftest "$PWD/out"; cat out/selftest.txt; grep -q "Connect with Google: yes" out/selftest.txt && ! grep -q "^FAIL" out/selftest.txt

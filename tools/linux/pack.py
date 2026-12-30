@@ -35,6 +35,7 @@ def run(*a, **k): subprocess.run([str(x) for x in a], check=True, **k)
 assert (APP / "bin" / ID).exists(), f"build it first: gradle createDistributable ({APP})"
 if BOX.exists(): shutil.rmtree(BOX)
 OUT.mkdir(exist_ok=True); root = BOX / "root"; opt = root / "opt" / ID; shutil.copytree(APP, opt, symlinks=True)
+(opt / "lib/app/google.json").write_bytes(b"{}".ljust(400))  # filled by tools/linux/key.py, never here
 def put(p, text): f = root / p; f.parent.mkdir(parents=True, exist_ok=True); f.write_text(text, "utf8")
 (root / "usr/bin").mkdir(parents=True); (root / "usr/bin" / ID).symlink_to(f"/opt/{ID}/bin/{ID}")
 put(f"usr/share/applications/{ID}.desktop", DESKTOP); put("usr/share/metainfo/dev.lifetracker.studio.metainfo.xml", META); put(f"usr/share/doc/{ID}/copyright", (R / "LICENSE").read_text("utf8"))
@@ -62,7 +63,7 @@ libs = ["libX11.so.6", "libXext.so.6", "libXi.so.6", "libXrender.so.1", "libXtst
 spec = BOX / "app.spec"; spec.write_text(f"""%global __os_install_post %{{nil}}
 %global _build_id_links none
 %global debug_package %{{nil}}
-%define _binary_payload w19.zstdio
+%define _binary_payload w6.xzdio
 Name: {ID}
 Version: {V}
 Release: 1

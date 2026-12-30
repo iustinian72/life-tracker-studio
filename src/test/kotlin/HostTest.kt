@@ -37,4 +37,5 @@ class HostTest {
         val k = Linux.key(home, none); assertEquals(32, k.size); assertContentEquals(k, Linux.key(home, none)) } finally { home.deleteRecursively() } }
     @Test fun programsOfLinux() { if (!Host.linux) return; assertEquals("Google Chrome", Watch.nice("Google-chrome")); assertEquals("Files", Watch.nice("org.gnome.Nautilus")); assertEquals("Text Editor", Watch.nice("org.gnome.TextEditor")); assertEquals("XTerm", Watch.nice("XTerm")); assertEquals("Android Studio", Watch.nice("jetbrains-studio")) }
     @Test fun secretStaysSecretOnLinux() { if (!Host.linux) return; val a = Safe.lock("key"); assertEquals("key", Safe.open(a)); assertNotEquals("a2V5", a) }
+    @Test fun googleLiesNextToTheProgram() { if (!Host.linux) return; val d = Files.createTempDirectory("host").toFile(); try { File(d, "bin").mkdirs(); File(d, "lib/app").mkdirs(); val x = File(d, "bin/x"); x.writeText(""); assertNull(Linux.google(x.path)); File(d, "lib/app/google.json").writeText("{}"); assertEquals("{}", Linux.google(x.path)) } finally { d.deleteRecursively() } }
 }

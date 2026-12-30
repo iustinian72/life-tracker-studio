@@ -4,7 +4,7 @@
 
 <p align="center">
 <a href="https://github.com/iustinian72/life-tracker-studio/releases/latest"><img src="https://img.shields.io/badge/Download_for_Windows-Installer-276DF9?style=for-the-badge" alt="Download for Windows" height="42"></a>
-<a href="https://github.com/iustinian72/life-tracker-studio/releases/tag/linux-v1.0"><img src="https://img.shields.io/badge/Download_for_Linux-deb%2C_rpm%2C_tar.gz-B8860B?style=for-the-badge&logo=linux&logoColor=white" alt="Download for Linux" height="42"></a>
+<a href="https://github.com/iustinian72/life-tracker-studio/releases/tag/linux-v1.0.1"><img src="https://img.shields.io/badge/Download_for_Linux-deb%2C_rpm%2C_tar.gz-B8860B?style=for-the-badge&logo=linux&logoColor=white" alt="Download for Linux" height="42"></a>
 <a href="https://github.com/iustinian72/life-tracker/releases/latest"><img src="https://img.shields.io/badge/Download_for_Android-APK-0B8A4D?style=for-the-badge&logo=android&logoColor=white" alt="Download for Android" height="42"></a>
 </p>
 
@@ -40,14 +40,14 @@ The computer companion of [Life Tracker for Android](https://github.com/iustinia
 
 ## Linux
 
-Linux 1.0 has the same pages and the same sync as Studio 5.2.2 for Windows. It needs a 64-bit Intel or AMD computer.
+Linux 1.0.1 has the same pages and the same sync as Studio 5.2.2 for Windows. It needs a 64-bit Intel or AMD computer.
 
 | Your Linux | Download | Then, in the folder with the file |
 |---|---|---|
-| Ubuntu 22.04 or newer, Linux Mint 21 or newer, Debian 12 or newer | [.deb](https://github.com/iustinian72/life-tracker-studio/releases/download/linux-v1.0/life-tracker-studio_1.0_amd64.deb) | `sudo apt install ./life-tracker-studio_1.0_amd64.deb` |
-| Fedora | [.rpm](https://github.com/iustinian72/life-tracker-studio/releases/download/linux-v1.0/life-tracker-studio-1.0.x86_64.rpm) | `sudo dnf install ./life-tracker-studio-1.0.x86_64.rpm` |
-| openSUSE | [.rpm](https://github.com/iustinian72/life-tracker-studio/releases/download/linux-v1.0/life-tracker-studio-1.0.x86_64.rpm) | `sudo zypper install --allow-unsigned-rpm ./life-tracker-studio-1.0.x86_64.rpm` |
-| Any other | [.tar.gz](https://github.com/iustinian72/life-tracker-studio/releases/download/linux-v1.0/life-tracker-studio-1.0-x86_64.tar.gz) | unpack it and start `life-tracker-studio/bin/life-tracker-studio` |
+| Ubuntu 22.04 or newer, Linux Mint 21 or newer, Debian 12 or newer | [.deb](https://github.com/iustinian72/life-tracker-studio/releases/download/linux-v1.0.1/life-tracker-studio_1.0.1_amd64.deb) | `sudo apt install ./life-tracker-studio_1.0.1_amd64.deb` |
+| Fedora | [.rpm](https://github.com/iustinian72/life-tracker-studio/releases/download/linux-v1.0.1/life-tracker-studio-1.0.1.x86_64.rpm) | `sudo dnf install ./life-tracker-studio-1.0.1.x86_64.rpm` |
+| openSUSE | [.rpm](https://github.com/iustinian72/life-tracker-studio/releases/download/linux-v1.0.1/life-tracker-studio-1.0.1.x86_64.rpm) | `sudo zypper install --allow-unsigned-rpm ./life-tracker-studio-1.0.1.x86_64.rpm` |
+| Any other | [.tar.gz](https://github.com/iustinian72/life-tracker-studio/releases/download/linux-v1.0.1/life-tracker-studio-1.0.1-x86_64.tar.gz) | unpack it and start `life-tracker-studio/bin/life-tracker-studio` |
 
 Afterwards it is in your list of programs. To update, install the newer file the same way. Your data stays in `~/.local/share/life-tracker-studio`.
 
@@ -56,7 +56,6 @@ Afterwards it is in your list of programs. To update, install the newer file the
 
 - **The icon by the clock** needs a desktop that shows such icons: KDE, XFCE, Cinnamon, and GNOME on Ubuntu do. Plain GNOME, for example on Fedora, needs the extension [AppIndicator Support](https://extensions.gnome.org/extension/615/appindicator-support/). Without it, start the app again to get its window back.
 - **PC time by program** works where the desktop runs on X11. On Wayland no program may ask which other one is in front. On GNOME the app then counts only the hours; on other Wayland desktops PC time stays off.
-- **Connect with Google** isn't in Linux 1.0 yet. Under *Settings, Data* you can choose a second folder for the backups instead, for example one that your cloud keeps in sync.
 - **Your phone can't find the computer?** A firewall may be in the way. Allow the app's port in it, or type the address that the app shows on the phone.
 </details>
 

@@ -119,3 +119,31 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: gnome, path: out, retention-days: 7 }
+
+  kde:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: packages, path: release }
+      - run: sudo apt-get update -qq; sudo apt-get install -y -qq --no-install-recommends ./release/*.deb plasma-desktop plasma-workspace kwin-x11 kded5 breeze-icon-theme xvfb xauth xterm xdotool x11-utils imagemagick libglib2.0-bin dbus-daemon >/dev/null
+      - run: DESK=kde xvfb-run -a -s "-screen 0 1600x1000x24" dbus-run-session bash tools/linux/desktop.sh /usr/bin/life-tracker-studio "$PWD/out"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: kde, path: out, retention-days: 7 }
+
+  network:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: packages, path: release }
+      - name: A phone and a computer find each other on a network of their own
+        run: |
+          mkdir app && tar xzf release/*.tar.gz -C app && docker network create home
+          run() { docker run --rm --network home -v "$PWD:/w" "${@:2}" eclipse-temurin:21 java -cp "/w/app/life-tracker-studio/lib/app/*" /w/tools/linux/Probe.java "$1"; }
+          docker pull -q eclipse-temurin:21; run pc > pc.txt 2>&1 & sleep 6; run phone; sleep 2; cat pc.txt; grep -q "computer done" pc.txt

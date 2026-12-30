@@ -41,6 +41,8 @@ object Linux {
     fun key(home: File = user, env: (String) -> String? = System::getenv): ByteArray { val f = File(config(env, home), "$ID/key"); runCatching { f.readBytes() }.getOrNull()?.takeIf { it.size == 32 }?.let { return it }
         val k = ByteArray(32).also { java.security.SecureRandom().nextBytes(it) }; f.parentFile.mkdirs(); mine(f.parentFile); if (!f.exists()) f.createNewFile(); mine(f); f.writeBytes(k); return k }
 
+    /** The registration with Google, which is put next to the finished program and not into its code. */
+    fun google(exe: String? = Host.exe): String? = if (!Host.linux || exe == null) null else File(File(exe).canonicalFile.parentFile.parentFile, "lib/app/google.json").takeIf { it.exists() }?.readText()
     /** Before the first window: large screens, which Java only knows from GNOME. */
     fun before() { if (!Host.linux || System.getProperty("sun.java2d.uiScale") != null || System.getenv("GDK_SCALE") != null) return; val dpi = Screen.dpi() ?: return; if (dpi >= 168) System.setProperty("sun.java2d.uiScale", "${(dpi / 96).toInt().coerceAtLeast(2)}") }
     /** The name under which the desktop files the window, so it gets the right icon. */
