@@ -19,7 +19,7 @@ import com.lifetracker.app.engine.*
 import com.lifetracker.app.engine.Conquest
 import kotlin.math.*
 
-enum class Deck(val label: String) { FLIGHT("Flight"), TELEMETRY("Telemetry"), LOG("Log"), MAP("Star map") }
+enum class Deck(val label: String) { FLIGHT("Flight"), TELEMETRY("Telemetry"), LOG("Flight log"), MAP("Star map") }
 @OptIn(ExperimentalLayoutApi::class) @Composable fun MoonPage(st: Store, desk: Desk) { val t = th; val sn = st.snap ?: return; val c = sn.data.conquest(); var deck by remember { mutableStateOf(Deck.FLIGHT) }; val s = rememberScrollState(); val past = remember(sn) { sn.data.conquests().filter { it.over != null }.sortedByDescending { it.start } }; val best = remember(sn) { sn.mastery() }; LaunchedEffect(deck) { s.scrollTo(0) }; val g = remember(sn, c) { c?.let { Campaign(sn, it) } }
     Box(Modifier.fillMaxSize()) { Column(Modifier.fillMaxSize().verticalScroll(s).padding(start = if (t.soft) 6.dp else 20.dp, end = 22.dp, top = 6.dp, bottom = 40.dp), Arrangement.spacedBy(16.dp)) {
             if (g == null) { Row { Tabs(listOf(Deck.FLIGHT, Deck.MAP), if (deck == Deck.MAP) deck else Deck.FLIGHT, { if (it == Deck.MAP) it.label else "New flight" }) { deck = it } }; if (deck == Deck.MAP) StarMap(st, desk, sn, best) { deck = Deck.FLIGHT } else WarPlan(st, desk, sn, best, past); PastFlights(st, desk, sn, past) }
