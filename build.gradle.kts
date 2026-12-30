@@ -16,7 +16,7 @@ kotlin { compilerOptions { jvmTarget.set(JvmTarget.JVM_17); optIn.addAll("androi
 java { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
 sourceSets {
     // The phone's engine tests that need nothing from Android run here too.
-    test { kotlin.srcDir("$phone/test/java/com/lifetracker/app"); kotlin.exclude("HelpTest.kt", "CalmTest.kt", "EditionTest.kt", "ExportTest.kt", "EyesTest.kt", "FuzzTest.kt", "FeatTest.kt", "LangTest.kt", "LiteTest.kt", "OddTest.kt", "PlanTest.kt", "ShareTest.kt", "SimpleTest.kt", "VersusTest.kt", "YearTest.kt") }
+    test { kotlin.srcDir("$phone/test/java/com/lifetracker/app"); kotlin.exclude("HelpTest.kt", "CalmTest.kt", "EditionTest.kt", "ExportTest.kt", "EyesTest.kt", "FuzzTest.kt", "HeavyTest.kt", "FeatTest.kt", "LangTest.kt", "LiteTest.kt", "OddTest.kt", "PlanTest.kt", "ShareTest.kt", "SimpleTest.kt", "VersusTest.kt", "YearTest.kt") }
 }
 dependencies {
     implementation(compose.desktop.currentOs); implementation(compose.material3); implementation(compose.materialIconsExtended)
