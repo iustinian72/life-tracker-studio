@@ -34,7 +34,7 @@ The Windows companion of [Life Tracker for Android](https://github.com/iustinian
 
 **Updating:** install the new version over the old one. Your data stays.
 
-**Which computers:** 64-bit Windows 11. Windows 10 (version 1809 or newer) should work, but nobody has tried it yet.
+**Which computers:** 64-bit Windows 11. Windows 10 (version 1809 or newer) should work, but it hasn't been tried there yet.
 
 ## If Windows blocks it
 
