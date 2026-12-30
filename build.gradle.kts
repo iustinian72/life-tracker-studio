@@ -34,7 +34,7 @@ compose.desktop.application {
     mainClass = "com.lifetracker.studio.MainKt"; jvmArgs("-Xmx512m", "-XX:+UseG1GC", "-XX:G1PeriodicGCInterval=10000", "-XX:MinHeapFreeRatio=10", "-XX:MaxHeapFreeRatio=20", "-Dskiko.buffering=DOUBLE") // gives memory back while idle: about 210 MB instead of 1 GB, measured
     // While developing, data stays in the project folder. The installed app uses %APPDATA%.
     if (gradle.startParameter.taskNames.any { it.endsWith("run") }) jvmArgs("-Dlt.home=${file(".data")}")
-    nativeDistributions { packageName = "Life Tracker Studio"; packageVersion = "5.1.0"; copyright = "© 2026 Iustinian Stefanescu"; modules("java.sql", "java.naming", "java.management", "jdk.unsupported", "jdk.crypto.ec", "jdk.accessibility"); vendor = "Iustinian Stefanescu"; description = "Life Tracker Studio"; windows { iconFile.set(project.file("icon.ico")) }
+    nativeDistributions { packageName = "Life Tracker Studio"; packageVersion = "5.2.0"; copyright = "© 2026 Iustinian Stefanescu"; modules("java.sql", "java.naming", "java.management", "jdk.unsupported", "jdk.crypto.ec", "jdk.accessibility"); vendor = "Iustinian Stefanescu"; description = "Life Tracker Studio"; windows { iconFile.set(project.file("icon.ico")) }
         macOS { packageVersion = "1.0.0"; dmgPackageVersion = "1.0.0"; bundleID = "com.lifetracker.studio"; dockName = "Life Tracker Studio"; minimumSystemVersion = "12.0"; appCategory = "public.app-category.productivity"; if (onMac) targetFormats(org.jetbrains.compose.desktop.application.dsl.TargetFormat.Dmg); file("build/icon.icns").let { if (it.exists()) iconFile.set(it) } } }
 }
 
