@@ -2132,3 +2132,16 @@ The whole day in one sentence: slept 7, 9k steps, 35 lunch, gym an hour, mood 7 
 Leave out {0} => Lasă deoparte: {0}
 Take {0} back in => Adaugă la loc: {0}
 The habit that pulls the others along. Tested against luck, but only an experiment can prove it => Obiceiul care le trage după el pe celelalte. Verificat împotriva norocului, dar numai un experiment o poate dovedi
+Open the report: {0} => Deschide raportul: {0}
+over 99% => peste 99%
+All {0} ideas => Toate cele {0} idei
+Your tracker => Trackerul tău
+The likely way from the change to the result => Drumul probabil de la schimbare la rezultat
+Your change => Schimbarea ta
+Pick an idea or write your own. The body shows where it begins. => Alege o idee sau scrie una a ta. Corpul arată unde începe.
+Empty so far => Gol până acum
+The science behind it: {0} => Știința din spate: {0}
+Everything side by side => Totul alăturat
+Right is better. The line holds the truth 19 times out of 20, and the grey band is too small to matter => La dreapta e mai bine. Linia cuprinde adevărul de 19 ori din 20, iar banda gri e prea mică să conteze
+The scale is in normal day-to-day swings: 0.2 is small, 0.5 you would notice, 0.8 is large. A bigger square means more days. => Scara e în oscilații obișnuite de la o zi la alta: 0,2 e puțin, 0,5 ai observa, 0,8 e mult. Un pătrat mai mare înseamnă mai multe zile.
+For: {0} => Pentru: {0}
