@@ -1,25 +1,27 @@
 <h1 align="center">Life Tracker Studio</h1>
 
-<p align="center"><b>Your days on a big screen: sleep, food, study, mood, screen time, habits and money.<br>Free, for Windows. With your phone or without it.</b></p>
+<p align="center"><b>Your days on a big screen: sleep, food, study, mood, screen time, habits and money.<br>Free, for Windows and Linux. With your phone or without it.</b></p>
 
 <p align="center">
 <a href="https://github.com/iustinian72/life-tracker-studio/releases/latest"><img src="https://img.shields.io/badge/Download_for_Windows-Installer-276DF9?style=for-the-badge" alt="Download for Windows" height="42"></a>
+<a href="https://github.com/iustinian72/life-tracker-studio/releases/tag/linux-v1.0"><img src="https://img.shields.io/badge/Download_for_Linux-deb%2C_rpm%2C_tar.gz-B8860B?style=for-the-badge&logo=linux&logoColor=white" alt="Download for Linux" height="42"></a>
 <a href="https://github.com/iustinian72/life-tracker/releases/latest"><img src="https://img.shields.io/badge/Download_for_Android-APK-0B8A4D?style=for-the-badge&logo=android&logoColor=white" alt="Download for Android" height="42"></a>
 </p>
 
 <p align="center">
 <img src="https://img.shields.io/github/v/release/iustinian72/life-tracker-studio?label=version&color=555" alt="Latest version">
 <img src="https://img.shields.io/badge/Windows-11%2C%2064--bit-555" alt="Windows 11, 64-bit">
+<img src="https://img.shields.io/badge/Linux-64--bit-555" alt="Linux, 64-bit">
 <img src="https://img.shields.io/badge/languages-English%20%7C%20Rom%C3%A2n%C4%83-555" alt="English and Romanian">
 </p>
 
 <p align="center"><img src="docs/today.png" alt="The Today page: a year as a wheel of days, a story card, today's conclusion as a dot chart, and the seven categories"></p>
 
 <p align="center">
-<a href="#install">Install</a> &nbsp;•&nbsp; <a href="#if-windows-blocks-it">If Windows blocks it</a> &nbsp;•&nbsp; <a href="#connect-your-phone">Connect your phone</a> &nbsp;•&nbsp; <a href="#what-you-can-do-with-it">What it does</a> &nbsp;•&nbsp; <a href="#privacy">Privacy</a> &nbsp;•&nbsp; <a href="#help">Help</a>
+<a href="#install">Install</a> &nbsp;•&nbsp; <a href="#linux">Linux</a> &nbsp;•&nbsp; <a href="#if-windows-blocks-it">If Windows blocks it</a> &nbsp;•&nbsp; <a href="#connect-your-phone">Connect your phone</a> &nbsp;•&nbsp; <a href="#what-you-can-do-with-it">What it does</a> &nbsp;•&nbsp; <a href="#privacy">Privacy</a> &nbsp;•&nbsp; <a href="#help">Help</a>
 </p>
 
-The Windows companion of [Life Tracker for Android](https://github.com/iustinian72/life-tracker). There are no ads, no subscription, no account and no server.
+The computer companion of [Life Tracker for Android](https://github.com/iustinian72/life-tracker). There are no ads, no subscription, no account and no server.
 
 > [!IMPORTANT]
 > **Days count from 1 January 2027.** If you install it earlier, you can set goals, pick a theme and look around with sample data.
@@ -35,6 +37,28 @@ The Windows companion of [Life Tracker for Android](https://github.com/iustinian
 **Updating:** install the new version over the old one. Your data stays.
 
 **Which computers:** 64-bit Windows 11. Windows 10 (version 1809 or newer) should work, but it hasn't been tried there yet.
+
+## Linux
+
+Linux 1.0 has the same pages and the same sync as Studio 5.2.2 for Windows. It needs a 64-bit Intel or AMD computer.
+
+| Your Linux | Download | Then, in the folder with the file |
+|---|---|---|
+| Ubuntu 22.04 or newer, Linux Mint 21 or newer, Debian 12 or newer | [.deb](https://github.com/iustinian72/life-tracker-studio/releases/download/linux-v1.0/life-tracker-studio_1.0_amd64.deb) | `sudo apt install ./life-tracker-studio_1.0_amd64.deb` |
+| Fedora | [.rpm](https://github.com/iustinian72/life-tracker-studio/releases/download/linux-v1.0/life-tracker-studio-1.0.x86_64.rpm) | `sudo dnf install ./life-tracker-studio-1.0.x86_64.rpm` |
+| openSUSE | [.rpm](https://github.com/iustinian72/life-tracker-studio/releases/download/linux-v1.0/life-tracker-studio-1.0.x86_64.rpm) | `sudo zypper install --allow-unsigned-rpm ./life-tracker-studio-1.0.x86_64.rpm` |
+| Any other | [.tar.gz](https://github.com/iustinian72/life-tracker-studio/releases/download/linux-v1.0/life-tracker-studio-1.0-x86_64.tar.gz) | unpack it and start `life-tracker-studio/bin/life-tracker-studio` |
+
+Afterwards it is in your list of programs. To update, install the newer file the same way. Your data stays in `~/.local/share/life-tracker-studio`.
+
+<details>
+<summary><b>What is different on Linux</b></summary>
+
+- **The icon by the clock** needs a desktop that shows such icons: KDE, XFCE, Cinnamon, and GNOME on Ubuntu do. Plain GNOME, for example on Fedora, needs the extension [AppIndicator Support](https://extensions.gnome.org/extension/615/appindicator-support/). Without it, start the app again to get its window back.
+- **PC time by program** works where the desktop runs on X11. On Wayland no program may ask which other one is in front. On GNOME the app then counts only the hours; on other Wayland desktops PC time stays off.
+- **Connect with Google** isn't in Linux 1.0 yet. Under *Settings, Data* you can choose a second folder for the backups instead, for example one that your cloud keeps in sync.
+- **Your phone can't find the computer?** A firewall may be in the way. Allow the app's port in it, or type the address that the app shows on the phone.
+</details>
 
 ## If Windows blocks it
 
@@ -179,7 +203,7 @@ Everything stays on your PC. The app connects only to the phone that you pair, a
 
 **Something doesn't work?** *Settings, This app, Report a problem* shows a text without anything you logged. Paste it into a [new issue](https://github.com/iustinian72/life-tracker-studio/issues/new/choose).
 
-**Not tested yet:** real phones on real Wi-Fi, statements from real banks, Windows 10, and many different PCs. If you try one of these, I'd love to hear how it went.
+**Not tested yet:** real phones on real Wi-Fi, statements from real banks, Windows 10, Linux on real computers, and many different PCs. If you try one of these, I'd love to hear how it went.
 
 **Want to know more?**
 

@@ -2163,3 +2163,7 @@ More than 60 themes, and an editor that builds one from a single colour. => Pest
 Days from Daylio, Loop Habit Tracker, StayFree, ActivityWatch, or any table with a date in each row. Patterns then don't have to wait for months. => Zile din Daylio, Loop Habit Tracker, StayFree, ActivityWatch sau orice tabel cu o dată pe fiecare rând. Așa, tiparele nu mai așteaptă luni întregi.
 Daylio, Loop Habit Tracker, StayFree, ActivityWatch, or any table with one row a day. => Daylio, Loop Habit Tracker, StayFree, ActivityWatch sau orice tabel cu un rând pe zi.
 ActivityWatch: Raw Data, Export all buckets as JSON. Only the hours per day are kept, never which programs. => ActivityWatch: Raw Data, Export all buckets as JSON. Se păstrează doar orele pe zi, niciodată programele.
+Quietly, without a window. => Discret, fără fereastră.
+Your phone can then sync at any time. This desktop shows no icons by the clock: start the app again to see the window. => Telefonul se poate sincroniza oricând. Desktopul acesta nu arată pictograme lângă ceas: pornește din nou aplicația ca să vezi fereastra.
+This desktop doesn't tell the app when you are at the computer. It works on GNOME, and on every desktop that runs on X11. => Desktopul acesta nu îi spune aplicației când ești la calculator. Funcționează pe GNOME și pe orice desktop care rulează pe X11.
+This desktop doesn't say which program is in front, so only the hours are counted. => Desktopul acesta nu spune ce program e în față, așa că se numără doar orele.

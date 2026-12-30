@@ -1,6 +1,6 @@
 # Privacy policy of Life Tracker Studio
 
-Last changed: 29 December 2026, for version 4.1.
+Last changed: 30 December 2026, for version 5.2.2 and Linux 1.0.
 
 Life Tracker Studio is a free personal project. It has no account, no ads, no analytics and no server. Whatever you log stays on your PC.
 
@@ -9,6 +9,8 @@ Life Tracker Studio is a free personal project. It has no account, no ads, no an
 Everything is in one folder of your Windows account, `%APPDATA%\Life Tracker Studio`. The version from the Microsoft Store uses `Life Tracker Studio` in your user folder instead, because Windows would delete the other place together with the app. Settings, This app, has a button that opens it.
 
 On a Mac the folder is `~/Library/Application Support/Life Tracker Studio`. If you connect Google Drive there, the key for it is locked with one kept in the Mac's Keychain. PC time asks the Mac for the name of the program in front and for the seconds since you last touched it, never for titles or keys.
+
+On Linux the folder is `~/.local/share/life-tracker-studio`, and only your user can open it. If you connect Google Drive there, the key for it is encrypted with one in `~/.config/life-tracker-studio`, which only your user can read. PC time asks X11 for the name of the program in front and for the seconds since you last touched the computer. On Wayland with GNOME it only asks for the seconds.
 
 - **Your data** is in `studio.db`. It is not encrypted, so anyone who can use your Windows account can read it.
 - **Backups** are in `backups`: one a day, and one before every import, reset and first sync. The newest 20 of each kind are kept. If you choose a second folder, a copy goes there too.

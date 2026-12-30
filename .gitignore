@@ -9,6 +9,7 @@ release/
 STOP
 __pycache__/
 .phone/
+.linux/
 Studio 2.0 preview.png
 .phone-*/
 # working notes, only on this PC
