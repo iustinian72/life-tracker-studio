@@ -108,7 +108,7 @@ The number of days is worked out from the shortest way through the tree, so ever
 | **Google Drive** | A copy in your own Drive every day you use the app, through the folder of *Google Drive for desktop* |
 | **Start over** | Reset the look, goals, achievements, data or everything. A backup is made first |
 | **Guide** | Every feature in a few lines, with a button that goes there |
-| **Also** | A new conclusion every day, a journal, 621 achievements, alerts, over 60 themes with an editor, English and Romanian |
+| **Also** | A new conclusion every day, a journal, 648 achievements, alerts, over 60 themes with an editor, English and Romanian |
 
 <img src="docs/profile.png" alt="The profile page: a picture in a turning emerald, level 36, quests of the week and the road of all points">
 
