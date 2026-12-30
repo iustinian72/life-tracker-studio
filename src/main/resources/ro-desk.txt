@@ -2132,3 +2132,13 @@ The whole day in one sentence: slept 7, 9k steps, 35 lunch, gym an hour, mood 7 
 Leave out {0} => Lasă deoparte: {0}
 Take {0} back in => Adaugă la loc: {0}
 The habit that pulls the others along. Tested against luck, but only an experiment can prove it => Obiceiul care le trage după el pe celelalte. Verificat împotriva norocului, dar numai un experiment o poate dovedi
+A memory, not a rule yet. => O amintire, nu încă o regulă.
+Days from Daylio, Loop Habit Tracker, StayFree, or any table with a date in each row. Patterns then don't have to wait for months. => Zile din Daylio, Loop Habit Tracker, StayFree sau orice tabel cu o dată pe fiecare rând. Tiparele nu mai așteaptă luni întregi.
+Choose a file from another app => Alege un fișier din altă aplicație
+{0}: {1}, {2} to {3} => {0}: {1}, {2} până la {3}
+Habits: {0} => Obiceiuri: {0}
+Become trackers: {0} => Devin trackere: {0}
+{0} are part of your story now. Undo takes them back. => {0} fac parte acum din povestea ta. Anularea le scoate la loc.
+Only empty fields are filled, so nothing you typed changes. => Se completează doar câmpurile goale, deci nimic din ce ai scris nu se schimbă.
+If you take the tick off, it stays off. => Dacă scoți bifa, rămâne scoasă.
+Leave it => Lasă

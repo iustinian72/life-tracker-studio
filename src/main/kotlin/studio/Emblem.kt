@@ -71,3 +71,8 @@ fun DrawScope.banner(id: String, tone: Color, tier: Tier, s: Float = 0f) { val W
         "facets" -> for (i in 0 until 9) for (j in 0..3) { val w = W / 8; val h = H / 3; val x = (i - (j % 2) * .5f) * w; val y = j * h; val k = rnd(i * 5 + j, 17.7) * (.75f + .25f * sin(s * .4f + i + j)); drawPath(Path().apply { moveTo(x, y); lineTo(x + w, y); lineTo(x + w / 2, y + h); close() }, Color.White.copy(alpha = .02f + .11f * k)); drawPath(Path().apply { moveTo(x + w, y); lineTo(x + w * 1.5f, y + h); lineTo(x + w / 2, y + h); close() }, Color.Black.copy(alpha = .02f + .12f * k)) }
         "plain" -> {}
         else -> { drawCircle(Brush.radialGradient(listOf(g.copy(alpha = .28f), Color.Transparent), Offset(W * .85f, 0f), H * 1.2f), H * 1.2f, Offset(W * .85f, 0f)); for (i in 0 until 18) { val x = ((i * .618f + s * .003f * (1 + i % 3)) % 1f) * W; drawCircle(Color.White.copy(alpha = .06f + .1f * abs(sin(s * .7f + i))), (1.5f + i % 4) * density, Offset(x, H * ((i * .377f) % 1f))) } } } }
+
+private val PATHS = java.util.concurrent.ConcurrentHashMap<String, List<Pair<Color, Path>>>()
+/** One of the drawn pictures, round, with its middle at [o]. */
+fun DrawScope.portrait(id: String, o: Offset, r: Float) { val x = portrait(id) ?: return; val l = PATHS.getOrPut(id) { x.shapes.map { (c, d) -> Color(c) to androidx.compose.ui.graphics.vector.PathParser().parsePathString(d).toPath() } }
+    clipPath(Path().apply { addOval(Rect(o, r)) }) { withTransform({ translate(o.x - r, o.y - r); scale(r / 50f, r / 50f, Offset.Zero) }) { l.forEach { (c, p) -> drawPath(p, c) } } } }

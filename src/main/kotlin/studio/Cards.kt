@@ -32,6 +32,7 @@ private class Ruler(val d: DrawScope, val k: CardKit) { val u = d.size.width / 3
 
 /** Somebody's picture, drawn: an animal, a sign or a letter in its frame. */
 private fun Ruler.face(l: Look, name: String, x: Float, y: Float, r: Float, k: Float?, tier: Tier) { val c = Color(l.color); val o = at(x, y); val R = r * u; if (l.frame == "gem") d.frame(l.frame, o, R * 1.06f, k, tier, 1f); d.drawCircle(Brush.linearGradient(listOf(lerp(c, Color.White, .24f), lerp(c, Color.Black, .24f)), Offset(o.x - R, o.y - R), Offset(o.x + R, o.y + R)), R * .92f, o); if (l.frame != "gem") d.frame(l.frame, o, R * 1.06f, k, tier, 1f)
+    if (l.pic != null) { d.portrait(l.pic!!, o, R * .93f); if (l.frame != "gem") d.frame(l.frame, o, R * 1.06f, k, tier, 1f); return }
     val art = faceArt(l.face) ?: if (name.isBlank() && l.sign == null) TSAR to "sit" else null; if (art != null) { val (p, pose) = art; val rows = p.pose(pose); val q = R * 1.5f / Pet.W; val a = Offset(o.x - q * Pet.W / 2, o.y - q * Pet.H / 2); rows.forEachIndexed { j, row -> row.forEachIndexed { i, ch -> p.colors[ch]?.let { d.drawRect(Color(it), Offset(a.x + i * q, a.y + j * q), Size(q * 1.06f, q * 1.06f)) } } } } else if (l.sign != null) icon("sign:${l.sign}", x, y, r * 1.05f, Color.White) else text(name.trim().take(1).ifEmpty { "?" }.uppercase(), x - r, y - r * .62f, r * 1.05f, r * 2, al = TextAlign.Center, own = true) }
 
 /** Draws [kind] over the whole canvas, 360 units wide, for a post (4:5) or a story (9:16). */
