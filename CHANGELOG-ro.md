@@ -5,6 +5,7 @@
 - Fiecare copac de focusuri are forma lui: un drum lung, o pânză, niște scări, un seif cu trei lacăte, patru insule fără pod. Un zbor deja pornit păstrează ce a terminat.
 - Trei misiuni noi: Supernovă (fă ceva al tău), Semnal clar (pune ordine în viața ta digitală) și În afara rutei (fă lucruri pe care nu le-ai făcut niciodată). Acum sunt 21.
 - Se vede ce pe ce închide: fiecare cale stă pe o zonă colorată, cu un SAU roșu între ele. Plusul arată ramurile care țin împreună, iar 1/2 spune că ajunge una din două.
+- Temele noi de pe telefon sunt și aici, luminoase și întunecate: Ziar, Apă adâncă, Livada de măslini și Smochin.
 - Mai puțină muncă după fiecare modificare, așa că jurnalele mari se mișcă mai ușor.
 
 ## 5.3.0
