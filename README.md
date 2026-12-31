@@ -18,6 +18,10 @@ With <a href="https://github.com/iustinian72/life-tracker">Life Tracker for Andr
 
 ## Install
 
+**The easy way:** [get it from the Microsoft Store](https://apps.microsoft.com/detail/9MW80X5DJ7C2). It's free, Windows shows no warning, and it updates by itself. A new version can take a few days longer to arrive there.
+
+**Or from this page:**
+
 1. **Download** the file that ends in `.exe` from the [latest release](https://github.com/iustinian72/life-tracker-studio/releases/latest).
 2. **Open it.** Windows will probably warn you. Choose *More info*, then *Run anyway*. [Why?](#if-windows-blocks-it)
 3. **Start Life Tracker** from the Start menu. It installs for you only and needs no administrator.
@@ -30,7 +34,7 @@ With <a href="https://github.com/iustinian72/life-tracker">Life Tracker for Andr
 
 ## If Windows blocks it
 
-Windows trusts programs that are signed with a paid certificate, or that many people have already downloaded. This one is neither yet. A warning doesn't mean that something was found. Only continue if you downloaded the file from this page.
+Windows trusts programs that are signed with a paid certificate, or that many people have already downloaded. This one is neither yet, unless you take it from the Microsoft Store. A warning doesn't mean that something was found. Only continue if you downloaded the file from this page.
 
 <details>
 <summary><b>The browser says the file isn't commonly downloaded</b></summary>
@@ -114,6 +118,10 @@ Chance picks the days, the answer stays in a sealed envelope, and at the end you
 
 What you can still spend, budgets, bills, savings pots, the import of a bank statement, and "Can I afford it?"
 
+<img src="docs/art/doctor.webp" width="100%" alt="One page for your doctor: sleep, mood and steps of the last 30 days on one sheet, with two questions on top.">
+
+Sleep, mood, steps and your own trackers on one sheet, as a PDF. You choose what goes on it, and money and notes never do. It describes, it doesn't diagnose.
+
 <p align="center">
 <img src="docs/art/s-goals.webp" width="49%" alt="Goals that fit your real days: pull a line through your last nights.">
 <img src="docs/art/s-pc.webp" width="49%" alt="Where your hours go: PC time by hour and over two weeks.">
@@ -123,7 +131,7 @@ What you can still spend, budgets, bills, savings pots, the import of a bank sta
 <img src="docs/art/s-lockin.webp" width="49%" alt="Just the clock and you: 50 minutes, nothing else on the screen.">
 </p>
 
-Pull a line through your last 30 days and see how often you would have met a goal. See the hours and programs of this PC, once you switch it on. And lock everything out except the clock.
+Every one of the 24 ships has its own shape, and *See all ships* in your profile shows them all. Pull a line through your last 30 days and see how often you would have met a goal. See the hours and programs of this PC, once you switch it on. And lock everything out except the clock.
 
 ## Connect your phone
 
@@ -140,6 +148,7 @@ After that, both keep each other up to date whenever they're on the same Wi-Fi. 
 
 | Studio | Android |
 |---|---|
+| 6.1 | 3.1 |
 | 6.0 | 3.0 |
 | 5.3 | 2.3 |
 | 5.2 | 2.2 |

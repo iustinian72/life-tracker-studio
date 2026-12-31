@@ -16,7 +16,7 @@ data class Lane(val key: String, val h: Float = 54f, val trace: Trace? = null, v
 val LANES = listOf(Lane("S:LIFE", 104f, pin = true), Lane("S:SLEEP"), Lane("S:STEPS"), Lane("S:STUDY"), Lane("S:PROD"), Lane("S:MOOD"), Lane("S:SCREEN"), Lane("S:HABITN"), Lane("S:SPENT"))
 
 enum class Wheel(val label: String) { ZOOM("Zooms"), SIDE("Moves sideways"), TRACKS("Scrolls the tracks") }
-enum class Sheet { KEYS, GUIDE, COMMAND, NEWS, REVIEW, REEL, REPORT, LICENCES, LOCK, DECIDE, BREATHE }
+enum class Sheet { KEYS, GUIDE, COMMAND, NEWS, REVIEW, REEL, REPORT, LICENCES, LOCK, DECIDE, BREATHE, VISIT, SHIPS }
 
 /** What you are looking at: the page, the stretch of time, the selection. Shared by every page, kept between starts. */
 class Desk(private val st: Store, private val scope: CoroutineScope) {
@@ -34,7 +34,8 @@ class Desk(private val st: Store, private val scope: CoroutineScope) {
     /** The value to put the cursor in, after a double-click on the timeline. */ var typeIn by mutableStateOf<S?>(null)
     /** A stat an experiment should be about, chosen elsewhere. */ var tryStat: String? = null; var idea by mutableStateOf<Hunch?>(null); var again by mutableStateOf<Trial?>(null)
     /** Tsar, and how much he gets around. */ var pup: Pup? = null; /** Where the pointer is, for the eyes that follow it. */ @Volatile var mouse: androidx.compose.ui.geometry.Offset? = null; var roam by mutableStateOf(runCatching { Roam.valueOf(st.flag("tsar") ?: "FREE") }.getOrDefault(Roam.FREE))
-    /** The two things a question is about. */ val askSeen = HashMap<String, HashSet<Int>>(); var askA by mutableStateOf("S:SLEEP"); var askB by mutableStateOf("S:MOOD")
+    var allRooms by mutableStateOf(st.flag("rooms") == "1")
+    /** The two things a question is about. */ val askSeen = HashMap<String, HashSet<Int>>(); var askLast by mutableStateOf(false); var askA by mutableStateOf("S:SLEEP"); var askB by mutableStateOf("S:MOOD")
     /** The experiment whose answer is being opened. */ var reveal by mutableStateOf<String?>(null)
     var link by mutableStateOf<PhoneLink?>(null)
     /** Shared with the icon by the clock, so a timer goes on when the window closes. */ var pc by mutableStateOf<PcTime?>(null); var focus by mutableStateOf(Focus(st))

@@ -1,7 +1,7 @@
 {
-  "comment": "Copy these three from Partner Center, Product identity, once the name is reserved. They have to match letter by letter.",
-  "name": "00000YourName.LifeTrackerStudio",
-  "publisher": "CN=00000000-0000-0000-0000-000000000000",
-  "publisherName": "Your Name",
+  "comment": "The names from Partner Center, Product identity. They have to match letter by letter.",
+  "name": "IustinianStefanescu.LifeTrackerStudio",
+  "publisher": "CN=0808C4FB-9404-4C7B-BD8E-7530D6F510E1",
+  "publisherName": "Iustinian Stefanescu",
   "displayName": "Life Tracker Studio"
 }

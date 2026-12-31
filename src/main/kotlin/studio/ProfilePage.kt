@@ -43,8 +43,8 @@ private enum class Pane5 { NONE, STYLE, PINS, ADD, SHARE, CARDS }
     Box(Modifier.fillMaxSize()) { Column(Modifier.fillMaxSize().verticalScroll(s).padding(start = if (t.soft) 6.dp else 20.dp, end = 22.dp, top = 6.dp, bottom = 22.dp), Arrangement.spacedBy(16.dp)) {
             // who you are
             ShipHero(sn, look) { FlowRow(Modifier.padding(top = 6.dp), Arrangement.spacedBy(10.dp), Arrangement.spacedBy(8.dp)) { listOf("Make it yours" to (Icons.Rounded.Brush to Pane5.STYLE), "Share a picture" to (Icons.Rounded.IosShare to Pane5.CARDS)).forEach { (n, x) -> Row(Modifier.background(Color.White.copy(alpha = .2f), PILL).press(n, shape = PILL) { part = x.second }.padding(16.dp, 8.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) { Ico(x.first, Color.White); Txt(n, ty.label, Color.White, max = 1) } } } }
-            WhoCard(sn, Modifier.fillMaxWidth())
-            CareerCard(sn, Modifier.fillMaxWidth())
+            BestDayCard(sn, Modifier.fillMaxWidth()) { desk.log(it) }
+            CareerCard(sn, Modifier.fillMaxWidth()) { desk.sheet = Sheet.SHIPS }
             PatchCard(sn, Modifier.fillMaxWidth())
             Card("The shape of your life", Modifier.fillMaxWidth(), "Averages of the last 30 days. The dashed line is the month before") { if (l.count { it.cat != null && it.now.ok } >= 3) Web(l, Modifier.fillMaxWidth().height(380.dp)) else Txt("After three logged days the shape of your life appears here.", c = t.dim) }
             // the shelf

@@ -26,7 +26,7 @@ import kotlin.math.*
 
 /** Letters on a card in the colour of a tier. */ @Composable fun Tier.ink() = th.let { t -> if (contrast(bright, t.panel) >= 3f) bright else if (contrast(deep, t.panel) >= 3f) deep else t.ink }
 private fun Offset.away(a: Float, r: Float) = Offset(x + cos(a) * r, y + sin(a) * r)
-@Composable fun Gem(x: Tier, size: Dp, on: Boolean = true, m: Modifier = Modifier) { val t = th; Canvas(m.size(size)) { gem(x, center, this.size.minDimension * .47f, .3f, on, t.ink) } }
+@Composable fun Gem(x: Tier, size: Dp, on: Boolean = true, m: Modifier = Modifier) { val t = th; PixelCanvas(m.size(size), 34, true) { gem(x, center, this.size.minDimension * .47f, .3f, on, t.ink) } }
 
 /** "100^1.5" with the power up where it belongs. */
 fun maths(s: String): AnnotatedString = buildAnnotatedString { var i = 0; while (i < s.length) { if (s[i] != '^' || i + 1 >= s.length) { append(s[i++]); continue }; i++; val up = if (s[i] == '(') { var d = 0; var j = i; do { if (s[j] == '(') d++ else if (s[j] == ')') d--; j++ } while (d > 0 && j < s.length); s.substring(i + 1, j - 1).also { i = j } } else { var j = i; while (j < s.length && (s[j].isDigit() || s[j] == '.' && s.getOrNull(j + 1)?.isDigit() == true || j == i && s[j] == '\u2212')) j++; s.substring(i, j).also { i = max(j, i + 1) } }

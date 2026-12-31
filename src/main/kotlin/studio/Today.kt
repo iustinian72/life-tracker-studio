@@ -24,7 +24,7 @@ import kotlin.math.*
 val CAT_ICON: Map<Cat, ImageVector> = mapOf(Cat.HEALTH to Icons.Rounded.Favorite, Cat.NUTR to Icons.Rounded.Restaurant, Cat.PROD to Icons.Rounded.CenterFocusStrong, Cat.MOOD to Icons.Rounded.EmojiEmotions, Cat.SCREEN to Icons.Rounded.Devices, Cat.HABITS to Icons.Rounded.CheckCircle, Cat.FIN to Icons.Rounded.Payments)
 
 /** Where the app opens: how today is going, the year so far as one wheel, and what is worth knowing. */
-@OptIn(ExperimentalLayoutApi::class) @Composable fun TodayPage(st: Store, desk: Desk) { val t = th; val sn = st.snap ?: return; val shelf = st.shelf ?: return; val e = sn.e; val a = sn.data; val s = rememberScrollState(); val wide = LocalRoom.current >= 1080
+@OptIn(ExperimentalLayoutApi::class) @Composable fun TodayPage(st: Store, desk: Desk) { val t = th; val sn = st.snap ?: return; if (young(st, sn)) { FirstToday(st, desk, sn); return }; val shelf = st.shelf ?: return; val e = sn.e; val a = sn.data; val s = rememberScrollState(); val wide = LocalRoom.current >= 1080
     val life = shelf.of(S.LIFE); val last = (e.ti downTo 0).firstOrNull { e[S.LIFE][it].ok }; val stories = remember(sn) { stories(sn, shelf) }
     BoxWithConstraints(Modifier.fillMaxSize()) { val tall = (maxHeight.value - 340 * t.tall).coerceIn(540f * t.tall, 940f)
     Column(Modifier.fillMaxSize().verticalScroll(s).padding(start = if (t.soft) 6.dp else 20.dp, end = 20.dp, top = 6.dp, bottom = 20.dp), Arrangement.spacedBy(16.dp)) {
@@ -32,13 +32,18 @@ val CAT_ICON: Map<Cat, ImageVector> = mapOf(Cat.HEALTH to Icons.Rounded.Favorite
             if (LocalRoom.current >= 1580) RoundOff(st, desk, sn, Modifier.weight(1f)); WeekRings(st, desk, sn); val two: @Composable () -> Unit = { TextBtn("Review the week", Icons.Rounded.FactCheck) { desk.sheet = Sheet.REVIEW }; TextBtn("Your year in pictures", Icons.Rounded.AutoStories) { desk.sheet = Sheet.REEL } }; if (LocalRoom.current >= 1850) Column(verticalArrangement = Arrangement.spacedBy(6.dp)) { two() } else Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { two() } }
         FlightWindow(st, desk, sn)
         NextStop(st, desk, sn)
-        Tools(st, desk)
-        val hero: @Composable (Modifier) -> Unit = { m -> YearWheel(st, desk, sn, last, m) }; val side: @Composable (Modifier) -> Unit = { m -> Column(m, Arrangement.spacedBy(16.dp)) { StoryCard(stories, desk, Modifier.fillMaxWidth().then(if (wide) Modifier.weight(1f) else Modifier.height(280.dp)))
-                ConclusionCard(st, desk, sn, shelf, Modifier.fillMaxWidth().then(if (wide) Modifier.weight(1.35f) else Modifier.height(430.dp))) } }
-        if (wide) Row(Modifier.fillMaxWidth().height(tall.dp), Arrangement.spacedBy(16.dp)) { hero(Modifier.weight(1.1f).fillMaxHeight()); side(Modifier.weight(1f).fillMaxHeight()) } else { hero(Modifier.fillMaxWidth().height(500.dp)); side(Modifier.fillMaxWidth()) }
+        // what somebody comes for: the money, the one thing, the habits, and how each part of life stands. The rest opens on request and stays open
+        val first: List<@Composable (Modifier) -> Unit> = buildList { if (a.on(Cat.FIN)) add { m -> Purse(st, desk, sn, m) }; if (st.canLog(st.today)) add { m -> OneThing(st, st.today, m, desk) }; if (a.on(Cat.HABITS)) add { m -> HabitsToday(st, desk, m) } }
+        val rest: List<@Composable (Modifier) -> Unit> = buildList { add { m -> Tomorrow(st, desk, sn, life, m) }; add { m -> Streaks(st, desk, sn, m) }; if (a.featsOn) add { m -> Trophies(st, desk, m) } }
+        @Composable fun row(l: List<@Composable (Modifier) -> Unit>) { if (wide) l.chunked(3).forEach { r -> Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), Arrangement.spacedBy(16.dp)) { r.forEach { it(Modifier.weight(1f).fillMaxHeight()) } } } else l.forEach { it(Modifier.fillMaxWidth()) } }
+        row(first)
         val cats = a.cats; val per = if (LocalRoom.current >= 1200) cats.size.coerceAtLeast(1) else if (LocalRoom.current >= 760) 4 else 2; cats.chunked(per).forEach { r -> Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp)) { r.forEach { c -> CatTile(st, desk, shelf, c, Modifier.weight(1f)) }; repeat(per - r.size) { Spacer(Modifier.weight(1f)) } } }
-        val tiles: List<@Composable (Modifier) -> Unit> = buildList { if (a.on(Cat.FIN)) add { m -> Purse(st, desk, sn, m) }; if (st.canLog(st.today)) add { m -> OneThing(st, st.today, m, desk) }; add { m -> HabitsToday(st, desk, m) }; add { m -> Tomorrow(st, desk, sn, life, m) }; add { m -> Streaks(st, desk, sn, m) }; if (a.featsOn) add { m -> Trophies(st, desk, m) } }
-        if (wide) tiles.chunked(3).forEach { r -> Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), Arrangement.spacedBy(16.dp)) { r.forEach { it(Modifier.weight(1f).fillMaxHeight()) } } } else tiles.forEach { it(Modifier.fillMaxWidth()) } } } }
+        var all by remember { mutableStateOf(st.flag("todayall") == "1") }
+        if (all) { val hero: @Composable (Modifier) -> Unit = { m -> YearWheel(st, desk, sn, last, m) }; val side: @Composable (Modifier) -> Unit = { m -> Column(m, Arrangement.spacedBy(16.dp)) { StoryCard(stories, desk, Modifier.fillMaxWidth().then(if (wide) Modifier.weight(1f) else Modifier.height(280.dp)))
+                ConclusionCard(st, desk, sn, shelf, Modifier.fillMaxWidth().then(if (wide) Modifier.weight(1.35f) else Modifier.height(430.dp))) } }
+            if (wide) Row(Modifier.fillMaxWidth().height(tall.dp), Arrangement.spacedBy(16.dp)) { hero(Modifier.weight(1.1f).fillMaxHeight()); side(Modifier.weight(1f).fillMaxHeight()) } else { hero(Modifier.fillMaxWidth().height(500.dp)); side(Modifier.fillMaxWidth()) }
+            Tools(st, desk); row(rest) }
+        Box(Modifier.fillMaxWidth(), Alignment.Center) { BigBtn(if (all) "Show less" else "Your year, what helps, and more", if (all) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, false) { all = !all; st.flag("todayall", if (all) "1" else "0") } } } } }
 
 private fun hello(name: String): String { val h = LocalTime.now().hour; return (if (h < 5) "Still up" else if (h < 12) "Good morning" else if (h < 18) "Good afternoon" else "Good evening") + (if (name.isNotBlank()) ", $name" else "") }
 /** One sentence about where today stands. */
@@ -128,9 +133,9 @@ fun DrawScope.art(a: Art, k: Float, time: Float) { val w = size.width; val h = s
     } }
 
 // ---------- the smaller cards ----------
-@OptIn(ExperimentalLayoutApi::class) @Composable private fun HabitsToday(st: Store, desk: Desk, m: Modifier) { val t = th; val d = st.today; val l = habitsOn(st.data, d); val done = st.day(d).habits; val n = l.count { it in done }; val open = st.canLog(d); val c = t.cat(Cat.HABITS)
-    Card("Habits today", m, if (l.isEmpty()) "Small things you want to do most days" else if (n == l.size) "All ${l.size} done. Nice." else "$n of ${l.size} done") { if (l.isEmpty()) { TextBtn("Pick a few", Icons.Rounded.Add) { desk.page = Page.HABITS }; return@Card }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) { l.take(10).forEach { h -> val on = h in done; HabitPill(st.data.habitName(h, d), on, c, open) { desk.logTo(Cat.HABITS.name) } } } } }
+@OptIn(ExperimentalLayoutApi::class) @Composable private fun HabitsToday(st: Store, desk: Desk, m: Modifier) { val t = th; val d = st.today; val l = habitsOn(st.data, d); val day = st.day(d); val done = day.habits; val due = st.data.habitsDue(d, day).size; val n = l.count { it in done }; val open = st.canLog(d); val c = t.cat(Cat.HABITS)
+    Card("Habits today", m, if (l.isEmpty()) "Small things you want to do most days" else if (due == 0) "All of them have the day off" else if (n == due) "All $due done. Nice." else "$n of $due done") { if (l.isEmpty()) { TextBtn("Pick a few", Icons.Rounded.Add) { desk.page = Page.HABITS }; return@Card }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) { l.take(10).forEach { h -> val on = h in done; HabitPill(st.data.habitName(h, d), on, c, open, !on && h in day.off) { desk.logTo(Cat.HABITS.name) } } } } }
 
 @Composable private fun Tomorrow(st: Store, desk: Desk, sn: Snap, life: Series, m: Modifier) { val t = th; val f = sn.fc[S.LIFE]; val c = t.accent
     Card("Tomorrow", m, if (f.value.ok) "Most likely between ${Fmt.n0(f.lo)} and ${Fmt.n0(f.hi)}" else "A forecast needs about two weeks of days") { if (!f.value.ok) return@Card

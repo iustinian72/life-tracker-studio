@@ -1,5 +1,25 @@
 # Noutăți
 
+## 6.1.0
+Împreună cu Android 3.1.
+- Nu azi: un obicei poate avea o zi liberă. În ziua aceea nu se pune la socoteală, iar șirul rămâne întreg.
+- Copii de rezervă verificate: fiecare copie zilnică e redeschisă și verificată. La Setări, Date vezi când și ce ar aduce înapoi.
+- O pagină pentru medic: somnul, starea și zilele din ultimele săptămâni pe o singură foaie, cu întrebările tale sus. Ca PDF, la Setări, Date.
+- 24 de nave noi: fiecare are acum forma ei, de la o rachetă din hârtie îndoită până la o gaură neagră cu inel. Le poți învârti cu mausul. Luna, Pământul, Marte și filmele de lansare sunt desenate cu aceiași pixeli.
+- Un început liniștit: trei pagini în loc de șase, iar în primele zile Azi te întreabă doar cum a fost ziua. Paginile încă goale îți spun ce să faci.
+- Un singur buget pentru tot: scrii cât poți cheltui luna asta, la Bani sau pe Azi.
+- Obiectivele se scriu sau se aleg din prima zi. Nu mai sunt grafice goale.
+- Mai puține lucruri deodată: bara din stânga și Azi arată ce îți trebuie cel mai des, iar restul se deschide cu un clic și rămâne deschis.
+- Datele de probă au sus o bandă lată portocalie, ca să nu le ia nimeni drept zilele lui. Moneda e un singur buton.
+- Reparat: aplicația se putea bloca dacă fereastra își schimba mărimea în timp ce se rotea nava.
+- Când am făcut ultima oară...? Fiecare sport, obicei, cumpărătură și etichetă, cât a trecut de atunci și cât de des se întâmplă de obicei. La Grafice, Întreabă.
+- Obiective care se ajustează singure: pașii, mișcarea, studiul și timpul pe telefon se pot schimba la două săptămâni, cu cel mult o zecime. Mâncarea, greutatea și somnul nu fac asta niciodată.
+- Înfățișarea navelor, peste tot: pictogramele, medaliile și fețele sunt desenate din aceiași pixeli. Ambele aplicații pornesc în negru, albastru închis și portocaliu, iar celelalte teme au rămas.
+- Pagina Azi arată, iar jurnalul scrie: tot ce notezi se află într-un singur loc.
+- O prezentare cu toate cele 24 de nave, de la Hârtie la Singularitate, în Profil. Pe fiecare o poți roti cu mouse-ul.
+- Cea mai bună zi: în Profil vezi cea mai bună zi din fiecare lună și ce a făcut-o diferită. A luat locul numelui de lună.
+- 2026 nu are o retrospectivă, pentru că zilele se numără abia din 2027.
+
 ## 6.0.0
 Împreună cu Android 3.0.
 - Zilele tale duc o navă. Pagina Azi începe cu ea: cât mai e, ce ai de făcut azi, exact când e îndeplinit și un buton pe care îl ții apăsat.

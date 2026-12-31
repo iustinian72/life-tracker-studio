@@ -1,5 +1,25 @@
 # Changelog
 
+## 6.1.0
+Together with Android 3.1.
+- Not today: a habit can have a day off. It does not count that day, and its row stays whole.
+- Backups that prove themselves: every daily copy is opened again and checked. Under Settings, Data you see when, and what it would bring back.
+- One page for your doctor: sleep, mood and days of the last weeks on one sheet, with your own questions on top. As a PDF, under Settings, Data.
+- 24 new ships: every one has its own shape now, from a folded paper rocket to a black hole with a ring. Turn them with the mouse. The Moon, the Earth, Mars and the launch films are drawn in the same pixels.
+- A calm start: three pages instead of six, and for the first days Today only asks how your day was. Pages that are still empty say what to do.
+- One budget for everything: type how much you can spend this month, under Money or on Today.
+- Goals can be typed or clicked from the first day. There are no empty charts any more.
+- Fewer things at once: the side bar and Today show what you need most, and the rest opens with one click and stays open.
+- The look of the ships everywhere: icons, medals and faces are drawn in the same pixels. Both apps start in black, dark blue and orange, and the other themes are still there.
+- Today shows, and the log writes: everything you log is in one place.
+- A show for all 24 ships, from Paper to Singularity, under Profile. Turn each one with the mouse.
+- Your best day: Profile shows the best day of every month and what set it apart. It takes the place of the name for the month.
+- 2026 has no review of the year, because the days only count from 2027.
+- Sample data has a wide orange band on top, so nobody takes it for their own days. The currency is one button.
+- Fixed: the app could break when the window changed its size while the ship was turning.
+- When did I last...? Every sport, habit, purchase and tag, how long ago it was, and how often it usually happens. Under Charts, Ask.
+- Goals that adjust themselves: steps, exercise, study and phone time can move every two weeks, a tenth at most. Food, weight and sleep never do that.
+
 ## 6.0.0
 Together with Android 3.0.
 - Your days fly a ship. Today opens with it: how far it is, what today asks for, when it counts, and a button to press and hold.
