@@ -1,6 +1,6 @@
 # Privacy policy of Life Tracker Studio
 
-Last changed: 30 December 2026, for version 5.2.2 and Linux 1.0.2.
+Last changed: 31 December 2026, for version 6.0.0 on Windows and Linux.
 
 Life Tracker Studio is a free personal project by Iustinian Stefanescu, reachable at hello@lifetracker.dev. It has no account, no ads, no analytics and no server. Whatever you log stays on your PC.
 

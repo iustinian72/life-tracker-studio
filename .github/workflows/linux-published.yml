@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 env:
-  TAG: linux-v1.0.2
+  TAG: linux-v6.0.0
 
 jobs:
   install:

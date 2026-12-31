@@ -68,17 +68,17 @@ Get-FileHash .\Life-Tracker-Studio-Setup-*.exe
 
 ## Linux
 
-Linux 1.0.2 has the same pages and the same sync as Studio 5.2.2 for Windows. It needs a 64-bit computer, with an Intel or AMD processor or with ARM.
+Studio 6.0 for Linux has the same pages and the same sync as the one for Windows. It needs a 64-bit computer, with an Intel or AMD processor or with ARM.
 
 <details>
 <summary><b>Pick your file</b></summary>
 
 | Your Linux | Download | Then, in the folder with the file |
 |---|---|---|
-| Ubuntu 22.04 or newer, Linux Mint 21 or newer, Debian 12 or newer | .deb for [Intel and AMD](https://github.com/iustinian72/life-tracker-studio/releases/download/linux-v1.0.2/life-tracker-studio_1.0.2_amd64.deb) or [ARM](https://github.com/iustinian72/life-tracker-studio/releases/download/linux-v1.0.2/life-tracker-studio_1.0.2_arm64.deb) | `sudo apt install ./life-tracker-studio_*.deb` |
-| Fedora | .rpm for [Intel and AMD](https://github.com/iustinian72/life-tracker-studio/releases/download/linux-v1.0.2/life-tracker-studio-1.0.2.x86_64.rpm) or [ARM](https://github.com/iustinian72/life-tracker-studio/releases/download/linux-v1.0.2/life-tracker-studio-1.0.2.aarch64.rpm) | `sudo dnf install ./life-tracker-studio-*.rpm` |
+| Ubuntu 22.04 or newer, Linux Mint 21 or newer, Debian 12 or newer | .deb for [Intel and AMD](https://github.com/iustinian72/life-tracker-studio/releases/download/linux-v6.0.0/life-tracker-studio_6.0.0_amd64.deb) or [ARM](https://github.com/iustinian72/life-tracker-studio/releases/download/linux-v6.0.0/life-tracker-studio_6.0.0_arm64.deb) | `sudo apt install ./life-tracker-studio_*.deb` |
+| Fedora | .rpm for [Intel and AMD](https://github.com/iustinian72/life-tracker-studio/releases/download/linux-v6.0.0/life-tracker-studio-6.0.0.x86_64.rpm) or [ARM](https://github.com/iustinian72/life-tracker-studio/releases/download/linux-v6.0.0/life-tracker-studio-6.0.0.aarch64.rpm) | `sudo dnf install ./life-tracker-studio-*.rpm` |
 | openSUSE | the same .rpm | `sudo zypper install --allow-unsigned-rpm ./life-tracker-studio-*.rpm` |
-| Any other | .tar.gz for [Intel and AMD](https://github.com/iustinian72/life-tracker-studio/releases/download/linux-v1.0.2/life-tracker-studio-1.0.2-x86_64.tar.gz) or [ARM](https://github.com/iustinian72/life-tracker-studio/releases/download/linux-v1.0.2/life-tracker-studio-1.0.2-aarch64.tar.gz) | unpack it and start `life-tracker-studio/bin/life-tracker-studio` |
+| Any other | .tar.gz for [Intel and AMD](https://github.com/iustinian72/life-tracker-studio/releases/download/linux-v6.0.0/life-tracker-studio-6.0.0-x86_64.tar.gz) or [ARM](https://github.com/iustinian72/life-tracker-studio/releases/download/linux-v6.0.0/life-tracker-studio-6.0.0-aarch64.tar.gz) | unpack it and start `life-tracker-studio/bin/life-tracker-studio` |
 
 Afterwards it is in your list of programs. To update, install the newer file the same way. Your data stays in `~/.local/share/life-tracker-studio`.
 

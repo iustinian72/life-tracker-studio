@@ -94,6 +94,28 @@ jobs:
         if: always()
         with: { name: "on-${{ matrix.as }}", path: out, retention-days: 7 }
 
+  upgrade:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { on: "ubuntu:22.04", as: ubuntu22 }
+          - { on: "debian:13", as: debian13 }
+          - { on: "fedora:latest", as: fedora }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: packages, path: release }
+      - run: gh release download linux-v1.0.2 -p "*amd64.deb" -p "*x86_64.rpm" -D before -R "$GITHUB_REPOSITORY"
+        env: { GH_TOKEN: "${{ github.token }}" }
+      - run: docker run --rm -v "$PWD:/w" ${{ matrix.on }} bash /w/tools/linux/upgrade.sh /w/before /w/release /w/out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "upgrade-${{ matrix.as }}", path: out, retention-days: 7 }
+
   desktop:
     needs: build
     runs-on: ubuntu-24.04

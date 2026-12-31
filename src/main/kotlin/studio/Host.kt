@@ -10,8 +10,8 @@ object Host {
     private val name = System.getProperty("os.name").orEmpty()
     val windows = name.startsWith("Windows"); val mac = name.startsWith("Mac"); val linux = name.startsWith("Linux")
     /** The first Mac version has its own number. Data and sync follow [VERSION] on both. */
-    const val MAC = "1.0"; /** And so has the first one for Linux. */ const val LINUX = "1.0.2"
-    fun version(onMac: Boolean = mac, onLinux: Boolean = linux) = if (onMac) "$MAC for Mac, same as $VERSION for Windows" else if (onLinux) "$LINUX for Linux, same as $VERSION for Windows" else VERSION
+    const val MAC = "1.0"; /** Since 6.0 Linux has the same number as Windows. Before, 1.0.2 was 5.2.2. */ const val LINUX = "6.0.0"
+    fun version(onMac: Boolean = mac, onLinux: Boolean = linux) = if (onMac) "$MAC for Mac, same as $VERSION for Windows" else if (onLinux) "$LINUX for Linux" else VERSION
     /** The number people know it by here. */ val short get() = if (mac) MAC else if (linux) LINUX else VERSION
     /** Where new versions are: "latest" is always the one for Windows. */
     val downloads get() = if (!windows) "$SITE/releases" else "$SITE/releases/latest"
