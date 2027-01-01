@@ -7,12 +7,12 @@
 - Notezi ziua pe o singură pagină: într-o propoziție sau câmp cu câmp. Alături vezi cum îți crește scorul.
 - Vopsește-ți nava: corpul, aripioarele și un nume, chiar din prima zi. Culorile rămân și la nava următoare.
 - Fiecare temă are priveliștea ei. În multe dintre ele nu zbori spre Lună, ci spre o piersică, un trandafir sau un glob disco. Dacă îți lipsește Luna, pornește „Arată mereu Luna”, la Setări, Aspect.
-- Șase teme noi: eclipsă, furtună, prima zăpadă, noapte cu cireși în floare, oraș cu neoane și consolă de buzunar.
+- Șase teme noi: Eclipsă, Furtună, Prima ninsoare, Noapte cu cireși, Oraș de neon și Consolă veche.
 - Șapte culori clare, câte una pentru fiecare parte a vieții, aceleași ca pe telefon.
 - Litere noi, mai ușor de citit. Vin odată cu aplicația.
 - Reparat: unele sunete porneau cu aproape două secunde întârziere. Acum pornesc imediat.
 - Reparat: nava se oprea când îi dădeai drumul. Acum se mai învârte puțin și încetinește lin.
-- Reparat: „Resetează tot” revine la tema Noapte, nu la una luminoasă.
+- Reparat: „Resetează totul” revine la tema Noapte, nu la una luminoasă.
 
 ## 6.1.0
 Împreună cu Android 3.1.
