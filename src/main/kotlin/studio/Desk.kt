@@ -86,6 +86,7 @@ class Desk(private val st: Store, private val scope: CoroutineScope) {
     /** Opens a day with the cursor on one value. Totals open on their first part. */
     fun edit(d: Int, s: S) { page = Page.LOG; sheet = null; logDay = d.coerceAtMost(st.today); typeIn = when (s) { S.SLEEP -> S.BED; S.STUDY -> S.SCHOOL; S.SCREEN -> S.PC; else -> s } }
     /** Opens a day with the cursor on its first empty value. */
+    /** The part of the Moonshot page that is open. */ var deck by mutableStateOf(Deck.FLIGHT)
     /** The day on the Log page. */ var logDay by mutableStateOf(st.today)
     /** When a key or the mouse was last used in the window. */ var used = System.nanoTime()
     /** A new day began while the window was open: the Log page follows from [old] to today, unless somebody is just filling it in. False: not yet. */
