@@ -7,7 +7,7 @@ import kotlin.test.*
 /** Every colour in one place. */
 class ColourTest {
     /** Colours that were typed into a page before there was one place for them. A number here may only get smaller. Pictures of ships, planets and animals have colours of their own. */
-    private val OLD = mapOf("Bits.kt" to 1, "Cards.kt" to 4, "CatCard.kt" to 1, "Emblem.kt" to 10, "Finale.kt" to 2, "FlightPage.kt" to 11, "FocusBoard.kt" to 27, "FocusPage.kt" to 21, "Fx.kt" to 4, "LabArt.kt" to 2, "LabRoom.kt" to 3, "LabShow.kt" to 4, "LockIn.kt" to 8, "Look.kt" to 1, "MoneyPlan.kt" to 14, "MoonDeck.kt" to 2, "MoonShow.kt" to 1, "Night.kt" to 5, "Parade.kt" to 28, "PetRoom.kt" to 2, "Pixels.kt" to 3, "ProfilePage.kt" to 3, "Reel.kt" to 1, "Rocket.kt" to 78, "Scenery.kt" to 4, "SportPick.kt" to 1, "VisitPage.kt" to 4, "WarPlan.kt" to 9)
+    private val OLD = mapOf("Bits.kt" to 1, "Cards.kt" to 4, "CatCard.kt" to 1, "Emblem.kt" to 10, "Finale.kt" to 2, "FocusBoard.kt" to 19, "Fx.kt" to 4, "LabArt.kt" to 2, "Look.kt" to 1, "MoneyPlan.kt" to 14, "MoonShow.kt" to 1, "Night.kt" to 5, "Parade.kt" to 28, "PetRoom.kt" to 2, "Pixels.kt" to 3, "Reel.kt" to 1, "Rocket.kt" to 77, "Scenery.kt" to 4, "SportPick.kt" to 1, "VisitPage.kt" to 4)
     private val TYPED = Regex("""0x[0-9A-Fa-f]{8}\b|Color\(\s*0x""")
     /** The places where colours live: the themes, and the ones that came from the phone. */ private val HOME = setOf("Theme.kt", "Phone.kt")
     @Test fun noNewColoursAreTypedIn() { val now = File("src/main/kotlin/studio").listFiles()!!.filter { it.extension == "kt" && it.name !in HOME }.associate { f -> f.name to TYPED.findAll(f.readText()).count() }.filterValues { it > 0 }
