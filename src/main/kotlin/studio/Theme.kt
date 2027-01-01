@@ -22,7 +22,7 @@ object Hue {
     fun of(c: Cat) = when (c) { Cat.FIN -> Color(0xFFFFD22D); Cat.HEALTH -> Color(0xFF8D53FB); Cat.NUTR -> Color(0xFF6BC273); Cat.PROD -> Color(0xFF35A7FE); Cat.MOOD -> Color(0xFFF43F4E); Cat.SCREEN -> Color(0xFFD0D7E8); Cat.HABITS -> Color(0xFFF859C2) }
     val AREAS = Cat.entries.map(::of)
     /** Not scored, then from far off to beyond the goal. */ val LEVELS = listOf(QUIET, Color(0xFFC93A1E), BUTTON, MISSING, Color(0xFFFFE27A), GOOD, Color(0xFF4FA3FF))
-    /** The sky in the window, from dark to light, and its stars. */ val SKY = listOf(Color(0xFF04060E), Color(0xFF060A1C), Color(0xFF0A102C), Color(0xFF10143C)); val STAR = Color(0xFF8A96C8)
+    /** The sky in the window, from dark to light, and its stars. */ val SKY = listOf(Color(0xFF04060E), Color(0xFF060A1C), Color(0xFF0A102C), Color(0xFF10143C)); val STAR = Color(0xFF8A96C8); /** The arms of a bright star in the ready-made views. */ val GLINT = Color(0xFFA8B4E0)
     /** What a ship can be painted with, and the shadow all of them fall into. */ val COATS = listOf(Color(0xFFEFEAE0), Color(0xFFFF7A3D), Color(0xFFE8404A), Color(0xFFFF7AB8), Color(0xFF9A5CF5), Color(0xFF3D8BFF), Color(0xFF3CCFC0), Color(0xFF55B868), Color(0xFFFFCB3D), Color(0xFF3A4A8A)); val DEEP = Color(0xFF14122E)
     val FRAME = Color(0xFF4A5C8C); val MULLION = Color(0xFF1E2946); /** The dots from your ship to where it is going. */ val TRAIL = Color(0xFFFFB070)
 }
