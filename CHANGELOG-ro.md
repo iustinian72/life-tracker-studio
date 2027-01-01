@@ -1,5 +1,10 @@
 # Noutăți
 
+## 6.2.1
+- Reparat: Studio se închidea pe pagina principală dacă porniseși un zbor și aveai o singură zi notată.
+- Reparat: după o eroare, fereastra se deschide din nou, pe altă pagină. Înainte rămânea uneori doar pictograma de lângă ceas, iar clic dreapta pe ea nu făcea nimic.
+- Siglă nouă: pulsul pe Lună.
+
 ## 6.2.0
 Împreună cu Android 3.2.
 - Pagina principală e o cabină de pilotaj: geamul cu nava ta și Luna, anul ca o roată, săptămâna în șapte linii, seara asta, banii și obiceiurile pe un singur ecran. Orice apeși te duce undeva.
