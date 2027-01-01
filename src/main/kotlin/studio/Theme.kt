@@ -121,6 +121,13 @@ val PRESETS = listOf(
     t("Newsprint", false, 0xFFF7F5F0, 0xFFEFECE4, 0xFFFFFEFA, 0xFFECE9E0, 0xFF141414, 0xFF5A5852, 0xFFCFCBC0, 0xFF141414, DEEP).copy(font = "Georgia", signs = "Georgia", corner = 0f),
     t("Vaporwave", true, 0xFF1B1035, 0xFF2D1B54, 0xFF2A1A4F, 0xFF140B29, 0xFFFFF1FB, 0xFFC4A9DE, 0xFF503A84, 0xFF5CF0E8, BRIGHT).copy(backdrop = Backdrop.GRID, glow = .9f, corner = 4f, accent2 = Color(0xFFFF77E1)),
     t("High contrast", true, 0xFF000000, 0xFF000000, 0xFF000000, 0xFF161616, 0xFFFFFFFF, 0xFFDADADA, 0xFF8A8A8A, 0xFFFFE600, BRIGHT).copy(stroke = 2.6f, text = 1.1f, corner = 0f),
+    // since 6.2, drawn together with their views
+    t("Eclipse", true, 0xFF080605, 0xFF0C0907, 0xFF15100C, 0xFF1E1711, 0xFFFFF6E6, 0xFFBDAE96, 0xFF3A2E22, 0xFFFFB347, BRIGHT).copy(corner = 6f),
+    t("Thunder", true, 0xFF0F141E, 0xFF0B1018, 0xFF1A2230, 0xFF232D3E, 0xFFF0F4FC, 0xFFA4B0C6, 0xFF38455C, 0xFFFFE14A, BRIGHT).copy(corner = 6f),
+    t("First snow", true, 0xFF0C1626, 0xFF091120, 0xFF142338, 0xFF1D3049, 0xFFF2F8FF, 0xFFA3B8D0, 0xFF2F4764, 0xFF7CD4FF, BRIGHT).copy(corner = 8f),
+    t("Cherry night", true, 0xFF120B1E, 0xFF0D0816, 0xFF1F1430, 0xFF2A1C40, 0xFFFFF2FA, 0xFFC0A6CC, 0xFF443060, 0xFFFF9AC4, BRIGHT).copy(corner = 8f),
+    t("Neon city", true, 0xFF090814, 0xFF06050E, 0xFF141228, 0xFF1F1C3A, 0xFFF4F0FF, 0xFFACA4CC, 0xFF38335C, 0xFFFF3EA5, BRIGHT).copy(corner = 4f, accent2 = Color(0xFF5CF0E8)),
+    t("Handheld", false, 0xFFC4D84A, 0xFFB6CA40, 0xFFF2F9C2, 0xFFDDEA8C, 0xFF0F2A12, 0xFF2F5230, 0xFF8BAC2F, 0xFF1F4A24, DEEP).copy(corner = 0f),
 )
 
 class Type(t: Theme) {
