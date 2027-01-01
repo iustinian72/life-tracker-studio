@@ -17,7 +17,9 @@ java { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaV
 sourceSets {
     if (onLinux) main { resources.srcDir(".linux") } // two fonts, from tools/linux/fonts.py
     // The phone's engine tests that need nothing from Android run here too.
-    test { kotlin.srcDir("$phone/test/java/com/lifetracker/app"); kotlin.exclude("HelpTest.kt", "CalmTest.kt", "CatCardTest.kt", "EditionTest.kt", "ExportTest.kt", "EyesTest.kt", "FuzzTest.kt", "HeavyTest.kt", "FeatTest.kt", "LangTest.kt", "LiteTest.kt", "OddTest.kt", "PlainlyTest.kt", "PlanTest.kt", "ShareTest.kt", "SimpleTest.kt", "VersusTest.kt", "YearTest.kt") }
+    test { kotlin.srcDir("$phone/test/java/com/lifetracker/app"); kotlin.exclude("HelpTest.kt", "CalmTest.kt", "CatCardTest.kt", "EditionTest.kt", "ExportTest.kt", "EyesTest.kt", "FuzzTest.kt", "HeavyTest.kt", "FeatTest.kt", "LangTest.kt", "LiteTest.kt", "OddTest.kt", "PlainlyTest.kt", "PlanTest.kt", "ShareTest.kt", "SimpleTest.kt", "VersusTest.kt", "YearTest.kt")
+        // These need the phone's own screens. By their place, because some of them are called like tests of this program.
+        kotlin.exclude { f -> f.name in setOf("ColourTest.kt", "DogNoteTest.kt", "GlanceTest.kt", "HomeTest.kt", "PictureTest.kt", "ResetTest.kt", "SoundTest.kt", "SpinTest.kt", "WayDownTest.kt") && "/app/src/test/" in f.file.invariantSeparatorsPath } }
 }
 dependencies {
     implementation(compose.desktop.currentOs); implementation(compose.material3); implementation(compose.materialIconsExtended)

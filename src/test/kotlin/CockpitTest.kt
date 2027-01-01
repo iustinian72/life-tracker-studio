@@ -3,6 +3,7 @@ import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.input.key.Key
 import com.lifetracker.app.engine.*
 import com.lifetracker.studio.*
+import com.lifetracker.studio.blocks // the phone has one too
 import kotlin.math.*
 import kotlin.test.*
 
