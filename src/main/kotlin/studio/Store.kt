@@ -35,7 +35,7 @@ class Store(val home: File = HOME, private val scope: CoroutineScope, /** Which 
     private val disk = Dispatchers.IO.limitedParallelism(1)
     private var own = db.read().let { r -> if (r.bad.isNotEmpty()) { aside(r.bad); mended = "${r.bad.size} damaged entries were put aside, in a file next to your data. Everything else is here." }; r.data }
     var today by mutableStateOf(clock().toEpochDay().toInt()); private set
-    init { Eyes.on = db.flag("eyes") == "1" }
+    init { Eyes.on = db.flag("eyes") == "1"; OurMoon.on = db.flag("ourmoon") == "1" }
     var demo by mutableStateOf(db.flag("demo") == "1"); private set
     var data by mutableStateOf(if (demo) sample() else own); private set
     var snap by mutableStateOf<Snap?>(null); private set
@@ -66,7 +66,7 @@ class Store(val home: File = HOME, private val scope: CoroutineScope, /** Which 
     /** Hands out what was earned, at the phone's pace. In sample data everything earned is spread over the year. */
     private fun award(s: Snap, earned: List<Feat>) { if (s.data !== data || !s.data.featsOn) return; if (demo) { if (s.data.feats.isEmpty() && earned.isNotEmpty()) quiet { a -> a.copy(feats = earned.withIndex().associate { (i, f) -> f.id to today - (i * 37) % 380 }) }; return }; val l = s.wins.let { it.waiting.take(it.today) }; if (l.isEmpty()) return; fresh.addAll(l); quiet { a -> a.copy(feats = a.feats + l.associate { it.id to today }) } }
 
-    private fun recompute() { job?.cancel(); val a = data; val t = today; com.lifetracker.app.engine.Lang.mine(a); Speech.pay((if (demo) own else a).prefs["coin"])
+    private fun recompute() { job?.cancel(); val a = data; val t = today; com.lifetracker.app.engine.Lang.mine(a); Speech.pay((if (demo) own else a).prefs["coin"]); Livery.now = Livery.of(a.prefs)
         job = scope.launch { val s = withContext(sums) { ensureActive(); val at = System.nanoTime(); Snap(a, t).also { ensureActive(); it.w.open; ensureActive(); it.ins.topLaws } to (System.nanoTime() - at) / 1_000_000 }; snap = s.first; took = s.second; val l = withContext(Dispatchers.Default) { if (!a.featsOn) emptyList() else if (demo) (if (a.feats.isEmpty()) earned(Deeds(s.first)) else emptyList()) else { s.first.wins; emptyList() } }; award(s.first, l) } }
     private fun set(new: AppData) { val old = data; data = new; recompute(); if (demo) return; own = new; store(old, new) }
     private fun marks() { canUndo = back.isNotEmpty(); canRedo = fore.isNotEmpty() }
@@ -199,7 +199,7 @@ class Store(val home: File = HOME, private val scope: CoroutineScope, /** Which 
     private fun guarded(always: Boolean = false): Boolean = try { if (!demo || always) keepCopy(why = "before-reset"); true } catch (x: Exception) { error = "Nothing was cleared, because the backup before it failed: ${x.message}"; false }
     /** Counts up when the app was put back to its first day, so windows can let go of what they remember. */ var born by mutableStateOf(0); private set
     /** As on the day it was installed: no data, no plans, no themes of your own, no settings. Backups stay. The welcome comes next. */
-    fun factory() { if (!guarded(true)) return; /* a theme that is just being saved must not come back */ keeping?.cancel(); unlink(); cloud.disconnect(); showSample(false); edit { AppData() }; back.clear(); fore.clear(); marks(); fresh.clear(); themes = emptyList(); follow = Follow.SEASON; due(); dayTheme = "Paper"; nightTheme = "Graphite"; fx = Fx.USUAL; loud(.6f); toss = 0; petSize = 1f; petPick = null; petOutside = false; backupFolder = ""; tray = false; jump = null; runCatching { File(home, "pc-time.json").delete() }; runCatching { File(home, "pictures").deleteRecursively() }; welcomed = false; born++; later { db.blank() } }
+    fun factory() { if (!guarded(true)) return; /* a theme that is just being saved must not come back */ keeping?.cancel(); unlink(); cloud.disconnect(); showSample(false); edit { AppData() }; back.clear(); fore.clear(); marks(); fresh.clear(); themes = emptyList(); /* the theme everybody starts with. The one of the season is light by day */ follow = Follow.ONE; theme = PRESETS[0]; dayTheme = "Paper"; nightTheme = "Graphite"; fx = Fx.USUAL; loud(.6f); toss = 0; petSize = 1f; petPick = null; petOutside = false; backupFolder = ""; tray = false; jump = null; runCatching { File(home, "pc-time.json").delete() }; runCatching { File(home, "pictures").deleteRecursively() }; welcomed = false; born++; later { db.blank() } }
     fun reset() { try { keepCopy(why = "before-reset") } catch (x: Exception) { error = "Nothing was cleared, because the backup before it failed: ${x.message}"; return }; unlink(); showSample(false); edit { AppData() } }
     /** Waits until everything is on disk, with a last copy of the day. */
     suspend fun settle() { daily(true); keeping?.join(); yield(); withContext(disk) { }; yield(); withContext(disk) { if (behind) commit() }; if (cloud.on) withTimeoutOrNull(3000) { while (cloud.busy) delay(50) } }

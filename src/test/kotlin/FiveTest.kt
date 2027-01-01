@@ -7,7 +7,7 @@ import com.lifetracker.app.engine.*
 import com.lifetracker.studio.*
 import kotlin.test.*
 
-/** How much the row of tabs over the timeline takes. */ const val STRIP = 43f
+/** How much the row of tabs over the timeline takes. */ const val STRIP = 98f
 /** What came with 5.0: Trends as one place, the planner with destinations, the profile studio and the cards. */
 class FiveTest {
     @Test fun trendsHoldsItsPagesTogether() = Rig(look = "Afterglow", w = 1500, h = 950).use { r -> assertTrue(TRENDS.drop(1).none { it in ROOMS }); assertEquals(Page.entries.toSet(), (ROOMS + TRENDS + Page.SHEET + Page.PROFILE).toSet(), "every page has a way in"); TRENDS.forEach { r.desk.page = it; r.draw(4) }; r.desk.page = Page.TRENDS; r.draw(4); r.wheel(700f, 500f, 40f); r.draw(3) }

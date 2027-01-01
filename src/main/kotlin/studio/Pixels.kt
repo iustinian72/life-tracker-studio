@@ -5,7 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.*
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.*
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -64,6 +64,18 @@ private fun medalShape(r: com.lifetracker.app.engine.Rarity, s: Size, q0: Float)
 /** An achievement as it hangs on the wall: a dark edge, a lit rim and a sunken middle. The rarer, the more points it has. */
 fun DrawScope.medal(r: com.lifetracker.app.engine.Rarity, c: Color) { val w = size.width; val o = center; val R = size.minDimension / 2; val top = lerp(c, Color.White, .45f); val low = lerp(c, Color.Black, .35f); drawPath(medalShape(r, size, 1f), lerp(c, Color.Black, .68f)); val b = medalShape(r, size, .88f); drawPath(b, if (r.ordinal == 4) Brush.linearGradient(listOf(Color(0xFFFFF0B8), Color(0xFFE8A83A), Color(0xFF9A5B14)), androidx.compose.ui.geometry.Offset.Zero, androidx.compose.ui.geometry.Offset(w, size.height)) else Brush.linearGradient(listOf(top, c, low), androidx.compose.ui.geometry.Offset.Zero, androidx.compose.ui.geometry.Offset(w, size.height)))
     drawCircle(lerp(c, Color.Black, .55f), R * .60f, o); drawCircle(Brush.linearGradient(listOf(lerp(c, Color.Black, .30f), lerp(c, Color.Black, .06f)), androidx.compose.ui.geometry.Offset(0f, o.y - R * .55f), androidx.compose.ui.geometry.Offset(w, o.y + R * .55f)), R * .52f, o) }
+
+/** Corners that go down in [n] equal steps, for cards, fields and buttons. Small things get smaller steps. */
+class Steps(private val n: Int, private val step: Dp = 4.dp) : Shape { override fun equals(other: Any?) = other is Steps && other.n == n && other.step == step; override fun hashCode() = n * 31 + step.hashCode()
+    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline = if (n == 0) Outline.Rectangle(Rect(0f, 0f, size.width, size.height)) else Outline.Generic(path(size, with(density) { step.toPx() }))
+    /** The outline, [edge] pixels further in. */ fun path(size: Size, px: Float, edge: Float = 0f): Path { val s = min(px, size.minDimension / (n * 4f + 1)).toInt().coerceAtLeast(1).toFloat(); val l = edge; val u = edge; val r = size.width - edge; val b = size.height - edge; val p = Path(); p.moveTo(l + n * s, u); p.lineTo(r - n * s, u)
+        for (i in 1..n) { p.lineTo(r - (n - i + 1) * s, u + i * s); p.lineTo(r - (n - i) * s, u + i * s) }; p.lineTo(r, b - n * s)
+        for (i in n downTo 1) { p.lineTo(r - (n - i) * s, b - i * s); p.lineTo(r - (n - i + 1) * s, b - i * s) }; p.lineTo(r - n * s, b); p.lineTo(l + n * s, b)
+        for (i in 1..n) { p.lineTo(l + (n - i + 1) * s, b - i * s); p.lineTo(l + (n - i) * s, b - i * s) }; p.lineTo(l, u + n * s)
+        for (i in n downTo 1) { p.lineTo(l + (n - i) * s, u + i * s); p.lineTo(l + (n - i + 1) * s, u + i * s) }; p.close(); return p } }
+/** A card or a button: one flat colour and, with [line], a frame around it that follows the steps. */
+@Composable fun Modifier.tile(fill: Color, line: Color? = null, steps: Int = th.steps, edge: Dp = 2.dp) = drawWithCache { val shape = Steps(steps); val s = 4.dp.toPx(); val e = edge.toPx().roundToInt().coerceAtLeast(1).toFloat(); val out = if (steps == 0) null else shape.path(size, s); val inner = if (steps == 0 || line == null) null else shape.path(size, s, e)
+    onDrawBehind { if (out == null) { if (line != null) { drawRect(line); drawRect(fill, Offset(e, e), Size(size.width - 2 * e, size.height - 2 * e)) } else drawRect(fill) } else if (inner == null) drawPath(out, fill) else { drawPath(out, line!!); drawPath(inner, fill) } } }
 
 /** A box whose corners go down in steps, like everything else that is drawn here. */
 class Stepped(private val step: Dp = 3.dp) : Shape { private val inset = intArrayOf(4, 2, 1, 1)

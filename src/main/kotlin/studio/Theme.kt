@@ -10,6 +10,22 @@ import com.lifetracker.app.engine.*
 import org.json.*
 import kotlin.math.*
 
+/**
+ * The colours of the look, the same as on the phone. They are agreed in LOOK.md, which both apps follow: whoever changes one changes it there first.
+ * Pages never type a colour. They ask the theme, or this for what is night in every theme: the window with the sky. ColourTest counts.
+ */
+object Hue {
+    val PAGE = Color(0xFF0D1424); /** The bars at the edge of the window. */ val BARS = Color(0xFF090E1A); val CARD = Color(0xFF0D121C); /** Fields, second buttons, empty blocks. */ val RAISED = Color(0xFF182237); val LINE = Color(0xFF2A3550); val TEXT = Color(0xFFF3F5FA); val QUIET = Color(0xFF8E98AC)
+    /** The one button, the tab you're on, the plus. */ val BUTTON = Color(0xFFFF6A3D); val ON_BUTTON = Color(0xFF1B0A03)
+    /** Never alone: [GOOD] has a tick or a plus next to it, [MISSING] the word "Add". */ val GOOD = Color(0xFF35D07F); val MISSING = Color(0xFFFFB02E)
+    /** The seven areas. The engine still has the old ones, so this is the only place that says which is which. */
+    fun of(c: Cat) = when (c) { Cat.FIN -> Color(0xFFFFD22D); Cat.HEALTH -> Color(0xFF8D53FB); Cat.NUTR -> Color(0xFF6BC273); Cat.PROD -> Color(0xFF35A7FE); Cat.MOOD -> Color(0xFFF43F4E); Cat.SCREEN -> Color(0xFFD0D7E8); Cat.HABITS -> Color(0xFFF859C2) }
+    val AREAS = Cat.entries.map(::of)
+    /** Not scored, then from far off to beyond the goal. */ val LEVELS = listOf(QUIET, Color(0xFFC93A1E), BUTTON, MISSING, Color(0xFFFFE27A), GOOD, Color(0xFF4FA3FF))
+    /** The sky in the window, from dark to light, and its stars. */ val SKY = listOf(Color(0xFF04060E), Color(0xFF060A1C), Color(0xFF0A102C), Color(0xFF10143C)); val STAR = Color(0xFF8A96C8); /** The arms of a bright star in the ready-made views. */ val GLINT = Color(0xFFA8B4E0)
+    /** What a ship can be painted with, and the shadow all of them fall into. */ val COATS = listOf(Color(0xFFEFEAE0), Color(0xFFFF7A3D), Color(0xFFE8404A), Color(0xFFFF7AB8), Color(0xFF9A5CF5), Color(0xFF3D8BFF), Color(0xFF3CCFC0), Color(0xFF55B868), Color(0xFFFFCB3D), Color(0xFF3A4A8A)); val DEEP = Color(0xFF14122E)
+    val FRAME = Color(0xFF4A5C8C); val MULLION = Color(0xFF1E2946); /** The dots from your ship to where it is going. */ val TRAIL = Color(0xFFFFB070)
+}
 enum class Backdrop { PLAIN, GRADIENT, AURORA, GRID, DOTS, PICTURE, STARS }
 enum class Trace { LINE, AREA, BARS, DOTS, HEAT }
 
@@ -18,11 +34,18 @@ data class Theme(
     val name: String, val dark: Boolean, val bg: Color, val bg2: Color, val panel: Color, val sunk: Color, val ink: Color, val dim: Color, val line: Color, val accent: Color,
     /** Health, nutrition, productivity, mood, screen, habits, finances. */ val cats: List<Color>,
     /** Not scored, then far from goal to beyond goal. */ val levels: List<Color> = SCALE,
-    val backdrop: Backdrop = Backdrop.PLAIN, val picture: String = "", val font: String = "Segoe UI", val signs: String = "Bahnschrift", val text: Float = 1f, val dense: Float = 1f, val corner: Float = 6f,
+    val backdrop: Backdrop = Backdrop.PLAIN, val picture: String = "", val font: String = FONT_READ, val signs: String = FONT_SIGN, val text: Float = 1f, val dense: Float = 1f, val corner: Float = 6f,
     val trace: Trace = Trace.LINE, val stroke: Float = 1.6f, val glow: Float = 0f, val fog: Float = .5f, val motion: Float = 1f, /** Where the accent runs to on buttons and other bright things. */ val accent2: Color = accent, /** Serious: no play, no pets and no sparks unless somebody asked for them. */ val stern: Boolean = false,
 ) {
     /** Round themes float their panels, colour their buttons and draw curves. The square ones stay flat and calm. */ val soft get() = corner >= 14f
     /** Nothing but black, white and grey. Then pictures and pets lose their colour too. */ val grey get() = (cats + levels + accent + accent2 + bg + panel + ink).all { c -> maxOf(c.red, c.green, c.blue) - minOf(c.red, c.green, c.blue) < .06f }
+    /** How many steps a corner goes down. Themes with sharp corners keep them. */ val steps get() = if (corner < 1) 0 else if (corner < 5) 1 else if (corner < 14) 2 else 3
+    /** Letters on the accent: dark or white, whichever can be read. */ val onAccent: Color get() = if (accent == Hue.BUTTON) Hue.ON_BUTTON else { val deep = lerp(accent, Color.Black, .88f); if (contrast(accent, deep) >= contrast(accent, Color.White)) deep else Color.White }
+    /** The bars at the edge of the window. */ val bars: Color get() = if (bg2 == Hue.BARS) bg2 else panel
+    /** The tile under the tab you're on. */ val here: Color get() = lerp(bars, accent, if (dark) .15f else .2f)
+    /** The accent where it stands on the dark sky, lighter until it can be read there. */ val onSky: Color get() { for (i in 0..20) lerp(accent, Hue.TEXT, i / 20f).let { if (contrast(it, Hue.BARS) >= 4.5f) return it }; return Hue.TEXT }
+    /** A line inside a card, quieter than its frame. */ val hair: Color get() = lerp(panel, line, .6f)
+    /** Always with a tick or a plus. */ val good: Color get() = words(levels[5]); /** Always with the word "Add". */ val missing: Color get() = words(levels[3])
     val shine: Brush get() = Brush.linearGradient(listOf(accent, accent2))
     /** Letters on [shine]. */ val onShine: Color get() { val c = lerp(accent, accent2, .5f); return if (contrast(c, Color.White) >= 4.2f) Color.White else if (dark) lerp(bg, Color.Black, .3f) else ink }
     fun cat(c: Cat?) = if (c == null) ink else cats[c.ordinal]
@@ -59,19 +82,22 @@ private fun t(name: String, dark: Boolean, bg: Long, bg2: Long, panel: Long, sun
 /** A colour for small words on a panel: closer to the ink until it reads well, 4.5 to 1 as the accessibility rules ask. */
 fun Theme.words(c: Color): Color { if (contrast(c, panel) >= 4.5f) return c; for (i in 1..20) lerp(c, ink, i / 20f).let { if (contrast(it, panel) >= 4.5f) return it }; return ink }
 /** The font itself where this Windows has it. "Segoe UI Variable" came with Windows 11; before that it was plain "Segoe UI". */
-fun haveFont(n: String, there: (String) -> Boolean = { f -> org.jetbrains.skia.FontMgr.default.matchFamily(f).use { it.count() > 0 } }): String = if (runCatching { there(n) }.getOrDefault(false)) n else if (Host.linux) (if ("Mono" in n || n == "Consolas") listOf("DejaVu Sans Mono", "Liberation Mono", "Noto Sans Mono") else if (n in SERIF) listOf("Gelasio", "Noto Serif", "Liberation Serif", "DejaVu Serif") else emptyList()).firstOrNull { runCatching { there(it) }.getOrDefault(false) } ?: if (n == "Bahnschrift" || "Mono" in n || n == "Consolas") FONT_HEAD else FONT_TEXT else if (!Host.mac) "Segoe UI" else when { "Mono" in n || n == "Consolas" -> "Menlo"; n == "Bahnschrift" || "Display" in n -> "Avenir Next"; else -> "Helvetica Neue" }
+fun haveFont(n: String, there: (String) -> Boolean = { f -> org.jetbrains.skia.FontMgr.default.matchFamily(f).use { it.count() > 0 } }): String = if (packed(n) || runCatching { there(n) }.getOrDefault(false)) n else if (Host.linux) (if ("Mono" in n || n == "Consolas") listOf("DejaVu Sans Mono", "Liberation Mono", "Noto Sans Mono") else if (n in SERIF) listOf("Gelasio", "Noto Serif", "Liberation Serif", "DejaVu Serif") else emptyList()).firstOrNull { runCatching { there(it) }.getOrDefault(false) } ?: if (n == "Bahnschrift" || "Mono" in n || n == "Consolas") FONT_HEAD else FONT_TEXT else if (!Host.mac) "Segoe UI" else when { "Mono" in n || n == "Consolas" -> "Menlo"; n == "Bahnschrift" || "Display" in n -> "Avenir Next"; else -> "Helvetica Neue" }
 private val SERIF = setOf("Georgia", "Cambria", "Constantia", "Palatino Linotype", "Sitka Text")
 /** Two free fonts travel with the app on Linux, where nobody can know what is installed. One is as wide as Segoe UI, letter by letter. */
 const val FONT_TEXT = "Selawik"; const val FONT_HEAD = "Barlow Semi Condensed"
+/** The two fonts of the look. They travel with the app on every system: one for reading, one for titles and numbers. */
+const val FONT_READ = "DM Sans"; const val FONT_SIGN = "Bricolage Grotesque"
+/** Whether a font comes out of the app itself. */ private fun packed(n: String) = n == FONT_READ || n == FONT_SIGN || Host.linux && (n == FONT_TEXT || n == FONT_HEAD)
 /** A font by its name, from the computer or from the app itself. */
-fun typeface(n: String, weights: List<FontWeight> = listOf(FontWeight.Normal, FontWeight.SemiBold, FontWeight.Bold)): FontFamily = if (Host.linux && (n == FONT_TEXT || n == FONT_HEAD)) FontFamily(weights.map { androidx.compose.ui.text.platform.Font("fonts/${n.replace(" ", "")}-${if (it == FontWeight.Bold) "Bold" else if (it == FontWeight.SemiBold) "SemiBold" else "Regular"}.ttf", it) }) else FontFamily(weights.map { SystemFont(n, it) })
-fun Theme.lively(to: Color) = copy(accent2 = to, backdrop = Backdrop.AURORA, corner = 22f, glow = .6f, stroke = 2.2f, trace = Trace.AREA, font = "Segoe UI Variable Text", signs = "Segoe UI Variable Display")
+fun typeface(n: String, weights: List<FontWeight> = listOf(FontWeight.Normal, FontWeight.SemiBold, FontWeight.Bold)): FontFamily = if (packed(n)) FontFamily(weights.map { androidx.compose.ui.text.platform.Font("fonts/${n.replace(" ", "")}-${if (it == FontWeight.Bold) "Bold" else if (it == FontWeight.SemiBold) "SemiBold" else "Regular"}.ttf", it) }) else FontFamily(weights.map { SystemFont(n, it) })
+fun Theme.lively(to: Color) = copy(accent2 = to, backdrop = Backdrop.AURORA, corner = 22f, glow = .6f, stroke = 2.2f, trace = Trace.AREA)
 /** Quiet, cold steps of the seven hues, for a page where the numbers should speak. */
 val COLD = cols(0xFF8D93C8, 0xFF5FA98A, 0xFF5E8FD6, 0xFFC77F93, 0xFFB08A5B, 0xFFA986B8, 0xFF5AA0AE)
 val PRESETS = listOf(
-    // black, thin lines, one orange and the stars of tonight: what everybody gets who never chose one
-    t("Night", true, 0xFF07090D, 0xFF07090D, 0xFF10141B, 0xFF1A2029, 0xFFF2F4F7, 0xFF9AA4B5, 0xFF262E3A, 0xFFFF6A3D, COLD).copy(font = "Segoe UI Variable Text", signs = "Bahnschrift", corner = 10f, stroke = 1.8f, stern = true, backdrop = Backdrop.STARS),
-    t("Lock in", true, 0xFF060708, 0xFF060708, 0xFF0D0F12, 0xFF15181C, 0xFFF4F6F8, 0xFF9098A1, 0xFF22262C, 0xFF3D6BFF, COLD).copy(font = "Segoe UI Variable Text", signs = "Bahnschrift", corner = 8f, stroke = 1.8f, stern = true),
+    // black-blue and one orange: what everybody gets who never chose one
+    Theme("Night", true, Hue.PAGE, Hue.BARS, Hue.CARD, Hue.RAISED, Hue.TEXT, Hue.QUIET, Hue.LINE, Hue.BUTTON, Hue.AREAS, Hue.LEVELS, corner = 10f, stroke = 1.8f, stern = true),
+    t("Lock in", true, 0xFF060708, 0xFF060708, 0xFF0D0F12, 0xFF15181C, 0xFFF4F6F8, 0xFF9098A1, 0xFF22262C, 0xFF3D6BFF, COLD).copy(corner = 8f, stroke = 1.8f, stern = true),
     t("Afterglow", true, 0xFF0E0B1F, 0xFF1B1238, 0xFF1D1940, 0xFF120F2A, 0xFFF6F3FF, 0xFFB3ABD6, 0xFF352E62, 0xFFFF6B7A, BRIGHT).lively(Color(0xFFFFA94D)),
     t("Lagoon", true, 0xFF061A22, 0xFF0A2A33, 0xFF0E2C38, 0xFF08202A, 0xFFEAFBFF, 0xFF9CC3CC, 0xFF1E4A58, 0xFF35E0C2, BRIGHT).lively(Color(0xFF4DA3FF)),
     t("Ember", true, 0xFF1A0C11, 0xFF2C1118, 0xFF2B161C, 0xFF180A0F, 0xFFFFF2EC, 0xFFD3ACA6, 0xFF56303A, 0xFFFF9A3D, BRIGHT).lively(Color(0xFFFF4D6D)),
@@ -95,14 +121,21 @@ val PRESETS = listOf(
     t("Newsprint", false, 0xFFF7F5F0, 0xFFEFECE4, 0xFFFFFEFA, 0xFFECE9E0, 0xFF141414, 0xFF5A5852, 0xFFCFCBC0, 0xFF141414, DEEP).copy(font = "Georgia", signs = "Georgia", corner = 0f),
     t("Vaporwave", true, 0xFF1B1035, 0xFF2D1B54, 0xFF2A1A4F, 0xFF140B29, 0xFFFFF1FB, 0xFFC4A9DE, 0xFF503A84, 0xFF5CF0E8, BRIGHT).copy(backdrop = Backdrop.GRID, glow = .9f, corner = 4f, accent2 = Color(0xFFFF77E1)),
     t("High contrast", true, 0xFF000000, 0xFF000000, 0xFF000000, 0xFF161616, 0xFFFFFFFF, 0xFFDADADA, 0xFF8A8A8A, 0xFFFFE600, BRIGHT).copy(stroke = 2.6f, text = 1.1f, corner = 0f),
+    // since 6.2, drawn together with their views
+    t("Eclipse", true, 0xFF080605, 0xFF0C0907, 0xFF15100C, 0xFF1E1711, 0xFFFFF6E6, 0xFFBDAE96, 0xFF3A2E22, 0xFFFFB347, BRIGHT).copy(corner = 6f),
+    t("Thunder", true, 0xFF0F141E, 0xFF0B1018, 0xFF1A2230, 0xFF232D3E, 0xFFF0F4FC, 0xFFA4B0C6, 0xFF38455C, 0xFFFFE14A, BRIGHT).copy(corner = 6f),
+    t("First snow", true, 0xFF0C1626, 0xFF091120, 0xFF142338, 0xFF1D3049, 0xFFF2F8FF, 0xFFA3B8D0, 0xFF2F4764, 0xFF7CD4FF, BRIGHT).copy(corner = 8f),
+    t("Cherry night", true, 0xFF120B1E, 0xFF0D0816, 0xFF1F1430, 0xFF2A1C40, 0xFFFFF2FA, 0xFFC0A6CC, 0xFF443060, 0xFFFF9AC4, BRIGHT).copy(corner = 8f),
+    t("Neon city", true, 0xFF090814, 0xFF06050E, 0xFF141228, 0xFF1F1C3A, 0xFFF4F0FF, 0xFFACA4CC, 0xFF38335C, 0xFFFF3EA5, BRIGHT).copy(corner = 4f, accent2 = Color(0xFF5CF0E8)),
+    t("Handheld", false, 0xFFC4D84A, 0xFFB6CA40, 0xFFF2F9C2, 0xFFDDEA8C, 0xFF0F2A12, 0xFF2F5230, 0xFF8BAC2F, 0xFF1F4A24, DEEP).copy(corner = 0f),
 )
 
 class Type(t: Theme) {
     private fun family(n0: String): FontFamily = typeface(haveFont(n0))
     private val read = family(t.font); private val sign = family(t.signs); private val k = t.text
     private fun st(f: FontFamily, s: Float, w: FontWeight, h: Float) = TextStyle(fontFamily = f, fontSize = (s * k).sp, lineHeight = (s * h * k).sp, fontWeight = w, fontFeatureSettings = "tnum")
-    val big = st(sign, 34f, FontWeight.Bold, 1.1f); val head = st(sign, 20f, FontWeight.Bold, 1.25f); /** Names of cards. */ val title = st(sign, 17f, FontWeight.Bold, 1.25f); val label = st(sign, 14.5f, FontWeight.SemiBold, 1.3f); val num = st(sign, 15f, FontWeight.Bold, 1.3f)
-    val body = st(read, 15f, FontWeight.Normal, 1.45f); val small = st(read, 13.5f, FontWeight.Normal, 1.35f); /** Only for the edges of charts. */ val tiny = st(read, 12f, FontWeight.Normal, 1.3f)
+    val big = st(sign, 34f, FontWeight.Bold, 1.1f); val head = st(sign, 20f, FontWeight.Bold, 1.25f); /** Names of cards. */ val title = st(sign, 17f, FontWeight.Bold, 1.25f); val label = st(read, 14.5f, FontWeight.SemiBold, 1.3f); val num = st(sign, 15f, FontWeight.Bold, 1.3f)
+    val body = st(read, 15f, FontWeight.Normal, 1.45f); val small = st(read, 13.5f, FontWeight.Normal, 1.35f); /** The smallest there is: nothing is ever written smaller than this. */ val tiny = st(read, 13f, FontWeight.Normal, 1.3f)
 }
 val LocalTheme = staticCompositionLocalOf { PRESETS[0] }
 val LocalType = staticCompositionLocalOf { Type(PRESETS[0]) }

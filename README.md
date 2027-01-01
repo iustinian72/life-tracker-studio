@@ -1,4 +1,4 @@
-<a href="https://github.com/iustinian72/life-tracker-studio/releases/latest"><img src="docs/art/s-hero.webp" width="100%" alt="Life Tracker Studio. Your whole life on one screen. The Today page with your ship and the Moon."></a>
+<a href="https://github.com/iustinian72/life-tracker-studio/releases/latest"><img src="docs/art/s-hero.webp" width="100%" alt="Life Tracker Studio. Your whole life on one screen. Home as a cockpit, with your ship, the Moon and your year as a wheel."></a>
 
 <p align="center">
 <a href="https://github.com/iustinian72/life-tracker-studio/releases/latest"><img src="docs/art/btn-windows.webp" width="44%" alt="Download for Windows"></a>
@@ -98,6 +98,8 @@ Afterwards it is in your list of programs. To update, install the newer file the
 
 ## What it does
 
+Home is a cockpit: your flight, your year as a wheel, your week, money and habits on one screen. Every theme has its own view, and in 21 of them you don't fly to the Moon, but to a peach, a rose or a disco ball.
+
 <img src="docs/art/s-moonshot.webp" width="100%" alt="Mission control: your flight, 61 percent of the way to the Moon, and the focus tree.">
 
 One goal for two weeks to six months, and one small task a day. Here you see the whole flight at once: the tree, what each task changes, and how much time is left.
@@ -114,7 +116,7 @@ Links between your days, after a test that sorts out luck. The app says "goes wi
 
 Chance picks the days, the answer stays in a sealed envelope, and at the end you watch chance try to do the same.
 
-<img src="docs/art/s-money.webp" width="100%" alt="Where did it all go? A year of spending by category and month.">
+<img src="docs/art/s-money.webp" width="100%" alt="Where did it all go? What is safe to spend today, and a pie of the last month.">
 
 What you can still spend, budgets, bills, savings pots, the import of a bank statement, and "Can I afford it?"
 
@@ -123,15 +125,15 @@ What you can still spend, budgets, bills, savings pots, the import of a bank sta
 Sleep, mood, steps and your own trackers on one sheet, as a PDF. You choose what goes on it, and money and notes never do. It describes, it doesn't diagnose.
 
 <p align="center">
-<img src="docs/art/s-goals.webp" width="49%" alt="Goals that fit your real days: pull a line through your last nights.">
-<img src="docs/art/s-pc.webp" width="49%" alt="Where your hours go: PC time by hour and over two weeks.">
+<img src="docs/art/s-goals.webp" width="49%" alt="Goals that fit your real days: pull a line through your last 90 nights.">
+<img src="docs/art/s-pc.webp" width="49%" alt="Where your hours go: every lit window is two minutes at the PC, and a pie of the programs.">
 </p>
 <p align="center">
-<img src="docs/art/s-profile.webp" width="49%" alt="A ship that is yours: 7,274 flight hours and a Supernova hull.">
-<img src="docs/art/s-lockin.webp" width="49%" alt="Just the clock and you: 50 minutes, nothing else on the screen.">
+<img src="docs/art/s-profile.webp" width="49%" alt="A ship that is yours: 7,266 flight hours, a Supernova hull, and your year around it.">
+<img src="docs/art/s-lockin.webp" width="49%" alt="Just the clock and you: 50 minutes, and your ship on its way across the screen.">
 </p>
 
-Every one of the 24 ships has its own shape, and *See all ships* in your profile shows them all. Pull a line through your last 30 days and see how often you would have met a goal. See the hours and programs of this PC, once you switch it on. And lock everything out except the clock.
+Every one of the 24 ships has its own shape, and you choose the colours and the name of yours. Pull a line through your last 90 days and see how often you would have met a goal. See the hours and programs of this PC, once you switch it on. And lock everything out except the clock.
 
 ## Connect your phone
 
@@ -148,6 +150,7 @@ After that, both keep each other up to date whenever they're on the same Wi-Fi. 
 
 | Studio | Android |
 |---|---|
+| 6.2 | 3.2 |
 | 6.1 | 3.1 |
 | 6.0 | 3.0 |
 | 5.3 | 2.3 |

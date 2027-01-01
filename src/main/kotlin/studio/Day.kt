@@ -32,7 +32,7 @@ import com.lifetracker.app.engine.*
 /** The habits in use on a day, in the order you chose. */
 fun habitsOn(a: AppData, d: Int) = a.habitSlots(d)
 /** Saves a moment after you stop typing, and when you leave. */
-@Composable fun NoteBox(st: Store, d: Int, note: String, m: Modifier = Modifier, hint: String = "What happened, what you noticed. #tags work here.", big: Boolean = false, focus: Boolean = false) { var x by remember(d) { mutableStateOf(note) }; var typed by remember(d) { mutableStateOf(false) }; if (!typed && x != note) x = note
+@Composable fun NoteBox(st: Store, d: Int, note: String, m: Modifier = Modifier, hint: String = "What happened, what you noticed. #tags work here.", big: Boolean = false, /** On a ground that is already there. */ bare: Boolean = big, focus: Boolean = false) { var x by remember(d) { mutableStateOf(note) }; var typed by remember(d) { mutableStateOf(false) }; if (!typed && x != note) x = note
     LaunchedEffect(x) { if (typed) { kotlinx.coroutines.delay(500); st.setDay(d) { it.copy(note = x) }; typed = false } }
     DisposableEffect(d) { onDispose { if (typed) st.setDay(d) { it.copy(note = x) } } }
-    Field(x, hint, m, lines = true, focus = focus, pad = if (big) 22.dp else 9.dp, bare = big, st = if (big) ty.body.copy(fontSize = ty.body.fontSize * 1.2f, lineHeight = ty.body.lineHeight * 1.35f) else ty.body) { typed = true /* first, so an older text can never be put back in between */; x = it.take(Diary.LONG) } }
+    Field(x, hint, m, lines = true, focus = focus, pad = if (big) 22.dp else if (bare) 0.dp else 9.dp, bare = bare, st = if (big) ty.body.copy(fontSize = ty.body.fontSize * 1.2f, lineHeight = ty.body.lineHeight * 1.35f) else ty.body) { typed = true /* first, so an older text can never be put back in between */; x = it.take(Diary.LONG) } }

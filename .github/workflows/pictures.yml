@@ -9,6 +9,9 @@ on:
       boards:
         description: Which pages
         default: newer rocket
+      samples:
+        description: Which sample pages, by the start of their names
+        default: none
 
 permissions:
   contents: read
@@ -32,10 +35,13 @@ jobs:
           gradle-version: 8.14.3
       - run: python tools/phone.py
       - shell: bash
-        run: mkdir -p .overnight && echo "${{ inputs.boards || 'newer rocket' }}" > .overnight/boards && gradle test -Ponly=ShotTest --console=plain
+        run: mkdir -p .overnight && echo "${{ inputs.boards || 'newer rocket' }}" > .overnight/boards && echo "${{ inputs.samples || 'none' }}" > .overnight/samples && cp .overnight/samples .overnight/flight && gradle test -Ponly=ShotTest,FlightShots --console=plain
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: pictures
-          path: build/boards
+          path: |
+            build/boards
+            build/samples
+            build/flight
           retention-days: 5
