@@ -1,5 +1,10 @@
 # Changelog
 
+## 6.2.1
+- Fixed: Studio crashed on Home when you had started a flight and logged only one day so far.
+- Fixed: after an error the window comes back, on another page. Before, sometimes only the icon next to the clock was left, and a right click on it did nothing.
+- New logo: the pulse on the Moon.
+
 ## 6.2.0
 Together with Android 3.2.
 - Home is a cockpit: the window with your ship and the Moon, your year as a wheel, your week as seven lines, tonight, money and habits on one screen. Everything leads somewhere.
