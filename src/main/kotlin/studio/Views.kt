@@ -37,6 +37,9 @@ object ThemeViews {
 }
 /** One dot of the view for a window of [h] dots, when column [moon] of it is where the Moon hangs. Beyond the edges the picture comes back mirrored. */
 fun ThemeView.at(x: Int, y: Int, h: Int, moon: Int): Int { var c = x - moon + 570; val two = 2 * w; c = ((c % two) + two) % two; if (c >= w) c = two - 1 - c; return dots[(y - h + this.h).coerceIn(0, this.h - 1) * w + c] or (255 shl 24) }
+/** The colours of single stars in the pictures. */ private val STARS = setOf(0xFFFFFFFF.toInt(), 0xFF8A96C8.toInt(), 0xFFA8B4E0.toInt())
+/** The same dot without a star on it, for places where words stand. Snow and clouds stay, because they're wider than a star. */
+fun ThemeView.calm(x: Int, y: Int, h: Int, moon: Int): Int { val c = at(x, y, h, moon); if (c !in STARS) return c; for (d in intArrayOf(3, -3, 5)) { val n = at(x + d, y, h, moon); if (n !in STARS) return n }; return c }
 /** What this theme flies to, or null for the real Moon. */ fun ThemeView?.goal(): List<StandIn>? = if (this == null || OurMoon.on) null else stands.takeIf { it.isNotEmpty() }
 /** Draws the size that comes closest to [r], with its middle at [o], never scaled. */
 fun DrawScope.standIn(l: List<StandIn>, o: Offset, r: Float) { val q = dot.toInt(); val s = l.minBy { abs(it.r - r / q) }; drawImage(s.pic, dstOffset = IntOffset(o.x.roundToInt() + s.x * q, o.y.roundToInt() + s.y * q), dstSize = IntSize(s.pic.width * q, s.pic.height * q), filterQuality = FilterQuality.None) }
