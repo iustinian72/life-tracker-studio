@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.*
 import androidx.compose.ui.input.key.*
 import androidx.compose.ui.input.pointer.*
+import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.*
@@ -52,10 +53,15 @@ fun shipOf(sn: Snap, hull: Int? = null): ShipLook { val h = Hours(sn); val g = s
 /** Draws the ship on [w] by [h] pixels, in big squares. One at a time per view: a drawing that is no longer wanted still runs to its end, and must not share its memory with the next one. */
 fun shipShot(v: ShipView, l: ShipLook, w: Int, h: Int, turn: Float, tip: Float = .16f, lean: Float = 0f, zoom: Float = 1f): ImageBitmap = synchronized(v) { pixelPicture(v.draw(w, h, l, turn, tip, lean, zoom), w, h) }
 /** The same with one number for each big pixel. */ fun shipPixels(v: ShipView, l: ShipLook, w: Int, h: Int, turn: Float, tip: Float = .16f, lean: Float = 0f, zoom: Float = 1f): ImageBitmap = synchronized(v) { pixelPicture(v.pixels(w, h, l, turn, tip, lean, zoom), w, h) }
+/** Turns something by hand. Let go while it moves, and it keeps turning and slows down softly: the harder the flick, the longer. A touch stops it. With less motion it stays where it is put. */
+fun Modifier.spin(turn: Animatable<Float, AnimationVector1D>, scope: CoroutineScope, still: Boolean) = pointerInput(still) { awaitEachGesture { val first = awaitFirstDown(); scope.launch { turn.stop() }; val speed = VelocityTracker(); speed.addPosition(first.uptimeMillis, first.position); var far = 0f; var held = true
+    while (held) { val c = awaitPointerEvent().changes.firstOrNull { it.id == first.id } ?: return@awaitEachGesture; val d = c.positionChange().x; far += abs(d); held = c.pressed; /* the moment of letting go counts too: whoever waits first lets go of a ship that stands still */ speed.addPosition(c.uptimeMillis, c.position); if (d != 0f) { c.consume(); scope.launch { turn.snapTo(turn.value + d / PER_TURN) } } }
+    val v = (speed.calculateVelocity().x / PER_TURN).coerceIn(-18f, 18f); if (!still && far > 3 && abs(v) > .1f) scope.launch { turn.animateDecay(v, exponentialDecay(.35f, .05f)) } } }
+/** Pixels for one radian. */ private const val PER_TURN = 170f
 /** The ship in three dimensions, in big sharp pixels. Drag it to turn it. */
-@Composable fun TurnShip(look: ShipLook, m: Modifier, lean: Float = 0f, zoom: Float = 1f) { val still = th.motion <= 0; val turn = remember { Animatable(if (still) -1.05f else -1.7f) }; val scope = rememberCoroutineScope(); LaunchedEffect(Unit) { if (!still) turn.animateTo(-1.05f, tween(2400, easing = FastOutSlowInEasing)) }; val view = remember { ShipView() }; var img by remember { mutableStateOf<ImageBitmap?>(null) }; var box by remember { mutableStateOf(IntSize.Zero) }; val g = max(1, ShipView.grain(box.height))
+@Composable fun TurnShip(look: ShipLook, m: Modifier, lean: Float = 0f, zoom: Float = 1f, turn: Animatable<Float, AnimationVector1D> = (th.motion <= 0).let { calm -> remember { Animatable(if (calm) -1.05f else -1.7f) } }) { val still = th.motion <= 0; val scope = rememberCoroutineScope(); LaunchedEffect(Unit) { if (!still) turn.animateTo(-1.05f, tween(2400, easing = FastOutSlowInEasing)) }; val view = remember { ShipView() }; var img by remember { mutableStateOf<ImageBitmap?>(null) }; var box by remember { mutableStateOf(IntSize.Zero) }; val g = max(1, ShipView.grain(box.height))
     LaunchedEffect(look, box, lean, zoom) { if (box.width < 8 || box.height < 8) return@LaunchedEffect; snapshotFlow { turn.value }.conflate().collect { x -> img = withContext(Dispatchers.Default) { shipPixels(view, look, (box.width + g - 1) / g, (box.height + g - 1) / g, x, lean = lean, zoom = zoom) } } }
-    val say = Speech.say("Your ship. Drag it to turn it"); Canvas(m.semantics { contentDescription = say }.onSizeChanged { box = it }.pointerInput(Unit) { detectDragGestures(onDragEnd = { scope.launch { turn.animateDecay(0f, exponentialDecay()) } }) { c, d -> c.consume(); scope.launch { turn.snapTo(turn.value + d.x / 170f) } } }) { img?.let { drawImage(it, dstSize = IntSize(it.width * g, it.height * g), filterQuality = FilterQuality.None) } } }
+    val say = Speech.say("Your ship. Drag it to turn it"); Canvas(m.semantics { contentDescription = say }.onSizeChanged { box = it }.spin(turn, scope, still)) { img?.let { drawImage(it, dstSize = IntSize(it.width * g, it.height * g), filterQuality = FilterQuality.None) } } }
 
 /** The way as one thin line: what is behind you, the days on which something was finished, and where you are. */
 @Composable fun CourseLine(g: Campaign, m: Modifier = Modifier) { val k by animateFloatAsState(g.ground.toFloat(), tween((1300 * th.motion).toInt())); val marks = remember(g) { g.tree.filter { it.stand == Stand.DONE && it.end != null && !it.skipped }.map { x -> g.history.getOrElse(x.end!! - g.c.start) { 0.0 }.toFloat() } }; val say = Speech.say("${Fmt.pct(g.ground)} ${g.c.goal.way}")
