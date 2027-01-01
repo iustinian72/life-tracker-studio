@@ -1,5 +1,19 @@
 # Changelog
 
+## 6.2.0
+Together with Android 3.2.
+- Home is a cockpit: the window with your ship and the Moon, your year as a wheel, your week as seven lines, tonight, money and habits on one screen. Everything leads somewhere.
+- Every page in the new look: money, habits, goals, trends, the journal, PC time, Moonshot, the lab, awards, profile and settings. Nothing was removed.
+- The log on one page: one sentence for the whole day, or every field at once. Next to it you see how your score grows.
+- Paint your ship: the body, the fins and a name, from the first day. Your colours stay when the next ship comes.
+- Every theme has its own view. In many of them you don't fly to the Moon, but to a peach, a rose or a disco ball. Always show the Moon, under Settings, Look, brings it back.
+- Six new themes: Eclipse, Thunder, First snow, Cherry night, Neon city and Handheld.
+- Seven clear colours, one for each part of life, the same as on the phone.
+- New letters that are easier to read. They come with the app.
+- Fixed: some sounds came almost two seconds late. Now they start at once.
+- Fixed: the ship stopped when you let go. Now it keeps turning and slows down softly.
+- Fixed: Reset everything goes back to Night, not to a light theme.
+
 ## 6.1.0
 Together with Android 3.1.
 - Not today: a habit can have a day off. It does not count that day, and its row stays whole.
