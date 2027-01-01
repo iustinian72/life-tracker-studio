@@ -13,8 +13,8 @@ import kotlin.math.*
  */
 
 /** What stands in for the Moon, in one size. [x] and [y]: where its picture begins, counted from the middle of the Moon. */
-class Stand(val r: Int, val x: Int, val y: Int, val pic: ImageBitmap)
-class Outlook(val w: Int, val h: Int, val dots: IntArray, val light: Boolean, val earth: Boolean, val stands: List<Stand>)
+class StandIn(val r: Int, val x: Int, val y: Int, val pic: ImageBitmap)
+class Outlook(val w: Int, val h: Int, val dots: IntArray, val light: Boolean, val earth: Boolean, val stands: List<StandIn>)
 
 /** "Always show the Moon", for people who want the real one in every theme. */
 object OurMoon { var on by mutableStateOf(false) }
@@ -29,17 +29,17 @@ object Outlooks {
     /** The view of a theme, or null where it has none and keeps the night sky. */
     fun of(name: String): Outlook? { val l = lines[name] ?: return null; return synchronized(had) { had.getOrPut(name) { if (had.size > 3) had.clear(); val (v, w, h) = dots("${l.file}.png"); val s = if (l.sizes.isEmpty()) emptyList() else { val (a, aw, _) = dots("instead-${l.file}.png"); l.sizes.map { stand(a, aw, it, l.glow) } }; Outlook(w, h, v, l.light, l.earth, s) } } }
     /** One size, cut out of the sheet, with its light around it in the same dots. */
-    private fun stand(a: IntArray, aw: Int, q: List<Int>, glow: Int?): Stand { val (r, x, y, w) = q; val h = q[4]; val pad = if (glow == null) 0 else max(5, (r * .3f).roundToInt()); val n = w + 2 * pad; val m = h + 2 * pad; val left = q[5] - pad; val top = q[6] - pad; val o = IntArray(n * m)
+    private fun stand(a: IntArray, aw: Int, q: List<Int>, glow: Int?): StandIn { val (r, x, y, w) = q; val h = q[4]; val pad = if (glow == null) 0 else max(5, (r * .3f).roundToInt()); val n = w + 2 * pad; val m = h + 2 * pad; val left = q[5] - pad; val top = q[6] - pad; val o = IntArray(n * m)
         if (glow != null) for (j in 0 until m) for (i in 0 until n) { val d = hypot((i + left).toFloat(), (j + top).toFloat()) / r; val v = (1 - (d - .9f) / .42f) * .5f + (WEFT[(j and 3) * 4 + (i and 3)] / 16f - .47f) * .22f; if (d < 1.34f && v > .12f) o[j * n + i] = (min(1f, v * .7f) * 255).toInt() shl 24 or (glow and 0xFFFFFF) }
-        for (j in 0 until h) for (i in 0 until w) a[(y + j) * aw + x + i].let { if (it ushr 24 > 127) o[(j + pad) * n + i + pad] = it or (255 shl 24) }; return Stand(r, left, top, pixelPicture(soft(o), n, m)) }
+        for (j in 0 until h) for (i in 0 until w) a[(y + j) * aw + x + i].let { if (it ushr 24 > 127) o[(j + pad) * n + i + pad] = it or (255 shl 24) }; return StandIn(r, left, top, pixelPicture(soft(o), n, m)) }
     /** Skia wants half-clear dots with their colour already weakened. */ private fun soft(o: IntArray): IntArray { for (i in o.indices) { val c = o[i]; val a = c ushr 24; if (a in 1..254) o[i] = (a shl 24) or ((c shr 16 and 255) * a / 255 shl 16) or ((c shr 8 and 255) * a / 255 shl 8) or ((c and 255) * a / 255) }; return o }
     private val WEFT = intArrayOf(0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5)
 }
 /** One dot of the view for a window of [h] dots, when column [moon] of it is where the Moon hangs. Beyond the edges the picture comes back mirrored. */
 fun Outlook.at(x: Int, y: Int, h: Int, moon: Int): Int { var c = x - moon + 570; val two = 2 * w; c = ((c % two) + two) % two; if (c >= w) c = two - 1 - c; return dots[(y - h + this.h).coerceIn(0, this.h - 1) * w + c] or (255 shl 24) }
-/** What this theme flies to, or null for the real Moon. */ fun Outlook?.goal(): List<Stand>? = if (this == null || OurMoon.on) null else stands.takeIf { it.isNotEmpty() }
+/** What this theme flies to, or null for the real Moon. */ fun Outlook?.goal(): List<StandIn>? = if (this == null || OurMoon.on) null else stands.takeIf { it.isNotEmpty() }
 /** Draws the size that comes closest to [r], with its middle at [o], never scaled. */
-fun DrawScope.standIn(l: List<Stand>, o: Offset, r: Float) { val q = dot.toInt(); val s = l.minBy { abs(it.r - r / q) }; drawImage(s.pic, dstOffset = IntOffset(o.x.roundToInt() + s.x * q, o.y.roundToInt() + s.y * q), dstSize = IntSize(s.pic.width * q, s.pic.height * q), filterQuality = FilterQuality.None) }
+fun DrawScope.standIn(l: List<StandIn>, o: Offset, r: Float) { val q = dot.toInt(); val s = l.minBy { abs(it.r - r / q) }; drawImage(s.pic, dstOffset = IntOffset(o.x.roundToInt() + s.x * q, o.y.roundToInt() + s.y * q), dstSize = IntSize(s.pic.width * q, s.pic.height * q), filterQuality = FilterQuality.None) }
 
 /** Words and lines on the window: bright at night, dark where a theme looks into the day. */
 class Glass(val text: Color, val quiet: Color, val button: Color, val line: Color, val frame: Color, val beam: Color, val tile: Color, val pane: Outlook?)
