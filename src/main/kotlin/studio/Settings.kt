@@ -14,9 +14,9 @@ import java.io.File
 import kotlin.math.*
 
 enum class SetTab(val label: String) { SCORE("Scoring"), DATA("Data"), PHONE("Phone"), LOOK("Look"), FX("Effects"), BITS("Desktop"), APP("This app"), RESET("Reset") }
-@Composable fun SettingsPage(st: Store, desk: Desk) = Column(Modifier.fillMaxSize()) { Head("Settings", Modifier.padding(20.dp, 14.dp)) { Tabs(SetTab.entries, desk.settings, { it.label }) { desk.settings = it } }
+@Composable fun SettingsPage(st: Store, desk: Desk) = Column(Modifier.fillMaxSize().padding(start = 14.dp, end = 16.dp, top = 6.dp), Arrangement.spacedBy(12.dp)) { PageHead(st, desk, "Settings", "Life Tracker Studio ${Host.short}") { Tabs(SetTab.entries, desk.settings, { it.label }, page = true) { desk.settings = it } }
     when (desk.settings) { SetTab.SCORE -> ScorePage(st); SetTab.DATA -> DataPage(st, desk); SetTab.PHONE -> desk.link?.let { PhonePage(st, it) }; SetTab.LOOK -> LookPage(st, desk); SetTab.FX -> FxPage(st, desk); SetTab.BITS -> BitsPage(st, desk); SetTab.RESET -> ResetPage(st, desk); SetTab.APP -> AppPage(st, desk) } }
-@Composable private fun Two(a: @Composable ColumnScope.() -> Unit, b: @Composable ColumnScope.() -> Unit) { val s = rememberScrollState(); Box(Modifier.fillMaxSize()) { Pair2(Modifier.fillMaxSize().verticalScroll(s).padding(start = 20.dp, end = 26.dp, bottom = 24.dp), narrow, { w -> Column(w, Arrangement.spacedBy(14.dp), content = a) }) { w -> Column(w, Arrangement.spacedBy(14.dp), content = b) }; VerticalScrollbar(rememberScrollbarAdapter(s), Modifier.align(Alignment.CenterEnd).fillMaxHeight(), style = bar()) } }
+@Composable private fun Two(a: @Composable ColumnScope.() -> Unit, b: @Composable ColumnScope.() -> Unit) { val s = rememberScrollState(); Box(Modifier.fillMaxSize()) { Pair2(Modifier.fillMaxSize().verticalScroll(s).padding(bottom = 16.dp), narrow, { w -> Column(w, Arrangement.spacedBy(14.dp), content = a) }) { w -> Column(w, Arrangement.spacedBy(14.dp), content = b) }; VerticalScrollbar(rememberScrollbarAdapter(s), Modifier.align(Alignment.CenterEnd).offset(x = 15.dp).fillMaxHeight(), style = bar()) } }
 
 /** Several shares that always make 100 together. Moving one makes room in the others, in proportion. */
 @Composable private fun Shares(st: Store, l: List<Triple<String, String, Cat>>, whole: String) { val v = shares(l.map { st.shown.num(it.first) })

@@ -50,10 +50,11 @@ fun lawsIn(a: AppData, r: IntRange): List<Law> { val e = Engine(a.copy(days = a.
             else if (p.first == p.last) DayCard(st, desk, shelf, p.first) else Stretch(st, desk, shelf, p) }
         VerticalScrollbar(rememberScrollbarAdapter(scroll), Modifier.align(Alignment.CenterEnd).fillMaxHeight(), style = bar()) } }
 
-@Composable private fun Jumps(st: Store, desk: Desk, shelf: Shelf) { val life = shelf.of(S.LIFE); val all = remember(shelf) { Part(life, shelf.e.first..shelf.e.today) }; val t = st.today
+/** Days worth a look. [then] goes to where they are shown, when that is another page. */
+@Composable fun Jumps(st: Store, desk: Desk, shelf: Shelf, then: () -> Unit = {}) { val life = shelf.of(S.LIFE); val all = remember(shelf) { Part(life, shelf.e.first..shelf.e.today) }; val t = st.today
     val l = buildList { all.top?.let { add("Your best day: ${life.show(it.second)}" to it.first..it.first) }; all.low?.let { add("Your hardest day: ${life.show(it.second)}" to it.first..it.first) }; add("The last 30 days" to t - 29..t); val m = t.date().withDayOfMonth(1); add("${Fmt.month(m.minusDays(1).ep())}" to m.minusMonths(1).ep()..m.ep() - 1)
         st.data.events.filter { it.start <= t }.sortedByDescending { it.start }.take(3).forEach { add((it.name.ifBlank { it.type }) to it.start..min(t, it.end ?: t)) } }
-    Column { l.forEach { (n, r) -> Column(Modifier.fillMaxWidth().press { desk.pick = r; desk.show(r) }.padding(8.dp, 5.dp)) { Txt(n, max = 1); Txt(r.span(), ty.small, t(), max = 1) } } } }
+    Column { l.forEach { (n, r) -> Column(Modifier.fillMaxWidth().press { then(); desk.pick = r; desk.show(r) }.padding(8.dp, 5.dp)) { Txt(n, max = 1); Txt(r.span(), ty.small, t(), max = 1) } } } }
 @Composable private fun t() = th.dim
 
 @Composable private fun Stretch(st: Store, desk: Desk, shelf: Shelf, r: IntRange) { val t = th; val held = desk.held?.takeIf { it != r }; val other = held ?: r.before()
