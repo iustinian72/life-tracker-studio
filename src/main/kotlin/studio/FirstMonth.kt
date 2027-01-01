@@ -23,12 +23,11 @@ import kotlin.math.*
 /** One thing to do today, or a memory of the best day while there are no links yet. Nothing when there is nothing true to say. */
 @OptIn(ExperimentalLayoutApi::class) @Composable fun NextStop(st: Store, desk: Desk, sn: Snap, m: Modifier = Modifier) { val t = th; var off by remember { mutableStateOf(st.flag("stepoff") == "${st.today}") }; if (off) return
     val s by produceState<NextStep?>(null, sn) { value = withContext(Dispatchers.Default) { runCatching { nextStep(sn) }.getOrNull() } }; val g = remember(sn) { glimpse(sn) }; val step = s; if (step == null && g == null) return
-    val c = if (step != null) t.cat(step.stat.cat ?: Cat.PROD) else t.cat(Cat.MOOD); val line = t.ink.copy(alpha = .16f)
-    Row(m.fillMaxWidth().ledge().pane().drawBehind { val y = size.height / 2; val w = 5 * density; drawLine(c, Offset(0f, y), Offset(44 * density, y), w); drawLine(line, Offset(44 * density, y), Offset(size.width, y), w, pathEffect = PathEffect.dashPathEffect(floatArrayOf(12 * density, 10 * density))) }.padding(horizontal = 24.dp, vertical = 13.dp), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
-        Box(Modifier.size(40.dp).background(t.panel, CircleShape).border(4.dp, c, CircleShape), Alignment.Center) { Ico(if (step == null) Icons.Rounded.WbSunny else if (step.done) Icons.Rounded.Check else Icons.Rounded.Flag, t.ink, 20.dp) }
-        FlowRow(Modifier.weight(1f, false).background(t.panel, corner()).padding(horizontal = 14.dp, vertical = 2.dp), Arrangement.spacedBy(16.dp), Arrangement.spacedBy(2.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+    val c = if (step != null) t.cat(step.stat.cat ?: Cat.PROD) else t.cat(Cat.MOOD)
+    Row(m.fillMaxWidth().ledge().tile(t.panel, t.line).padding(start = 18.dp, end = 10.dp, top = 9.dp, bottom = 9.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) { SignArt(if (step?.done == true) Sign.GOOD else if (step != null) Sign.GOALS else Sign.HOME, if (step?.done == true) t.good else t.words(c))
+        FlowRow(Modifier.weight(1f), Arrangement.spacedBy(16.dp), Arrangement.spacedBy(2.dp), itemVerticalAlignment = Alignment.CenterVertically) {
             if (step != null) { Txt(if (step.done) "Next stop, reached" else "Next stop", ty.small, t.dim); Txt(step.text, ty.title); Txt(step.why, ty.small, t.dim) } else { Txt(Fmt.wdm(g!!.day), ty.small, t.dim); Txt(g.head, ty.title); g.facts.forEach { Txt(it, ty.small) }; Txt("A memory, not a rule yet.", ty.small, t.dim) } }
-        Box(Modifier.background(t.panel, CircleShape)) { IconBtn(Icons.Rounded.Close, "Not today") { off = true; st.flag("stepoff", "${st.today}") } } } }
+        IconBtn(Icons.Rounded.Close, "Not today", tint = t.dim) { off = true; st.flag("stepoff", "${st.today}") } } }
 
 /** What people look for and don't find: the focus timer, a minute of breathing, a question to your days, the phone. */
 @OptIn(ExperimentalLayoutApi::class) @Composable fun Tools(st: Store, desk: Desk) = FlowRow(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Arrangement.spacedBy(8.dp)) {

@@ -31,6 +31,16 @@ class ShotTest {
         theme("Graphite"); shot("keys") { desk.sheet = Sheet.KEYS }; desk.sheet = null
     }
 
+    /** The sample pages for looking at: gradle test -Ponly=ShotTest.samples. The file .overnight/samples can name the ones wanted. They end up in build/samples. */
+    @Test fun samples() { val want = File(".overnight/samples").takeIf { it.exists() }?.readText()?.split(Regex("\\s+"))?.filter { it.isNotBlank() }; val dir = File("build/samples").apply { mkdirs() }; System.setProperty("lt.clean", "1")
+        fun shot(name: String, st: Store, desk: Desk, w: Int, h: Int, down: Float = 0f) { if (want != null && want.none { name.startsWith(it) }) return; val s = Stage(w, h) { Themed(st.theme) { Studio(st, desk) { null } } }; var t = 0L; fun run(n: Int) { repeat(n) { t += 100_000_000; s.render(t) } }; try { run(6); Thread.sleep(900); run(25); if (down > 0) { s.scene.sendPointerEvent(androidx.compose.ui.input.pointer.PointerEventType.Scroll, androidx.compose.ui.geometry.Offset(w * .6f, h * .7f), androidx.compose.ui.geometry.Offset(0f, down), t / 1_000_000); run(12) }; Thread.sleep(300); run(4); File(dir, "$name.png").writeBytes(s.render(t).encodeToData(EncodedImageFormat.PNG)!!.bytes) } finally { s.close() } }
+        fun both(tag: String, st: Store, desk: Desk) { for ((w, h) in listOf(1920 to 1080, 1280 to 720)) for (p in listOf(Page.TODAY, Page.LOG)) { desk.page = p; val n = "${if (p == Page.TODAY) "home" else "log"}-$tag-$w"; shot(n, st, desk, w, h); shot("$n-below", st, desk, w, h, 400f) } }
+        fun own(days: Int): Pair<Store, Desk> { val scope = CoroutineScope(Dispatchers.Unconfined); val st = Store(Swept.later(File.createTempFile("shot", "").apply { delete() }), scope); st.welcome(); st.fresh(); val t = st.today; val made = Demo.make(t, 400); if (days > 0) st.edit { a -> made.copy(start = t - days, days = made.days.filterKeys { it in t - days until t }, events = emptyList(), trials = emptyList(), prefs = a.prefs, feats = emptyMap(), txs = made.txs.filter { it.date in t - days until t }) }; Thread.sleep(600); return st to Desk(st, scope).also { it.roam = Roam.OFF } }
+        try { val (st, desk) = sample().let { it.first to it.second }; both("much", st, desk); desk.roam = Roam.OFF; for (n in listOf("Lagoon", "Sorbet", "Newsprint", "Terminal")) { st.pick(PRESETS.first { it.name == n }); desk.page = Page.TODAY; shot("theme-$n-home", st, desk, 1920, 1080); desk.page = Page.LOG; shot("theme-$n-log", st, desk, 1920, 1080) }; st.pick(PRESETS[0])
+            for (p in Page.entries.filter { it != Page.TODAY && it != Page.LOG }) { desk.page = p; shot("other-${p.name.lowercase()}", st, desk, 1440, 900) }
+            own(0).let { (s, d) -> both("first", s, d) }; own(5).let { (s, d) -> both("few", s, d) }
+            Speech.use(Tongue.RO); both("ro", st, desk); own(0).let { (s, d) -> both("ro-first", s, d) } } finally { Speech.use(Tongue.EN); System.clearProperty("lt.clean") } }
+
     /** Boards take a while. The file .overnight/boards can name the ones wanted; without it all are drawn. */
     private fun wanted(n: String) = File(".overnight/boards").let { !it.exists() || n in it.readText() }
     /** Several pages on one picture, to look at a lot at once. */
