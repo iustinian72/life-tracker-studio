@@ -22,7 +22,7 @@ object Hue {
     fun of(c: Cat) = when (c) { Cat.FIN -> Color(0xFFFFD22D); Cat.HEALTH -> Color(0xFF8D53FB); Cat.NUTR -> Color(0xFF6BC273); Cat.PROD -> Color(0xFF35A7FE); Cat.MOOD -> Color(0xFFF43F4E); Cat.SCREEN -> Color(0xFFD0D7E8); Cat.HABITS -> Color(0xFFF859C2) }
     val AREAS = Cat.entries.map(::of)
     /** Not scored, then from far off to beyond the goal. */ val LEVELS = listOf(QUIET, Color(0xFFC93A1E), BUTTON, MISSING, Color(0xFFFFE27A), GOOD, Color(0xFF4FA3FF))
-    /** The sky in the window, from dark to light, and its stars. */ val SKY = listOf(Color(0xFF04060E), Color(0xFF060A1C), Color(0xFF0A102C), Color(0xFF10143C)); val STAR = Color(0xFF8A96C8)
+    /** The sky in the window, from dark to light, and its stars. */ val SKY = listOf(Color(0xFF04060E), Color(0xFF060A1C), Color(0xFF0A102C), Color(0xFF10143C)); val STAR = Color(0xFF8A96C8); /** The arms of a bright star in the ready-made views. */ val GLINT = Color(0xFFA8B4E0)
     /** What a ship can be painted with, and the shadow all of them fall into. */ val COATS = listOf(Color(0xFFEFEAE0), Color(0xFFFF7A3D), Color(0xFFE8404A), Color(0xFFFF7AB8), Color(0xFF9A5CF5), Color(0xFF3D8BFF), Color(0xFF3CCFC0), Color(0xFF55B868), Color(0xFFFFCB3D), Color(0xFF3A4A8A)); val DEEP = Color(0xFF14122E)
     val FRAME = Color(0xFF4A5C8C); val MULLION = Color(0xFF1E2946); /** The dots from your ship to where it is going. */ val TRAIL = Color(0xFFFFB070)
 }
@@ -121,6 +121,13 @@ val PRESETS = listOf(
     t("Newsprint", false, 0xFFF7F5F0, 0xFFEFECE4, 0xFFFFFEFA, 0xFFECE9E0, 0xFF141414, 0xFF5A5852, 0xFFCFCBC0, 0xFF141414, DEEP).copy(font = "Georgia", signs = "Georgia", corner = 0f),
     t("Vaporwave", true, 0xFF1B1035, 0xFF2D1B54, 0xFF2A1A4F, 0xFF140B29, 0xFFFFF1FB, 0xFFC4A9DE, 0xFF503A84, 0xFF5CF0E8, BRIGHT).copy(backdrop = Backdrop.GRID, glow = .9f, corner = 4f, accent2 = Color(0xFFFF77E1)),
     t("High contrast", true, 0xFF000000, 0xFF000000, 0xFF000000, 0xFF161616, 0xFFFFFFFF, 0xFFDADADA, 0xFF8A8A8A, 0xFFFFE600, BRIGHT).copy(stroke = 2.6f, text = 1.1f, corner = 0f),
+    // since 6.2, drawn together with their views
+    t("Eclipse", true, 0xFF080605, 0xFF0C0907, 0xFF15100C, 0xFF1E1711, 0xFFFFF6E6, 0xFFBDAE96, 0xFF3A2E22, 0xFFFFB347, BRIGHT).copy(corner = 6f),
+    t("Thunder", true, 0xFF0F141E, 0xFF0B1018, 0xFF1A2230, 0xFF232D3E, 0xFFF0F4FC, 0xFFA4B0C6, 0xFF38455C, 0xFFFFE14A, BRIGHT).copy(corner = 6f),
+    t("First snow", true, 0xFF0C1626, 0xFF091120, 0xFF142338, 0xFF1D3049, 0xFFF2F8FF, 0xFFA3B8D0, 0xFF2F4764, 0xFF7CD4FF, BRIGHT).copy(corner = 8f),
+    t("Cherry night", true, 0xFF120B1E, 0xFF0D0816, 0xFF1F1430, 0xFF2A1C40, 0xFFFFF2FA, 0xFFC0A6CC, 0xFF443060, 0xFFFF9AC4, BRIGHT).copy(corner = 8f),
+    t("Neon city", true, 0xFF090814, 0xFF06050E, 0xFF141228, 0xFF1F1C3A, 0xFFF4F0FF, 0xFFACA4CC, 0xFF38335C, 0xFFFF3EA5, BRIGHT).copy(corner = 4f, accent2 = Color(0xFF5CF0E8)),
+    t("Handheld", false, 0xFFC4D84A, 0xFFB6CA40, 0xFFF2F9C2, 0xFFDDEA8C, 0xFF0F2A12, 0xFF2F5230, 0xFF8BAC2F, 0xFF1F4A24, DEEP).copy(corner = 0f),
 )
 
 class Type(t: Theme) {
