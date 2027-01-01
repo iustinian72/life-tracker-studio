@@ -1,4 +1,4 @@
-"""Gets the two fonts that travel with the Linux version into .linux/fonts, with their licences. Both are free under the SIL Open Font License.  python3 tools/linux/fonts.py"""
+"""Gets the two fonts that travel only with the Linux version into .linux/fonts, with their licences, and checks the two of the look, which every version has in src/main/resources/fonts (made by tools/fonts.py). All are free under the SIL Open Font License.  python3 tools/linux/fonts.py"""
 import hashlib, io, pathlib, urllib.request, zipfile
 R = pathlib.Path(__file__).resolve().parent.parent.parent; OUT = R / ".linux/fonts"; OUT.mkdir(parents=True, exist_ok=True)
 SEL = "https://github.com/microsoft/Selawik/releases/download/1.01/Selawik_Release.zip"; BAR = "https://raw.githubusercontent.com/google/fonts/main/ofl/barlowsemicondensed/"
@@ -12,6 +12,19 @@ SUMS = {
     "Barlow-OFL.txt": "186d750eb496a4c17a76385f82be6aea2ac1cf2de074a811d63786cf374ea73f",
     "Selawik-OFL.txt": "77b7c2506d4efb22e09c8ccf10159f4956eab3ef7c007fef95de136bcf45300c",
 }
+LOOK = {
+    "BricolageGrotesque-Bold.ttf": "7df41e960515651e4bef62367b004122acf311a11fe8cdbe5fb30e6fa75ead78",
+    "BricolageGrotesque-OFL.txt": "4b5a7d8f37f5602621c8a8d7358a6a2e71317e6c231c661e15aef0275d3e07ba",
+    "BricolageGrotesque-Regular.ttf": "93da2abefadcd0db103da0e9f806aa9247525507c5a36e6b231b992002597c67",
+    "BricolageGrotesque-SemiBold.ttf": "212ad1ceeb85175bbf11589f9acb1a4bd9b0b7fac6561e599cb5951770b3f0f5",
+    "DMSans-Bold.ttf": "9019e05a73b749d59bca4a102da6237a656852d775ce7ca03f3522676073818b",
+    "DMSans-OFL.txt": "2af94f4fb533be8fa23282eb33e08ca311ddf47c2f32777e2040b282deeec65c",
+    "DMSans-Regular.ttf": "911e15231c842e9e9b780a306af3f093d0df95552d44c1ad7a566733495d674d",
+    "DMSans-SemiBold.ttf": "5fe0008a3b9e111182c6e91b492a96bb76d56f95d19c0e2264b3898fb4308e5f",
+}
+for n, h in LOOK.items():
+    b = (R / "src/main/resources/fonts" / n).read_bytes(); b = b if n.endswith(".ttf") else b.replace(b"\r\n", b"\n")
+    if hashlib.sha256(b).hexdigest() != h: raise SystemExit(f"{n} is not the file it was")
 def get(u): return urllib.request.urlopen(u, timeout=60).read()
 def keep(n, b):
     h = hashlib.sha256(b).hexdigest(); print(h, n)
