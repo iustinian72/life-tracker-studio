@@ -1,5 +1,11 @@
 # Changelog
 
+## 6.2.2
+- Fixed: a letter to yourself closed at the first space you typed, and at every click beside the text. Now it has a page of its own.
+- Letters: what you have started stays while Studio is open. Four quick dates, or a day of your own. Throwing one away asks first.
+- Fixed: when you painted your ship, the last colour was squeezed to a thin line. Now all ten are large, in every window.
+- Fixed: in a small window the colours on the first Home were cut off. A button now leads to them.
+
 ## 6.2.1
 - Fixed: Studio crashed on Home when you had started a flight and logged only one day so far.
 - Fixed: after an error the window comes back, on another page. Before, sometimes only the icon next to the clock was left, and a right click on it did nothing.

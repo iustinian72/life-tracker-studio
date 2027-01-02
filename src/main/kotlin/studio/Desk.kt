@@ -69,7 +69,7 @@ class Desk(private val st: Store, private val scope: CoroutineScope) {
     init { runCatching { st.flag("desk")?.let { val o = JSONObject(it); o.optJSONArray("lanes")?.let { a -> lanes = (0 until a.length()).map { i -> Lane.of(a.getJSONObject(i)) }.distinctBy { l -> l.key } }; headers = o.optDouble("headers", 196.0).toFloat().coerceIn(120f, 360f); wheel = Wheel.entries.firstOrNull { it.name == o.optString("wheel") } ?: if (o.opt("wheel") == false) Wheel.TRACKS else Wheel.ZOOM; marks = o.optBoolean("marks", true); side = o.optDouble("side", 320.0).toFloat().coerceIn(260f, 560f); sideOpen = o.optBoolean("open", true); o.optJSONArray("cals")?.let { a -> calendars = (0 until a.length()).map { i -> a.getString(i) } }; page = Page.entries.firstOrNull { p -> p.name == o.optString("page") } ?: Page.TODAY } }; recent(120) }
     fun keep() { st.flag("desk", JSONObject().put("lanes", JSONArray(lanes.map { it.json() })).put("headers", headers.toDouble()).put("wheel", wheel.name).put("marks", marks).put("side", side.toDouble()).put("open", sideOpen).put("cals", JSONArray(calendars)).put("page", page.name).toString()) }
 
-    /** Every page as on the first day. */ fun asNew() { lanes = LANES; headers = 196f; side = 320f; sideOpen = true; wheel = Wheel.ZOOM; marks = true; calendars = listOf("S:LIFE", "S:SLEEP", "S:MOOD"); chart = ChartTab.MATRIX; money = MoneyTab.OVERVIEW; held = null; event = null; pick = null; roam = Roam.FREE; st.flag("tsar", roam.name); keep(); recent(120) }
+    /** Every page as on the first day. */ fun asNew() { letter.clear(); lanes = LANES; headers = 196f; side = 320f; sideOpen = true; wheel = Wheel.ZOOM; marks = true; calendars = listOf("S:LIFE", "S:SLEEP", "S:MOOD"); chart = ChartTab.MATRIX; money = MoneyTab.OVERVIEW; held = null; event = null; pick = null; roam = Roam.FREE; st.flag("tsar", roam.name); keep(); recent(120) }
     fun look(w: Win) { glide?.cancel(); aim = null; win = w.fit(low, high) }
     /** Moves there smoothly. Several quick steps add up instead of fighting each other. */
     fun glide(w: Win) { val to = w.fit(low, high); val k = st.theme.motion; aim = to; glide?.cancel(); if (k <= 0 || scope.coroutineContext[MonotonicFrameClock] == null) { win = to; aim = null; return }; val from = win
@@ -93,6 +93,7 @@ class Desk(private val st: Store, private val scope: CoroutineScope) {
     fun turn(old: Int, now: Long = System.nanoTime()): Boolean { if (page == Page.LOG && now - used < 600_000_000_000) return false; if (logDay == old && old < st.today) { typeIn = null; logAt = null; logDay = st.today }; if (st.today == LOCK && old < LOCK && !st.demo) party++; return true }
     /** Where on the Log page to go: a category by name, "plan", "own" or "note". */ var logAt by mutableStateOf<String?>(null)
     /** Words that wait in the line on top of the Log page. */ var typed by mutableStateOf("")
+    /** A letter to yourself that isn't sealed yet. */ val letter = LetterDraft()
     /** Opens the Log page at one card. */
     fun logTo(at: String, d: Int = st.today) { page = Page.LOG; sheet = null; logDay = d.coerceAtMost(st.today); typeIn = null; logAt = at }
     /** Opens the Log page with the cursor on the first empty value. */

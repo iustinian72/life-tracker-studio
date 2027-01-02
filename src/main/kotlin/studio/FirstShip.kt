@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.graphics.*
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.*
 import com.lifetracker.app.engine.*
 import kotlin.math.*
@@ -104,13 +105,25 @@ object FirstShip { private const val BODY = 0; private const val FINS = 1; priva
         return out } }
 
 // ---------- choosing ----------
-/** Two rows of colours and a name. Everything shows on the ship at once. */
-@Composable fun PaintRows(st: Store, ink: Color = th.ink, quiet: Color = th.dim, name: Boolean = true) { val c = Livery.of(st.data.prefs)
-    @Composable fun row(title: String, key: String, on: Int) = Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) { Txt(title, ty.small, quiet, Modifier.width((118 * th.tall).dp), 1); Hue.COATS.forEachIndexed { i, x -> Tip(Livery.NAMES[i]) { Box(Modifier.size(28.dp).tile(x, if (i == on) ink else lerp(x, Hue.DEEP, .45f), 1, if (i == on) 3.dp else 2.dp).press("$title: ${Livery.NAMES[i]}", shape = PILL) { st.edit { it.paint(key, "$i") }; Sound.of(Snd.TICK) }, Alignment.Center) { if (i == on) SignArt(Sign.GOOD, if (contrast(x, Hue.DEEP) > contrast(x, Color.White)) Hue.DEEP else Color.White, 15.dp) } } } }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { row("Body", Livery.BODY, c.body ?: if (st.ship == 0) 0 else -1); row("Fins and nose", Livery.TRIM, c.trim ?: if (st.ship == 0) 1 else -1)
-        if (name) Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) { Txt("Its name", ty.small, quiet, Modifier.width((118 * th.tall).dp), 1); Entry(c.name, "Give it one", Modifier.width((220 * th.tall).dp), { if (it.trim().length > 20) "Twenty letters at most" else null }, name = "Name of your ship") { s -> st.edit { it.paint(Livery.NAME, s.trim()) } } } } }
+/** One colour to click on, [side] wide, with a tick when it is the one in use. */
+@Composable private fun Dab(title: String, i: Int, on: Boolean, side: Dp, ink: Color, f: () -> Unit) { val x = Hue.COATS[i]; Tip(Livery.NAMES[i]) { Box(Modifier.size(side).tile(x, if (on) ink else lerp(x, Hue.DEEP, .45f), 1, if (on) 3.dp else 2.dp).press("$title: ${Livery.NAMES[i]}", shape = PILL, f = f), Alignment.Center) { if (on) SignArt(Sign.GOOD, if (contrast(x, Hue.DEEP) > contrast(x, Color.White)) Hue.DEEP else Color.White, side * .5f) } } }
+/** All ten colours in the width there is: in one line when each keeps at least [least], else in two lines of five. None is ever squeezed. */
+@Composable private fun Dabs(title: String, on: Int, ink: Color, least: Dp, most: Dp, m: Modifier = Modifier, f: (Int) -> Unit) = BoxWithConstraints(m) { val gap = 7.dp; val n = Hue.COATS.size; val room = maxWidth; val side = { k: Int -> (room - gap * (k - 1)) / k }; val k = if (side(n) >= least) n else (n + 1) / 2; val px = LocalDensity.current; /* whole pixels, or the last one comes out narrower */ val a = with(px) { floor(side(k).coerceAtMost(most).toPx()).toDp() }
+    Column(verticalArrangement = Arrangement.spacedBy(gap)) { Hue.COATS.indices.chunked(k).forEach { r -> Row(horizontalArrangement = Arrangement.spacedBy(gap)) { r.forEach { i -> Dab(title, i, i == on, a, ink) { f(i) } } } } } }
+/** Two rows of colours and a name. Everything shows on the ship at once. [large]: the names of the rows stand above them, and the colours are as big as the room allows. */
+@Composable fun PaintRows(st: Store, ink: Color = th.ink, quiet: Color = th.dim, name: Boolean = true, large: Boolean = false) { val c = Livery.of(st.data.prefs); val wide = (118 * th.tall).dp
+    @Composable fun row(title: String, key: String, on: Int) { val set = { i: Int -> st.edit { it.paint(key, "$i") }; Sound.of(Snd.TICK) }
+        if (large) Column(verticalArrangement = Arrangement.spacedBy(6.dp)) { Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp)) { Txt(title, ty.label, ink, Modifier.weight(1f), 1); Livery.NAMES.getOrNull(on)?.let { Txt(it, ty.small, quiet, max = 1) } }; Dabs(title, on, ink, 32.dp, 44.dp, Modifier.fillMaxWidth(), set) }
+        else Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) { Txt(title, ty.small, quiet, Modifier.width(wide), 1); Dabs(title, on, ink, 22.dp, 28.dp, Modifier.weight(1f), set) } }
+    Column(verticalArrangement = Arrangement.spacedBy(if (large) 16.dp else 8.dp)) { row("Body", Livery.BODY, c.body ?: if (st.ship == 0) 0 else -1); row("Fins and nose", Livery.TRIM, c.trim ?: if (st.ship == 0) 1 else -1)
+        val field: @Composable (Modifier) -> Unit = { m -> Entry(c.name, "Give it one", m, { if (it.trim().length > 20) "Twenty letters at most" else null }, name = "Name of your ship") { s -> st.edit { it.paint(Livery.NAME, s.trim()) } } }
+        if (name && large) Column(verticalArrangement = Arrangement.spacedBy(6.dp)) { Txt("Its name", ty.label, ink, max = 1); field(Modifier.fillMaxWidth()) }
+        else if (name) Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) { Txt("Its name", ty.small, quiet, Modifier.width(wide), 1); field(Modifier.weight(1f, false).width((220 * th.tall).dp)) } } }
 /** The ship you fly now, as a number from 0. */
 val Store.ship: Int get() = snap?.let { Hours(it).at } ?: 0
-/** Your ship on a stand, with its colours next to it. */
-@Composable fun PaintSheet(st: Store, sn: Snap, close: () -> Unit) = Over(close, Modifier.width((760 * th.tall).dp)) { Row(verticalAlignment = Alignment.CenterVertically) { Txt("Paint your ship", ty.head, m = Modifier.weight(1f)); TextBtn("Done") { close() } }
-    Row(Modifier.padding(top = 10.dp), Arrangement.spacedBy(20.dp), Alignment.CenterVertically) { Box(Modifier.size(250.dp, 360.dp).tile(Hue.SKY[1], th.line)) { TurnShip(shipLook(sn), Modifier.fillMaxSize().padding(8.dp)) }; Column(verticalArrangement = Arrangement.spacedBy(16.dp)) { PaintRows(st); Txt("Your colours stay when the next ship comes.", ty.small, th.dim); if (Livery.of(st.data.prefs).own) TextBtn("Back to how it was built") { st.edit { it.paint(Livery.BODY, null).paint(Livery.TRIM, null) } } } } }
+/** Your ship on a stand, with its colours next to it. In a small window the ship stands on top, and what doesn't fit can be scrolled to. */
+@Composable fun PaintSheet(st: Store, sn: Snap, close: () -> Unit) = Over(close, Modifier.padding(16.dp).width((800 * th.tall).dp)) { Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { Txt("Paint your ship", ty.head, m = Modifier.weight(1f)); TextBtn("Done") { close() } }
+    val stand: @Composable (Modifier) -> Unit = { m -> Box(m.tile(Hue.SKY[1], th.line)) { TurnShip(shipLook(sn), Modifier.fillMaxSize().padding(8.dp)) } }
+    val paint: @Composable ColumnScope.() -> Unit = { PaintRows(st, large = true); Txt("Your colours stay when the next ship comes.", ty.small, th.dim); if (Livery.of(st.data.prefs).own) TextBtn("Back to how it was built") { st.edit { it.paint(Livery.BODY, null).paint(Livery.TRIM, null) } } }
+    BoxWithConstraints(Modifier.padding(top = 14.dp).fillMaxWidth()) { val high = maxHeight; val room = maxWidth; val s = rememberScrollState(); if (room >= 560.dp) Row(horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.CenterVertically) { stand(Modifier.width(minOf(280.dp, room * .4f)).height(minOf(400.dp, high))); Column(Modifier.weight(1f).heightIn(max = high).verticalScroll(s), Arrangement.spacedBy(16.dp), content = paint) }
+        else Column(Modifier.heightIn(max = high).verticalScroll(s), Arrangement.spacedBy(16.dp)) { stand(Modifier.fillMaxWidth().height((high * .42f).coerceIn(150.dp, 300.dp))); paint() } } }

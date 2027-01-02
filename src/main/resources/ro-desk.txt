@@ -2533,3 +2533,7 @@ Month => Luna
 It slips most: done on {0} of the last 30 days. => Scapă cel mai des: făcut în {0} din ultimele 30 de zile.
 It slips most: done on {0} of the last 30 days. {1} works best. => Scapă cel mai des: făcut în {0} din ultimele 30 de zile. Cel mai bine merge {1}.
 A smaller version counts too. Give it a new name, or end it without regret. => Se pune și o variantă mai mică. Dă-i alt nume sau încheie-l fără regrete.
+Keep writing => Scrie mai departe
+Choose a day after today => Alege o zi de mâine încolo
+Throw it away => Arunc-o
+Yes, throw it away => Da, arunc-o
