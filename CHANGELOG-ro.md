@@ -1,5 +1,11 @@
 # Noutăți
 
+## 6.2.2
+- Reparat: o scrisoare către tine se închidea la primul spațiu și la orice clic lângă text. Acum are pagina ei.
+- Scrisori: ce ai început rămâne cât timp Studio e deschis. Ai patru date la un clic distanță sau alegi tu ziua. Înainte să arunci o scrisoare, Studio te mai întreabă o dată.
+- Reparat: la vopsirea navei, ultima culoare era strivită într-o dungă subțire. Acum toate zece sunt mari, în orice fereastră.
+- Reparat: într-o fereastră mică, culorile de pe prima pagină erau tăiate. Acum un buton te duce la ele.
+
 ## 6.2.1
 - Reparat: Studio se închidea pe pagina principală dacă porniseși un zbor și aveai o singură zi notată.
 - Reparat: după o eroare, fereastra se deschide din nou, pe altă pagină. Înainte rămânea uneori doar pictograma de lângă ceas, iar clic dreapta pe ea nu făcea nimic.
